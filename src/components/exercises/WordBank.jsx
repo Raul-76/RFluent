@@ -50,55 +50,55 @@ export default function WordBank({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <span className="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 mb-2">
-          Montar a Frase
+        <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#6b21a8] text-[#f3e8ff] mb-2.5">
+          Forjar Frase • Blocos de Inventário
         </span>
-        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+        <h3 className="font-retro text-xl sm:text-2xl font-bold text-white pixel-shadow-sm leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
-      {/* Portuguese Sentence Prompt */}
-      <div className="card-duo p-4 sm:p-5 bg-slate-50/70 dark:bg-[#1D2B33]">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+      {/* Portuguese Prompt Panel */}
+      <div className="pixel-panel p-4 sm:p-5">
+        <p className="font-pixelUi text-[10px] uppercase tracking-wider text-[#93c5fd] mb-1.5">
           Traduza para o inglês
         </p>
-        <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+        <p className="font-study text-base sm:text-lg font-bold text-[#f4c542]">
           "{exercise.translationPrompt}"
         </p>
       </div>
 
-      {/* Answer Drop Tray */}
+      {/* Answer Crafting Tray */}
       <div
-        className={`min-h-[84px] rounded-2xl border-2 border-dashed p-3.5 transition-colors ${
+        className={`min-h-[92px] p-4 border-[3px] ${
           isChecked
             ? isCorrect
-              ? 'border-[#58CC02] bg-[#E9F9DB]/60 dark:bg-[#1E3618]/50'
-              : 'border-rose-400 bg-rose-50/60 dark:bg-rose-950/40 animate-shake'
-            : 'border-slate-300 dark:border-[#39505E] bg-white dark:bg-[#16232A]'
+              ? 'border-[#4caf50] bg-[#163d1b]/95'
+              : 'border-[#e53935] bg-[#4a161b]/95 animate-shake'
+            : 'border-dashed border-[#5876cf] bg-[#101836]/92'
         }`}
       >
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
-            Sua frase em inglês
+        <div className="flex items-center justify-between mb-2.5">
+          <span className="font-pixelUi text-[10px] uppercase tracking-wider text-[#bfdbfe]">
+            Mesa de Montagem (clique no bloco para remover)
           </span>
           {selectedTokens.length > 0 && !isChecked && (
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="inline-flex items-center gap-1 font-pixelUi text-[10px] text-[#f4c542] hover:underline"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Limpar
+              <span>Limpar</span>
             </button>
           )}
         </div>
 
         {selectedTokens.length === 0 ? (
-          <p className="text-sm font-bold text-slate-400 dark:text-slate-500 py-2">
-            Clique nos blocos abaixo na ordem correta...
+          <p className="font-study text-xs sm:text-sm text-[#94a3b8] py-2">
+            Clique nos blocos do inventário abaixo na ordem certa...
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -108,12 +108,12 @@ export default function WordBank({
                 type="button"
                 disabled={isChecked}
                 onClick={() => handleRemoveToken(item)}
-                className={`px-3.5 py-2 rounded-xl border-2 border-b-4 font-extrabold text-sm sm:text-base transition-all active:border-b-2 active:translate-y-[2px] ${
+                className={`px-3.5 py-2 text-base sm:text-lg ${
                   isChecked
                     ? isCorrect
-                      ? 'border-[#58CC02] bg-white dark:bg-[#1D2B33] text-[#2F6F00] dark:text-[#9BE85D]'
-                      : 'border-rose-400 bg-white dark:bg-[#1D2B33] text-rose-700 dark:text-rose-300'
-                    : 'border-[#1CB0F6] bg-[#E3F5FE] dark:bg-[#153447] text-[#0E6A96] dark:text-[#82DAFF]'
+                      ? 'pixel-word-block border-[#4caf50] bg-[#2e7d32] text-white'
+                      : 'pixel-word-block border-[#e53935] bg-[#9b1c1c] text-white'
+                    : 'pixel-word-block border-[#f4c542] bg-[#3650a3] text-[#fef9c3]'
                 }`}
               >
                 {item.word}
@@ -123,26 +123,31 @@ export default function WordBank({
         )}
       </div>
 
-      {/* Word Bank Choices */}
-      <div className="flex flex-wrap justify-center gap-2.5 pt-1">
-        {bankItems.map((item) => {
-          const used = selectedIds.has(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              disabled={used || isChecked}
-              onClick={() => handleAddToken(item)}
-              className={`px-4 py-2.5 rounded-2xl border-2 border-b-4 font-extrabold text-sm sm:text-base transition-all duration-100 ${
-                used
-                  ? 'border-slate-200 dark:border-[#243540] bg-slate-100 dark:bg-[#1A272F] text-transparent select-none cursor-default border-b-2'
-                  : 'border-slate-200 dark:border-[#31444F] bg-white dark:bg-[#1D2B33] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#253742] active:border-b-2 active:translate-y-[2px]'
-              }`}
-            >
-              {item.word}
-            </button>
-          );
-        })}
+      {/* Inventory Word Bank */}
+      <div className="pixel-panel p-4">
+        <p className="font-pixelUi text-[10px] uppercase tracking-wider text-[#94a3b8] mb-3">
+          Inventário de Palavras
+        </p>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {bankItems.map((item) => {
+            const used = selectedIds.has(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={used || isChecked}
+                onClick={() => handleAddToken(item)}
+                className={`px-4 py-2.5 text-base sm:text-lg ${
+                  used
+                    ? 'border-[3px] border-[#0a0f24] bg-[#0e142d] text-transparent select-none cursor-default'
+                    : 'pixel-word-block'
+                }`}
+              >
+                {item.word}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

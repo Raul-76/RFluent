@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Volume2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { speakEnglish } from '../../utils/speech';
 import { playClick, playCorrect, playWrong } from '../../utils/soundEffects';
+import { PixelSpeaker } from '../PixelIcons';
 
 function seededShuffleStrings(items, seedStr) {
   let seed = 0;
@@ -56,7 +57,6 @@ export default function MatchPairs({
   const [wrongPair, setWrongPair] = useState(null);
   const [mistakes, setMistakes] = useState(0);
 
-  // Reset when exercise changes
   useEffect(() => {
     setSelectedLeft(null);
     setSelectedRight(null);
@@ -100,12 +100,10 @@ export default function MatchPairs({
   const handleSelectLeft = (left) => {
     if (matchedLefts.includes(left) || wrongPair) return;
     playClick(soundEnabled);
-
     if (selectedLeft === left) {
       setSelectedLeft(null);
       return;
     }
-
     if (selectedRight) {
       setSelectedLeft(left);
       evaluatePair(left, selectedRight);
@@ -117,12 +115,10 @@ export default function MatchPairs({
   const handleSelectRight = (right) => {
     if (matchedRights.has(right) || wrongPair) return;
     playClick(soundEnabled);
-
     if (selectedRight === right) {
       setSelectedRight(null);
       return;
     }
-
     if (selectedLeft) {
       setSelectedRight(right);
       evaluatePair(selectedLeft, right);
@@ -132,25 +128,25 @@ export default function MatchPairs({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 mb-2">
+          <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#2e7d32] text-[#ecfdf5] mb-2.5">
             Associar Pares
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+          <h3 className="font-retro text-xl sm:text-2xl font-bold text-white pixel-shadow-sm leading-snug">
             {exercise.prompt}
           </h3>
         </div>
-        <span className="shrink-0 text-xs font-black px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#23343E] text-slate-600 dark:text-slate-300">
-          {matchedLefts.length}/{exercise.pairs.length} pares
+        <span className="pixel-panel-deep px-3 py-1.5 font-pixel text-[10px] text-[#f4c542] shrink-0">
+          {matchedLefts.length}/{exercise.pairs.length}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        {/* Left Column (English) */}
+        {/* Left Column */}
         <div className="space-y-2.5">
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 px-1">
+          <p className="font-pixelUi text-[10px] uppercase tracking-wider text-[#93c5fd] px-1">
             Inglês / Termo
           </p>
           {leftItems.map((left) => {
@@ -159,48 +155,47 @@ export default function MatchPairs({
             const isWrong = wrongPair?.left === left;
 
             return (
-              <div key={left} className="relative flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={isMatched}
-                  onClick={() => handleSelectLeft(left)}
-                  className={`w-full text-left rounded-2xl border-2 border-b-4 px-3.5 py-3 font-extrabold text-sm sm:text-base transition-all flex items-center justify-between gap-2 ${
-                    isMatched
-                      ? 'border-[#58CC02]/60 bg-[#E9F9DB]/70 dark:bg-[#1E3618]/60 text-[#3B8200] dark:text-[#9BE85D] opacity-75 cursor-default border-b-2'
-                      : isWrong
-                      ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 animate-shake'
-                      : isSelected
-                      ? 'border-[#1CB0F6] bg-[#E3F5FE] dark:bg-[#143345] text-[#0F6C99] dark:text-[#7AD7FF] ring-2 ring-[#1CB0F6]/25'
-                      : 'border-slate-200 dark:border-[#31444F] bg-white dark:bg-[#1D2B33] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#243540] active:border-b-2 active:translate-y-[2px]'
-                  }`}
-                >
-                  <span className="leading-snug">{left}</span>
-                  {isMatched ? (
-                    <Check className="w-4 h-4 shrink-0 text-[#58CC02]" strokeWidth={3} />
-                  ) : !left.includes('___') ? (
-                    <span
-                      role="button"
-                      tabIndex={-1}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        speakEnglish(left, { rate: speechRate });
-                      }}
-                      className="p-1 rounded-lg text-slate-400 hover:text-[#1CB0F6] hover:bg-sky-50 dark:hover:bg-sky-950/40 shrink-0"
-                      title="Ouvir pronúncia"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </span>
-                  ) : null}
-                </button>
-              </div>
+              <button
+                key={left}
+                type="button"
+                disabled={isMatched}
+                onClick={() => handleSelectLeft(left)}
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
+                  isMatched
+                    ? 'pixel-panel-deep border-[#4caf50] text-[#86efac] opacity-75 cursor-default'
+                    : isWrong
+                    ? 'pixel-slot border-[#e53935] bg-[#591a1f] text-[#fecaca] animate-shake'
+                    : isSelected
+                    ? 'pixel-slot pixel-slot-active text-[#f4c542]'
+                    : 'pixel-slot text-[#f8fafc]'
+                }`}
+              >
+                <span className="leading-snug">{left}</span>
+                {isMatched ? (
+                  <Check className="w-4 h-4 shrink-0 text-[#4caf50]" strokeWidth={3} />
+                ) : !left.includes('___') ? (
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speakEnglish(left, { rate: speechRate });
+                    }}
+                    className="p-1 text-[#93c5fd] hover:text-[#f4c542] shrink-0"
+                    title="Ouvir pronúncia"
+                  >
+                    <PixelSpeaker size={15} />
+                  </span>
+                ) : null}
+              </button>
             );
           })}
         </div>
 
-        {/* Right Column (Portuguese / Equivalent) */}
+        {/* Right Column */}
         <div className="space-y-2.5">
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-400 px-1">
-            Português / Significado
+          <p className="font-pixelUi text-[10px] uppercase tracking-wider text-[#93c5fd] px-1">
+            Português / Sentido
           </p>
           {rightItems.map((right) => {
             const isMatched = matchedRights.has(right);
@@ -213,19 +208,19 @@ export default function MatchPairs({
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleSelectRight(right)}
-                className={`w-full text-left rounded-2xl border-2 border-b-4 px-3.5 py-3 font-extrabold text-sm sm:text-base transition-all flex items-center justify-between gap-2 ${
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
                   isMatched
-                    ? 'border-[#58CC02]/60 bg-[#E9F9DB]/70 dark:bg-[#1E3618]/60 text-[#3B8200] dark:text-[#9BE85D] opacity-75 cursor-default border-b-2'
+                    ? 'pixel-panel-deep border-[#4caf50] text-[#86efac] opacity-75 cursor-default'
                     : isWrong
-                    ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 animate-shake'
+                    ? 'pixel-slot border-[#e53935] bg-[#591a1f] text-[#fecaca] animate-shake'
                     : isSelected
-                    ? 'border-[#1CB0F6] bg-[#E3F5FE] dark:bg-[#143345] text-[#0F6C99] dark:text-[#7AD7FF] ring-2 ring-[#1CB0F6]/25'
-                    : 'border-slate-200 dark:border-[#31444F] bg-white dark:bg-[#1D2B33] text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#243540] active:border-b-2 active:translate-y-[2px]'
+                    ? 'pixel-slot pixel-slot-active text-[#f4c542]'
+                    : 'pixel-slot text-[#f8fafc]'
                 }`}
               >
                 <span className="leading-snug">{right}</span>
                 {isMatched && (
-                  <Check className="w-4 h-4 shrink-0 text-[#58CC02]" strokeWidth={3} />
+                  <Check className="w-4 h-4 shrink-0 text-[#4caf50]" strokeWidth={3} />
                 )}
               </button>
             );
@@ -234,8 +229,8 @@ export default function MatchPairs({
       </div>
 
       {mistakes > 0 && matchedLefts.length < exercise.pairs.length && (
-        <p className="text-xs font-bold text-slate-500 dark:text-slate-400 text-center">
-          Dica: clique em um item da esquerda e depois no correspondente da direita.
+        <p className="font-study text-xs text-[#fde68a] text-center pixel-panel-deep py-2 px-3">
+          Dica: selecione um item da esquerda e depois o par correspondente na direita.
         </p>
       )}
     </div>

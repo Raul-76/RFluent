@@ -9,7 +9,14 @@ function buildContextSummary(context) {
   const parts = [];
   if (context.trackName) parts.push(`Trilha atual: ${context.trackName}`);
   if (context.unit) {
-    parts.push(`Unidade ${context.unit.unitNumber}: ${context.unit.title} (${context.unit.subtitle})`);
+    parts.push(
+      `Unidade ${context.unit.unitNumber}: ${context.unit.title} (${context.unit.subtitle})${
+        context.unit.cefr ? ` — Nível CEFR ${context.unit.cefr} (${context.unit.biome || ''})` : ''
+      }`
+    );
+    if (context.unit.source) {
+      parts.push(`Fonte linguística: ${context.unit.source}`);
+    }
     if (context.unit.targetTerms?.length) {
       parts.push(`Termos-chave da lição: ${context.unit.targetTerms.join(', ')}`);
     }
@@ -397,6 +404,31 @@ const BRAZILIAN_ERROR_RULES = [
     regex: /\bbecause\s+the\s+(rain|traffic|storm|weather|noise|cold)\b/gi,
     replace: (_, noun) => `because of the ${noun}`,
     explanation: 'Antes de um substantivo direto (sem verbo), use "because of".',
+  },
+  {
+    regex: /\bneed\s+of\b/gi,
+    replace: () => 'need',
+    explanation: 'Em inglês, "need" não leva a preposição "of" depois (diga "I need help", nunca "I need of help").',
+  },
+  {
+    regex: /\barrive(d|s)?\s+to\s+the\b/gi,
+    replace: (_, suffix = '') => `arrive${suffix} at the`,
+    explanation: 'O verbo "arrive" nunca usa "to": use "arrive at" (locais pontuais) ou "arrive in" (cidades/países).',
+  },
+  {
+    regex: /\bjustify\s+to\s+([a-z]+)/gi,
+    replace: (_, verb) => `justify ${verb.endsWith('e') ? verb.slice(0, -1) : verb}ing`,
+    explanation: 'Após "justify", verbos vão no gerúndio (-ing): "justify spending", "justify buying".',
+  },
+  {
+    regex: /\badjust(ed)?\s+to\s+(live|work|study|drive)\b/gi,
+    replace: (_, suffix = '', verb) => `adjust${suffix} to ${verb.endsWith('e') ? verb.slice(0, -1) : verb}ing`,
+    explanation: 'Em "adjust to" (adaptar-se a), o "to" é preposição e pede verbo com -ing!',
+  },
+  {
+    regex: /\b(bring|set|carry|fill|pick)\s+(up|out|in)\s+(it|them|him|her|you)\b/gi,
+    replace: (_, verb, part, pron) => `${verb} ${pron} ${part}`,
+    explanation: 'Em phrasal verbs separáveis, pronomes (it, them, you, him, her) sempre ficam no meio do verbo e da partícula.',
   },
 ];
 

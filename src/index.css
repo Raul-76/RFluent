@@ -4,41 +4,231 @@
 
 @layer base {
   html {
-    font-family: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
   }
+
+  img,
+  svg.pixel-art {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
 }
+
+/* ============================================================================
+ * 16-BIT TERRARIA PIXEL BORDER & HUD UTILITIES (border-radius: 0 everywhere!)
+ * ========================================================================== */
 
 @layer components {
-  .btn-3d {
-    @apply relative inline-flex items-center justify-center gap-2 font-extrabold tracking-wide rounded-2xl border-b-4 transition-all duration-100 select-none active:border-b-0 active:translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:border-b-4;
+  .pixel-panel {
+    background-color: rgba(27, 38, 79, 0.93);
+    border-radius: 0;
+    border: 3px solid #0a0f24;
+    box-shadow:
+      inset 3px 3px 0 0 rgba(114, 146, 232, 0.42),
+      inset -3px -3px 0 0 rgba(10, 15, 36, 0.72),
+      0 4px 0 0 rgba(10, 15, 36, 0.65);
+    backdrop-filter: blur(3px);
   }
 
-  .card-duo {
-    @apply rounded-2xl border-2 border-slate-200 bg-white dark:border-[#31444F] dark:bg-[#1D2B33];
+  .dark .pixel-panel {
+    background-color: rgba(18, 26, 58, 0.95);
   }
 
-  .option-tile {
-    @apply relative rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-4 py-3 font-bold text-slate-700 transition-all duration-100 select-none hover:bg-slate-50 active:border-b-2 active:translate-y-[2px] dark:border-[#31444F] dark:bg-[#1D2B33] dark:text-slate-100 dark:hover:bg-[#243540];
+  .pixel-panel-indigo {
+    background-color: rgba(40, 59, 122, 0.93);
+    border-radius: 0;
+    border: 3px solid #0a0f24;
+    box-shadow:
+      inset 3px 3px 0 0 rgba(141, 173, 255, 0.42),
+      inset -3px -3px 0 0 rgba(14, 21, 48, 0.78),
+      0 4px 0 0 rgba(10, 15, 36, 0.6);
+  }
+
+  .pixel-panel-deep {
+    background-color: rgba(15, 22, 50, 0.92);
+    border-radius: 0;
+    border: 2px solid #0a0f24;
+    box-shadow:
+      inset 2px 2px 0 0 rgba(8, 12, 30, 0.9),
+      inset -2px -2px 0 0 rgba(96, 129, 219, 0.25);
+  }
+
+  .pixel-panel-wood {
+    background-color: rgba(107, 68, 35, 0.95);
+    border-radius: 0;
+    border: 3px solid #2b1808;
+    box-shadow:
+      inset 3px 3px 0 0 rgba(176, 121, 72, 0.5),
+      inset -3px -3px 0 0 rgba(48, 27, 10, 0.78),
+      0 4px 0 0 rgba(10, 15, 36, 0.6);
+  }
+
+  /* Terraria Hotbar Inventory Slot */
+  .pixel-slot {
+    position: relative;
+    border-radius: 0;
+    background-color: rgba(40, 59, 122, 0.88);
+    border: 3px solid #0a0f24;
+    box-shadow:
+      inset 3px 3px 0 0 rgba(130, 162, 245, 0.45),
+      inset -3px -3px 0 0 rgba(14, 21, 48, 0.75);
+    transition: transform 80ms steps(2), background-color 80ms steps(2);
+  }
+
+  .pixel-slot:hover {
+    background-color: rgba(56, 82, 166, 0.95);
+  }
+
+  .pixel-slot-active {
+    background-color: rgba(65, 96, 189, 0.98);
+    border-color: #f4c542;
+    box-shadow:
+      inset 3px 3px 0 0 rgba(255, 232, 148, 0.55),
+      inset -3px -3px 0 0 rgba(130, 88, 10, 0.8),
+      0 0 0 2px #0a0f24;
+  }
+
+  /* Tactile 16-bit Pixel Button */
+  .pixel-btn {
+    @apply relative inline-flex items-center justify-center gap-2 font-pixelUi font-bold uppercase tracking-wide select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
+    border-radius: 0;
+    border: 3px solid #0a0f24;
+    transition: transform 60ms steps(2), filter 60ms steps(2);
+  }
+
+  .pixel-btn:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+
+  .pixel-btn:not(:disabled):active {
+    transform: translateY(3px);
+  }
+
+  .pixel-btn-gold {
+    background-color: #f4c542;
+    color: #161205;
+    box-shadow:
+      inset 3px 3px 0 0 #ffe999,
+      inset -3px -3px 0 0 #b8860b,
+      0 3px 0 0 #0a0f24;
+  }
+
+  .pixel-btn-green {
+    background-color: #4caf50;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #1b431d;
+    box-shadow:
+      inset 3px 3px 0 0 #82e086,
+      inset -3px -3px 0 0 #266b29,
+      0 3px 0 0 #0a0f24;
+  }
+
+  .pixel-btn-blue {
+    background-color: #2864c8;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0f2957;
+    box-shadow:
+      inset 3px 3px 0 0 #6aa3ff,
+      inset -3px -3px 0 0 #163b7a,
+      0 3px 0 0 #0a0f24;
+  }
+
+  .pixel-btn-purple {
+    background-color: #8b46d9;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #3f186b;
+    box-shadow:
+      inset 3px 3px 0 0 #c594ff,
+      inset -3px -3px 0 0 #53218f,
+      0 3px 0 0 #0a0f24;
+  }
+
+  .pixel-btn-red {
+    background-color: #e53935;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #6b110f;
+    box-shadow:
+      inset 3px 3px 0 0 #ff7c78,
+      inset -3px -3px 0 0 #8e1b18,
+      0 3px 0 0 #0a0f24;
+  }
+
+  .pixel-btn-slate {
+    background-color: #283b7a;
+    color: #f1f5f9;
+    box-shadow:
+      inset 3px 3px 0 0 #5773cc,
+      inset -3px -3px 0 0 #152047,
+      0 3px 0 0 #0a0f24;
+  }
+
+  /* Word Bank Inventory Item Tile */
+  .pixel-word-block {
+    @apply relative font-retro font-bold select-none;
+    border-radius: 0;
+    background-color: #283b7a;
+    color: #f8fafc;
+    border: 3px solid #0a0f24;
+    box-shadow:
+      inset 2px 2px 0 0 #6685de,
+      inset -2px -2px 0 0 #131d42,
+      0 3px 0 0 #0a0f24;
+    transition: transform 60ms steps(2), background-color 60ms steps(2);
+  }
+
+  .pixel-word-block:hover:not(:disabled) {
+    background-color: #3650a3;
+    border-color: #f4c542;
+  }
+
+  .pixel-word-block:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  /* Stepped Pixel Progress Bar */
+  .pixel-progress-track {
+    background-color: #0e142d;
+    border: 2px solid #070a18;
+    box-shadow: inset 2px 2px 0 0 #050814, inset -2px -2px 0 0 #344a91;
+    border-radius: 0;
+  }
+
+  .pixel-badge {
+    @apply inline-flex items-center gap-1 font-pixelUi font-bold uppercase tracking-wider;
+    border-radius: 0;
+    border: 2px solid #0a0f24;
+    box-shadow: inset 2px 2px 0 0 rgba(255, 255, 255, 0.25),
+      inset -2px -2px 0 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* Pixel Text Shadow for crisp readability over sky/buttons */
+  .pixel-shadow {
+    text-shadow: 2px 2px 0 #0a0f24;
+  }
+
+  .pixel-shadow-sm {
+    text-shadow: 1px 1px 0 #0a0f24;
   }
 }
 
-/* Custom subtle scrollbars */
+/* Pixelated Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #101733;
+  border-left: 2px solid #0a0f24;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 9999px;
+  background: #3d56a6;
+  border: 2px solid #0a0f24;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: #f4c542;
 }

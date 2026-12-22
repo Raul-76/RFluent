@@ -1,12 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
-  Heart,
-  Infinity as InfinityIcon,
   CheckCircle2,
   XCircle,
-  Volume2,
-  Sparkles,
   BookOpen,
   RotateCcw,
 } from 'lucide-react';
@@ -16,13 +12,18 @@ import WordBank from './exercises/WordBank';
 import MatchPairs from './exercises/MatchPairs';
 import { speakEnglish } from '../utils/speech';
 import { playCorrect, playWrong } from '../utils/soundEffects';
+import {
+  PixelHeart,
+  PixelSpeaker,
+  PixelGuideNPC,
+} from './PixelIcons';
 
 const PRAISE_MESSAGES = [
-  'Excelente!',
-  'Mandou muito bem!',
-  'Perfeito!',
-  'Isso aí!',
-  'Acertou em cheio!',
+  'GOLPE CRÍTICO! ACERTOU!',
+  'EXCELLENT! MANDOU BEM!',
+  'PERFEITO! +XP GARANTIDO!',
+  'ISSO AÍ, AVENTUREIRO!',
+  'ACERTOU EM CHEIO!',
 ];
 
 function normalizeAnswer(str) {
@@ -67,30 +68,25 @@ export default function LessonPractice({
   onExplainMistake,
   onCompleteLesson,
 }) {
-  // Queue starts with all exercises; missed ones get appended once for mastery review
   const [queue, setQueue] = useState(() =>
     unit.exercises.map((ex) => ({ exercise: ex, isReview: false }))
   );
   const [currentIdx, setCurrentIdx] = useState(0);
 
-  // Per-exercise input states
   const [selectedOption, setSelectedOption] = useState(null);
   const [blankValue, setBlankValue] = useState('');
   const [wordTokens, setWordTokens] = useState([]);
 
-  // Checking & feedback state
-  const [status, setStatus] = useState('idle'); // 'idle' | 'correct' | 'incorrect'
+  const [status, setStatus] = useState('idle');
   const [lastUserAnswer, setLastUserAnswer] = useState('');
   const [praiseText, setPraiseText] = useState(PRAISE_MESSAGES[0]);
 
-  // Metrics for final score (based on initial attempts)
   const [firstAttemptResults, setFirstAttemptResults] = useState({});
   const [pairMistakeCharged, setPairMistakeCharged] = useState(false);
 
   const currentItem = queue[currentIdx];
   const exercise = currentItem?.exercise;
 
-  // Reset if unit changes
   useEffect(() => {
     setQueue(unit.exercises.map((ex) => ({ exercise: ex, isReview: false })));
     setCurrentIdx(0);
@@ -103,7 +99,6 @@ export default function LessonPractice({
     setPairMistakeCharged(false);
   }, [unit.id, unit.exercises]);
 
-  // Report current exercise context to App (for AI Tutor!)
   useEffect(() => {
     if (onExerciseChange) {
       onExerciseChange({
@@ -130,7 +125,7 @@ export default function LessonPractice({
     if (exercise.type === 'multiple_choice') return Boolean(selectedOption);
     if (exercise.type === 'fill_blank') return blankValue.trim().length > 0;
     if (exercise.type === 'word_bank') return wordTokens.length > 0;
-    return false; // match_pairs completes automatically when all pairs match
+    return false;
   }, [exercise, status, selectedOption, blankValue, wordTokens]);
 
   const recordFirstAttempt = (exId, wasCorrect) => {
@@ -169,9 +164,7 @@ export default function LessonPractice({
     recordFirstAttempt(exercise.id, isRight);
 
     if (isRight) {
-      setPraiseText(
-        PRAISE_MESSAGES[currentIdx % PRAISE_MESSAGES.length]
-      );
+      setPraiseText(PRAISE_MESSAGES[currentIdx % PRAISE_MESSAGES.length]);
       setStatus('correct');
       playCorrect(soundEnabled);
     } else {
@@ -180,7 +173,6 @@ export default function LessonPractice({
       if (heartsEnabled) {
         onLoseHeart();
       }
-      // Queue once at the end for Duolingo-style mastery review (if not already a review)
       if (!currentItem.isReview) {
         setQueue((prev) => [...prev, { exercise, isReview: true }]);
       }
@@ -190,7 +182,9 @@ export default function LessonPractice({
   const handleMatchComplete = ({ mistakes }) => {
     const cleanWin = mistakes === 0;
     recordFirstAttempt(exercise.id, cleanWin);
-    setPraiseText(cleanWin ? 'Combinação perfeita!' : 'Todos os pares associados!');
+    setPraiseText(
+      cleanWin ? 'COMBINAÇÃO PERFEITA!' : 'TODOS OS PARES ASSOCIADOS!'
+    );
     setStatus('correct');
     playCorrect(soundEnabled);
   };
@@ -218,12 +212,13 @@ export default function LessonPractice({
 
   const handleContinue = () => {
     if (currentIdx + 1 >= queue.length) {
-      // Calculate final accuracy based on unique exercises
       const totalUnique = unit.exercises.length;
       const rightCount = unit.exercises.filter(
         (ex) => firstAttemptResults[ex.id] === true
       ).length;
-      const accuracy = Math.round((rightCount / Math.max(1, totalUnique)) * 100);
+      const accuracy = Math.round(
+        (rightCount / Math.max(1, totalUnique)) * 100
+      );
       onCompleteLesson({ accuracy, rightCount, totalUnique });
       return;
     }
@@ -237,7 +232,6 @@ export default function LessonPractice({
     setPairMistakeCharged(false);
   };
 
-  // Allow Enter key to trigger Check / Continue
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key !== 'Enter') return;
@@ -265,109 +259,106 @@ export default function LessonPractice({
 
   return (
     <div className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-between pb-24 lg:pb-0">
-      {/* Practice Top Bar */}
-      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-4 pb-2">
-        <div className="flex items-center gap-3">
+      {/* Practice Top HUD */}
+      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-4 pb-2">
+        <div className="pixel-panel p-3 flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onExitToPath}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1D2B33] transition-colors shrink-0"
+            className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f8fafc] shrink-0"
             title="Voltar para a trilha"
             aria-label="Sair da prática"
           >
-            <X className="w-6 h-6" strokeWidth={2.5} />
+            <X className="w-5 h-5" />
           </button>
 
-          {/* Duolingo Chunky Progress Bar */}
-          <div className="flex-1 h-4 rounded-full bg-slate-200 dark:bg-[#263842] overflow-hidden p-[3px]">
+          {/* Stepped Pixel Progress Bar */}
+          <div className="flex-1 h-4 pixel-progress-track overflow-hidden p-[2px]">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${track.accent.bg} relative`}
+              className={`h-full transition-all duration-300 ${track.accent.barClass} relative`}
               style={{ width: `${Math.max(progressPct, 8)}%` }}
             >
-              <div className="absolute inset-x-2 top-[2px] h-[3px] rounded-full bg-white/40" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-white/35" />
             </div>
           </div>
 
-          <span className="text-xs font-black text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
+          <span className="font-pixel text-[10px] text-[#f4c542] shrink-0">
             {currentIdx + 1}/{queue.length}
           </span>
 
-          {/* Quick Back to Guide */}
           <button
             type="button"
             onClick={onBackToGuide}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-slate-200 dark:border-[#31444F] text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1D2B33]"
-            title="Consultar o Guia desta lição"
+            className="hidden sm:inline-flex pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[10px]"
+            title="Consultar o Guia desta missão"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Guia</span>
           </button>
 
-          {/* Hearts Pill */}
+          {/* Hearts Toggle */}
           <button
             type="button"
             onClick={onToggleHearts}
             title={
               heartsEnabled
-                ? 'Clique para desativar vidas (estudo livre)'
-                : 'Vidas desativadas (estudo livre)'
+                ? 'Clique para desativar vidas (estudo livre ∞)'
+                : 'Modo estudo livre ∞'
             }
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 font-black text-xs shrink-0 ${
-              heartsEnabled
-                ? 'border-rose-200 bg-rose-50 text-rose-500 dark:border-rose-800/60 dark:bg-rose-950/30 dark:text-rose-400'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-400'
-            }`}
+            className="pixel-panel-deep px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
-            <Heart
-              className={`w-4 h-4 ${
-                heartsEnabled ? 'fill-rose-500 text-rose-500' : 'text-emerald-500'
-              }`}
+            <PixelHeart
+              size={16}
+              variant={heartsEnabled ? 'full' : 'infinite'}
             />
-            {heartsEnabled ? hearts : <InfinityIcon className="w-4 h-4" />}
+            <span className="font-pixel text-[10px] text-[#f8fafc]">
+              {heartsEnabled ? hearts : '∞'}
+            </span>
           </button>
         </div>
 
-        {/* Unit Subtitle & Review Badge */}
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs font-extrabold text-slate-400">
-          <span>
-            {track.shortName} • Un. {unit.unitNumber}: {unit.title}
+        {/* Unit & Review Meta */}
+        <div className="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#1b264f]/95 text-[#dbeafe]">
+            {track.shortName} • {unit.cefr || unit.level} • Un.{' '}
+            {unit.unitNumber}: {unit.title}
           </span>
           {currentItem.isReview && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 font-black uppercase text-[10px]">
+            <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#b8860b] text-[#fef9c3]">
               <RotateCcw className="w-3 h-3" />
-              Revisão de erro anterior
+              <span>Revisão de erro anterior</span>
             </span>
           )}
         </div>
       </div>
 
       {/* Main Exercise Area */}
-      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center">
+      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col justify-center">
         {outOfHearts ? (
-          <div className="card-duo p-6 sm:p-8 text-center space-y-4 animate-pop-in">
-            <div className="w-16 h-16 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-500 mx-auto flex items-center justify-center">
-              <Heart className="w-8 h-8" />
+          <div className="pixel-panel p-6 sm:p-8 text-center space-y-4 animate-pop-in">
+            <div className="w-16 h-16 pixel-panel-deep mx-auto flex items-center justify-center">
+              <PixelHeart size={36} variant="empty" />
             </div>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-              Seus corações acabaram!
+            <h3 className="font-pixel text-sm sm:text-base text-[#ff8a80] pixel-shadow">
+              SEUS CORAÇÕES ACABARAM!
             </h3>
-            <p className="text-sm font-bold text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-              Não queremos travar o seu estudo. Você pode desativar o limite de vidas (modo estudo livre) ou recarregar seus 5 corações agora mesmo.
+            <p className="font-study text-xs sm:text-sm text-[#dbeafe] max-w-md mx-auto leading-relaxed">
+              Sem game over punitivo! Ative o modo estudo livre (∞ corações) ou recarregue seus {maxHearts} corações agora mesmo para concluir a missão.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onToggleHearts}
-                className="btn-3d px-5 py-3 text-sm bg-[#58CC02] hover:bg-[#4ec000] text-white border-[#46A302]"
+                className="pixel-btn pixel-btn-gold px-5 py-3 text-xs"
               >
-                Ativar estudo livre (∞ vidas)
+                Ativar Estudo Livre (∞)
               </button>
               <button
                 type="button"
                 onClick={onRefillHearts}
-                className="btn-3d px-5 py-3 text-sm bg-[#1CB0F6] hover:bg-[#14A3E6] text-white border-[#1899D6]"
+                className="pixel-btn pixel-btn-green px-5 py-3 text-xs"
               >
-                Recarregar {maxHearts} corações
+                Recarregar {maxHearts} Corações
               </button>
             </div>
           </div>
@@ -418,30 +409,30 @@ export default function LessonPractice({
         )}
       </div>
 
-      {/* Bottom Action & Immediate Feedback Banner (Duolingo Signature!) */}
+      {/* Bottom 16-bit Action & Immediate Feedback Banner */}
       {!outOfHearts && (
         <div
-          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-2 transition-colors ${
+          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[3px] border-[#0a0f24] transition-colors ${
             status === 'correct'
-              ? 'bg-[#D7FFB8] dark:bg-[#193014] border-[#B4EB8A] dark:border-[#2E5422] animate-slide-up'
+              ? 'bg-[#143b1d]/95 animate-slide-up'
               : status === 'incorrect'
-              ? 'bg-[#FFDFE0] dark:bg-[#36161B] border-[#FFB8BA] dark:border-[#63252E] animate-slide-up'
-              : 'bg-white/95 dark:bg-[#131F24]/95 backdrop-blur border-slate-200 dark:border-[#2A3C46]'
+              ? 'bg-[#451319]/95 animate-slide-up'
+              : 'bg-[#1b264f]/95'
           }`}
         >
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+          <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">
             {status === 'idle' ? (
               <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-[#31444F] text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1D2B33]"
+                  className="pixel-btn pixel-btn-slate px-4 py-2.5 text-xs"
                 >
                   Pular
                 </button>
 
                 {exercise.type === 'match_pairs' ? (
-                  <p className="text-xs sm:text-sm font-extrabold text-slate-400">
+                  <p className="font-study text-xs text-[#fde68a]">
                     Associe todos os pares acima para avançar
                   </p>
                 ) : (
@@ -449,7 +440,7 @@ export default function LessonPractice({
                     type="button"
                     disabled={!canCheck}
                     onClick={handleCheck}
-                    className={`btn-3d px-8 py-3 text-sm sm:text-base text-white ${track.accent.bg} ${track.accent.bgHover} ${track.accent.borderDark}`}
+                    className={`pixel-btn px-7 py-3 text-xs sm:text-sm ${track.accent.btnClass}`}
                   >
                     VERIFICAR
                   </button>
@@ -458,12 +449,12 @@ export default function LessonPractice({
             ) : status === 'correct' ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-white dark:bg-[#23451B] text-[#58CC02] flex items-center justify-center shrink-0 shadow-sm">
-                    <CheckCircle2 className="w-7 h-7" strokeWidth={2.8} />
+                  <div className="w-10 h-10 bg-[#2e7d32] border-2 border-[#0a0f24] text-[#bbf7d0] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-6 h-6" strokeWidth={2.8} />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-lg font-black text-[#3B8200] dark:text-[#9BE85D]">
+                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#86efac] pixel-shadow-sm">
                         {praiseText}
                       </h4>
                       {exercise.audioText && (
@@ -474,15 +465,14 @@ export default function LessonPractice({
                               rate: speechRate,
                             })
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 dark:bg-black/25 text-[#3B8200] dark:text-[#9BE85D] text-xs font-extrabold hover:bg-white"
-                          title="Ouvir pronúncia correta"
+                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
                         >
-                          <Volume2 className="w-3.5 h-3.5" />
+                          <PixelSpeaker size={13} />
                           <span>Ouvir</span>
                         </button>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-[#2D6200] dark:text-[#CBEFA8]">
+                    <p className="font-study text-xs sm:text-sm text-[#dcfce7] leading-relaxed">
                       {exercise.explanation}
                     </p>
                   </div>
@@ -491,47 +481,45 @@ export default function LessonPractice({
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="btn-3d px-7 py-3 text-sm sm:text-base bg-[#58CC02] hover:bg-[#4ec000] text-white border-[#46A302] shrink-0"
+                  className="pixel-btn pixel-btn-green px-7 py-3 text-xs sm:text-sm shrink-0"
                 >
                   CONTINUAR
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col gap-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-white dark:bg-[#4F1E25] text-rose-500 flex items-center justify-center shrink-0 shadow-sm">
-                      <XCircle className="w-7 h-7" strokeWidth={2.8} />
+              <div className="flex flex-col gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-[#9b1c1c] border-2 border-[#0a0f24] text-[#fecaca] flex items-center justify-center shrink-0">
+                    <XCircle className="w-6 h-6" strokeWidth={2.8} />
+                  </div>
+                  <div className="space-y-1 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#fca5a5] pixel-shadow-sm">
+                        Resposta correta:{' '}
+                        <span className="text-[#f4c542]">{correctDisplay}</span>
+                      </h4>
+                      {exercise.audioText && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            speakEnglish(exercise.audioText, {
+                              rate: speechRate,
+                            })
+                          }
+                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
+                        >
+                          <PixelSpeaker size={13} />
+                          <span>Ouvir</span>
+                        </button>
+                      )}
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-base sm:text-lg font-black text-rose-700 dark:text-rose-300">
-                          Resposta correta: {correctDisplay}
-                        </h4>
-                        {exercise.audioText && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              speakEnglish(exercise.audioText, {
-                                rate: speechRate,
-                              })
-                            }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 dark:bg-black/25 text-rose-700 dark:text-rose-200 text-xs font-extrabold hover:bg-white"
-                          >
-                            <Volume2 className="w-3.5 h-3.5" />
-                            <span>Ouvir</span>
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-xs sm:text-sm font-bold text-rose-800/90 dark:text-rose-200/90">
-                        {exercise.explanation}
-                      </p>
-                    </div>
+                    <p className="font-study text-xs sm:text-sm text-[#fee2e2] leading-relaxed">
+                      {exercise.explanation}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-                  {/* Mandatory Contextual AI Button on Error! */}
                   <button
                     type="button"
                     onClick={() =>
@@ -541,16 +529,16 @@ export default function LessonPractice({
                         correctAnswer: correctDisplay,
                       })
                     }
-                    className="btn-3d px-4 py-2.5 text-xs sm:text-sm bg-purple-600 hover:bg-purple-500 text-white border-purple-800"
+                    className="pixel-btn pixel-btn-gold px-4 py-2.5 text-[11px]"
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <PixelGuideNPC size={18} />
                     <span>Explique meu erro com IA</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleContinue}
-                    className="btn-3d px-7 py-2.5 text-sm sm:text-base bg-rose-500 hover:bg-rose-400 text-white border-rose-700 ml-auto"
+                    className="pixel-btn pixel-btn-red px-7 py-2.5 text-xs sm:text-sm ml-auto"
                   >
                     CONTINUAR
                   </button>

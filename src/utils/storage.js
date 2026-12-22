@@ -39,6 +39,10 @@ export function getInitialState() {
     hearts: 5,
     maxHearts: 5,
     unlockAll: false,
+    selectedBiome: {
+      words: 'A1',
+      phrasalVerbs: 'A1',
+    },
     progress: {
       grammar: {},
       words: {},
@@ -67,6 +71,10 @@ export function loadAppState() {
       streak: {
         ...fallback.streak,
         ...(parsed.streak || {}),
+      },
+      selectedBiome: {
+        ...fallback.selectedBiome,
+        ...(parsed.selectedBiome || {}),
       },
       progress: {
         grammar: { ...(parsed.progress?.grammar || {}) },

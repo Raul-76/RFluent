@@ -1,21 +1,20 @@
-# LinguaUp — Inglês Gamificado para Brasileiros
+# LinguaUp — Aventura 16-Bit de Inglês (CEFR A1–B2)
 
-Plataforma web interativa e responsiva inspirada no Duolingo para ensinar inglês a falantes de português, unindo **3 trilhas completas de aprendizado** e um **Tutor de IA Contextual**.
+Plataforma web gamificada em **Pixel Art 16-bit (inspirada na estética de Terraria)** para ensinar inglês a falantes de português, unindo **3 trilhas completas**, nivelamento oficial **CEFR (A1 a B2)** e um **Tutor de IA Contextual (NPC Guia)**.
 
 🌐 **Acesse online (GitHub Pages):** https://raul-76.github.io/linguaup-ingles/
 
-## Principais Recursos
+## Destaques do Redesign 16-Bit & CEFR
 
-- **3 Trilhas Unificadas (troca em 1 clique com progresso independente no `localStorage`):**
-  1. **Gramática Básica (A1–A2)** — 9 unidades (54 exercícios)
-  2. **Palavras Mais Usadas (Core Vocabulary)** — 6 unidades (36 exercícios)
-  3. **Phrasal Verbs Mais Usados** — 6 unidades (36 exercícios, com sentido literal vs. idiomático e regra de separação)
-- **Gamificação completa:** XP acumulado, ofensiva diária (*streak*), estrelas por unidade, barra de progresso por trilha e opção de ativar/desativar **vidas (corações)**.
-- **Fluxo de 2 etapas por unidade:**
-  1. **Guia da Lição:** explicação direta em português, tabelas visuais, erros comuns de brasileiros e exemplos com áudio nativo (`Web Speech API`, `en-US`, velocidade normal e lenta `0.7x`).
-  2. **Prática Interativa:** 4 tipos de exercícios (múltipla escolha, completar lacuna, montar frase com banco de palavras e associar pares) com feedback imediato animado e efeitos sonoros opcionais.
-- **Tutor de IA Contextual:** botão *"Explique meu erro com IA"*, *"Mais exemplos"*, modo *"Pratique sua frase"* e chat livre. Compatível com **Gemini API** (via tela de Configurações ou `.env`) e com **modo local inteligente** pronto para uso imediato sem chave.
-- **Visual responsivo:** modo claro/escuro, cards arredondados e botões táteis em relevo 3D.
+- **Estética Pixel Art Terraria:**
+  - Painéis translúcidos azul-marinho/índigo (`#1b264f` / `#283b7a`) com bordas pixeladas nítidas (`border-radius: 0`), destaques dourados (`#f4c542`), verde-grama (`#4caf50`), madeira (`#6b4423`) e corações rubi (`#e53935`).
+  - Fundo de biomas pixel art dinâmico (Dia ensolarado com nuvens em bloco, montanhas e grama; Noite estrelada com lua crescente pixelada) que se adapta ao bioma atual (**Floresta**, **Cavernas**, **Selva**, **Hallow**).
+  - **Hotbar fixa em 1 clique** (slots 1, 2 e 3 com sprites SVG `image-rendering: pixelated`), baús destrancáveis na trilha, blocos de inventário clicáveis no *word bank* e **NPC Guia** em caixa de diálogo RPG.
+- **Nivelamento CEFR (A1–B2) baseado em fontes linguísticas reconhecidas:**
+  1. **Gramática Básica (A1–A2)** — 9 unidades (54 exercícios).
+  2. **Palavras Mais Usadas (CEFR A1–B2)** — 8 unidades (48 palavras únicas sem repetição, 48 exercícios) divididas nos biomas **A1 Floresta**, **A2 Cavernas**, **B1 Selva** e **B2 Hallow**, com base na **Oxford 3000™ / Oxford 5000™** e **Cambridge English Vocabulary Profile (EVP)**.
+  3. **Phrasal Verbs Mais Usados (CEFR A1–B2)** — 8 unidades (32 phrasal verbs únicos sem repetição, 48 exercícios) nos mesmos 4 biomas, com sentido literal vs. idiomático e indicação explícita de **separável/inseparável**, com base na **Cambridge EVP**, **Oxford Phrasal Verbs** e **PHaVE List (Garnier & Schmitt, 2015)**.
+- **Tutor de IA Contextual (NPC Guia):** *"Explique meu erro com IA"*, *"Mais exemplos"*, modo *"Pratique sua frase"* e chat livre — integrado à **Gemini API** (via Configurações ou `.env`) + **modo local inteligente** sem precisar de chave.
 
 ## Rodando Localmente
 
@@ -23,7 +22,3 @@ Plataforma web interativa e responsiva inspirada no Duolingo para ensinar inglê
 npm install
 npm run dev
 ```
-
-## Deploy no GitHub Pages
-
-O projeto já está configurado com `base: './'` no `vite.config.js` e workflow automático em `.github/workflows/deploy.yml`. Qualquer push na branch `main` gera o build (`dist/`) e publica automaticamente no GitHub Pages.

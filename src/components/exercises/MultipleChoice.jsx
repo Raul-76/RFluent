@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { Volume2 } from 'lucide-react';
 import { speakEnglish } from '../../utils/speech';
+import { PixelSpeaker } from '../PixelIcons';
 
 export default function MultipleChoice({
   exercise,
@@ -9,7 +9,6 @@ export default function MultipleChoice({
   isChecked,
   speechRate,
 }) {
-  // Support number keys 1-4 for fast keyboard practice
   useEffect(() => {
     if (isChecked) return;
     const handleKey = (e) => {
@@ -25,9 +24,7 @@ export default function MultipleChoice({
 
   const renderSentence = (text) => {
     if (!text) return null;
-    if (!text.includes('___')) {
-      return <span>{text}</span>;
-    }
+    if (!text.includes('___')) return <span>{text}</span>;
     const parts = text.split('___');
     return (
       <>
@@ -36,14 +33,14 @@ export default function MultipleChoice({
             {part}
             {i < parts.length - 1 && (
               <span
-                className={`inline-block mx-1.5 px-3 py-0.5 rounded-xl border-b-2 font-black transition-colors ${
+                className={`inline-block mx-1.5 px-3 py-0.5 border-2 font-retro font-bold ${
                   isChecked
                     ? selectedOption === exercise.answer
-                      ? 'bg-emerald-100 text-emerald-700 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-rose-100 text-rose-700 border-rose-500 dark:bg-rose-950/60 dark:text-rose-300'
+                      ? 'bg-[#1b4d22] text-[#bbf7d0] border-[#4caf50]'
+                      : 'bg-[#4f161b] text-[#fecaca] border-[#e53935]'
                     : selectedOption
-                    ? 'bg-sky-100 text-sky-700 border-sky-500 dark:bg-sky-950/60 dark:text-sky-300'
-                    : 'bg-slate-100 text-slate-400 border-slate-300 dark:bg-[#263842] dark:border-slate-600'
+                    ? 'bg-[#283b7a] text-[#f4c542] border-[#f4c542]'
+                    : 'bg-[#0e1530] text-[#94a3b8] border-[#4a66ba]'
                 }`}
               >
                 {selectedOption || '______'}
@@ -56,32 +53,32 @@ export default function MultipleChoice({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <span className="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 mb-2">
+        <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#0369a1] text-[#e0f2fe] mb-2.5">
           Múltipla Escolha
         </span>
-        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+        <h3 className="font-retro text-xl sm:text-2xl font-bold text-white pixel-shadow-sm leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
       {exercise.sentence && (
-        <div className="card-duo p-4 sm:p-5 flex items-center gap-3.5">
+        <div className="pixel-panel p-4 sm:p-5 flex items-center gap-3.5">
           {exercise.promptAudio && (
             <button
               type="button"
               onClick={() =>
                 speakEnglish(exercise.promptAudio, { rate: speechRate })
               }
-              className="w-11 h-11 rounded-2xl bg-[#1CB0F6] hover:bg-[#14A3E6] text-white border-b-4 border-[#1899D6] active:border-b-0 active:translate-y-1 flex items-center justify-center shrink-0 transition-all"
+              className="pixel-btn pixel-btn-blue w-11 h-11 shrink-0"
               title="Ouvir frase em inglês"
               aria-label="Ouvir frase em inglês"
             >
-              <Volume2 className="w-5 h-5" />
+              <PixelSpeaker size={20} />
             </button>
           )}
-          <p className="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-slate-100 leading-relaxed">
+          <p className="font-study text-base sm:text-lg font-bold text-[#f8fafc] leading-relaxed">
             {renderSentence(exercise.sentence)}
           </p>
         </div>
@@ -92,23 +89,19 @@ export default function MultipleChoice({
           const isSelected = selectedOption === option;
           const isCorrectOption = option === exercise.answer;
 
-          let stateClasses =
-            'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#31444F] dark:bg-[#1D2B33] dark:text-slate-100 dark:hover:bg-[#243540]';
-
+          let slotStyle = 'pixel-slot text-[#f8fafc]';
           if (isChecked) {
             if (isCorrectOption) {
-              stateClasses =
-                'border-[#58CC02] bg-[#E9F9DB] text-[#2F6F00] dark:bg-[#1E3618] dark:text-[#9BE85D]';
+              slotStyle =
+                'pixel-slot border-[#4caf50] bg-[#1e4f25] text-[#dcfce7]';
             } else if (isSelected && !isCorrectOption) {
-              stateClasses =
-                'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 animate-shake';
+              slotStyle =
+                'pixel-slot border-[#e53935] bg-[#591a1f] text-[#fecaca] animate-shake';
             } else {
-              stateClasses =
-                'border-slate-200 dark:border-[#2B3D47] bg-white/60 dark:bg-[#1D2B33]/50 text-slate-400 dark:text-slate-500 opacity-65';
+              slotStyle = 'pixel-panel-deep text-[#64748b] opacity-65';
             }
           } else if (isSelected) {
-            stateClasses =
-              'border-[#1CB0F6] bg-[#E3F5FE] text-[#0F6C99] dark:bg-[#143345] dark:text-[#7AD7FF] ring-2 ring-[#1CB0F6]/25';
+            slotStyle = 'pixel-slot pixel-slot-active text-[#f4c542]';
           }
 
           return (
@@ -117,20 +110,22 @@ export default function MultipleChoice({
               type="button"
               disabled={isChecked}
               onClick={() => onSelect(option)}
-              className={`w-full text-left rounded-2xl border-2 border-b-4 px-4 py-3.5 font-extrabold text-base flex items-center gap-3 transition-all duration-100 active:border-b-2 active:translate-y-[2px] disabled:active:translate-y-0 disabled:active:border-b-4 ${stateClasses}`}
+              className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
-                className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center text-xs font-black shrink-0 ${
+                className={`w-7 h-7 border-2 flex items-center justify-center font-pixel text-[10px] shrink-0 ${
                   isSelected && !isChecked
-                    ? 'border-[#1CB0F6] bg-[#1CB0F6] text-white'
+                    ? 'border-[#0a0f24] bg-[#f4c542] text-[#0a0f24]'
                     : isChecked && isCorrectOption
-                    ? 'border-[#58CC02] bg-[#58CC02] text-white'
-                    : 'border-slate-200 dark:border-[#3A4F5C] text-slate-400'
+                    ? 'border-[#0a0f24] bg-[#4caf50] text-white'
+                    : 'border-[#0a0f24] bg-[#111938] text-[#cbd5e1]'
                 }`}
               >
                 {idx + 1}
               </span>
-              <span className="leading-snug">{option}</span>
+              <span className="font-study text-sm sm:text-base font-bold leading-snug">
+                {option}
+              </span>
             </button>
           );
         })}

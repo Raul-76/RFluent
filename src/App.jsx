@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { TRACKS, TRACKS_MAP } from './data/tracks';
 import {
   calculateStars,
@@ -10,16 +9,18 @@ import {
 } from './utils/storage';
 import { getEffectiveApiKey } from './utils/aiTutor';
 import { stopSpeaking } from './utils/speech';
+import TerrariaBackground from './components/TerrariaBackground';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import LearningPath from './components/LearningPath';
 import LessonView from './components/LessonView';
 import AiTutorDrawer from './components/AiTutorDrawer';
 import SettingsModal from './components/SettingsModal';
+import { PixelGuideNPC } from './components/PixelIcons';
 
 export default function App() {
   const [appState, setAppState] = useState(() => loadAppState());
-  const [activeLesson, setActiveLesson] = useState(null); // { unit, initialStage } | null
+  const [activeLesson, setActiveLesson] = useState(null);
   const [liveLessonMeta, setLiveLessonMeta] = useState({
     stage: 'path',
     exercise: null,
@@ -32,12 +33,10 @@ export default function App() {
   const [aiPendingAction, setAiPendingAction] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Persist to localStorage on every state update
   useEffect(() => {
     saveAppState(appState);
   }, [appState]);
 
-  // Apply light/dark theme to <html>
   useEffect(() => {
     const isDark = appState.settings.theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
@@ -48,6 +47,18 @@ export default function App() {
   const trackCompletedCount = activeTrack.units.filter(
     (u) => trackProgress[u.id]?.completed
   ).length;
+
+  const selectedBiome =
+    appState.selectedBiome?.[activeTrack.id] || 'A1';
+
+  // Visual Terraria biome reflects active lesson's CEFR level or selected biome tab
+  const visualBiome = useMemo(() => {
+    if (activeLesson?.unit?.cefr) return activeLesson.unit.cefr;
+    if (activeTrack.hasCefrBiomes && selectedBiome !== 'ALL') {
+      return selectedBiome;
+    }
+    return 'A1';
+  }, [activeLesson, activeTrack.hasCefrBiomes, selectedBiome]);
 
   const hasApiKey = Boolean(getEffectiveApiKey(appState.settings.geminiApiKey));
 
@@ -65,7 +76,7 @@ export default function App() {
     [activeTrack, activeLesson, liveLessonMeta]
   );
 
-  // 1-Click Track Switching
+  // 1-Click Hotbar Track Switch
   const handleSelectTrack = useCallback((trackId) => {
     stopSpeaking();
     setActiveLesson(null);
@@ -77,6 +88,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSelectBiome = useCallback((trackId, biomeId) => {
+    setAppState((prev) => ({
+      ...prev,
+      selectedBiome: {
+        ...(prev.selectedBiome || {}),
+        [trackId]: biomeId,
+      },
+    }));
+  }, []);
+
   const handleStartUnit = useCallback((unit, initialStage = 'guide') => {
     stopSpeaking();
     setAppState((prev) => ({
@@ -84,7 +105,12 @@ export default function App() {
       hearts: prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
     }));
     setActiveLesson({ unit, initialStage });
-    setLiveLessonMeta({ stage: initialStage, exercise: null, index: null, total: null });
+    setLiveLessonMeta({
+      stage: initialStage,
+      exercise: null,
+      index: null,
+      total: null,
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -99,7 +125,8 @@ export default function App() {
     setAppState((prev) => ({
       ...prev,
       heartsEnabled: !prev.heartsEnabled,
-      hearts: !prev.heartsEnabled && prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
+      hearts:
+        !prev.heartsEnabled && prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
     }));
   }, []);
 
@@ -137,22 +164,21 @@ export default function App() {
   const handleRecordUnitComplete = useCallback(
     ({ trackId, unit, accuracy }) => {
       const stars = calculateStars(accuracy);
-      let computedXp = unit.xpReward;
+      const alreadyCompleted = Boolean(
+        appState.progress[trackId]?.[unit.id]?.completed
+      );
+      const accuracyBonus = accuracy >= 90 ? 10 : 0;
+      const computedXp = alreadyCompleted
+        ? Math.round(unit.xpReward * 0.5) + accuracyBonus
+        : unit.xpReward + accuracyBonus;
 
       setAppState((prev) => {
         const existing = prev.progress[trackId]?.[unit.id];
-        const isFirstCompletion = !existing?.completed;
-        const accuracyBonus = accuracy >= 90 ? 10 : 0;
-        const earned = isFirstCompletion
-          ? unit.xpReward + accuracyBonus
-          : Math.round(unit.xpReward * 0.5) + accuracyBonus;
-        computedXp = earned;
-
         const nextStreak = computeUpdatedStreak(prev.streak);
 
         return {
           ...prev,
-          xp: prev.xp + earned,
+          xp: prev.xp + computedXp,
           hearts: prev.maxHearts,
           streak: {
             count: nextStreak.count,
@@ -173,14 +199,6 @@ export default function App() {
           },
         };
       });
-
-      const alreadyCompleted = Boolean(
-        appState.progress[trackId]?.[unit.id]?.completed
-      );
-      const accuracyBonus = accuracy >= 90 ? 10 : 0;
-      computedXp = alreadyCompleted
-        ? Math.round(unit.xpReward * 0.5) + accuracyBonus
-        : unit.xpReward + accuracyBonus;
 
       return {
         accuracy,
@@ -214,7 +232,6 @@ export default function App() {
     });
   }, []);
 
-  // AI Tutor Triggers
   const openAiTutor = useCallback((tab = 'chat') => {
     setAiTab(tab);
     setAiOpen(true);
@@ -239,8 +256,14 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] dark:bg-[#131F24] text-slate-800 dark:text-slate-100 transition-colors">
-      {/* Fixed Navigation (Desktop Left Sidebar + Mobile Bottom Bar) */}
+    <div className="min-h-screen relative text-[#f8fafc]">
+      {/* Terraria 16-bit Pixel Art Biome Background (Day/Night + A1-B2 Biome) */}
+      <TerrariaBackground
+        theme={appState.settings.theme}
+        biome={visualBiome}
+      />
+
+      {/* Terraria Hotbar Navigation (Desktop Left / Mobile Bottom) */}
       <Sidebar
         activeTrack={activeTrack.id}
         onSelectTrack={handleSelectTrack}
@@ -250,9 +273,8 @@ export default function App() {
         hasApiKey={hasApiKey}
       />
 
-      {/* Main Content Area shifted by Desktop Sidebar width */}
-      <div className="lg:pl-72 min-h-screen flex flex-col">
-        {/* Fixed Gamification TopBar */}
+      {/* Main Content Layer above Biome Background */}
+      <div className="relative z-10 lg:pl-72 min-h-screen flex flex-col">
         <TopBar
           track={activeTrack}
           trackCompletedCount={trackCompletedCount}
@@ -278,7 +300,6 @@ export default function App() {
           onOpenAiTutor={() => openAiTutor('chat')}
         />
 
-        {/* Active View: Learning Path OR 2-Stage Lesson Flow */}
         <main className="flex-1">
           {activeLesson ? (
             <LessonView
@@ -305,6 +326,8 @@ export default function App() {
           ) : (
             <LearningPath
               track={activeTrack}
+              selectedBiome={selectedBiome}
+              onSelectBiome={handleSelectBiome}
               progress={appState.progress}
               unlockAll={appState.unlockAll}
               onToggleUnlockAll={handleToggleUnlockAll}
@@ -318,25 +341,25 @@ export default function App() {
         </main>
       </div>
 
-      {/* Floating AI Tutor Trigger (Always accessible from any screen!) */}
+      {/* Floating NPC Guia RPG Portrait Button */}
       {!aiOpen && (
         <button
           type="button"
           onClick={() => openAiTutor('chat')}
-          aria-label="Abrir Tutor de IA Contextual"
-          title="Abrir Tutor de IA Contextual"
-          className={`fixed right-4 sm:right-6 z-30 btn-3d px-4 py-3 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white border-indigo-900 shadow-xl shadow-purple-600/25 transition-all ${
+          aria-label="Falar com o NPC Guia (Tutor de IA)"
+          title="Falar com o NPC Guia (Tutor de IA)"
+          className={`fixed right-3 sm:right-6 z-30 pixel-btn pixel-btn-gold px-3 py-2 text-xs transition-all ${
             liveLessonMeta.stage === 'practice'
               ? 'bottom-40 lg:bottom-24'
               : 'bottom-20 lg:bottom-6'
           }`}
         >
-          <Sparkles className="w-5 h-5" />
-          <span className="hidden sm:inline text-sm font-black">Tutor IA</span>
+          <PixelGuideNPC size={24} />
+          <span className="hidden sm:inline">NPC Guia</span>
         </button>
       )}
 
-      {/* Contextual AI Tutor Slide-Over Drawer */}
+      {/* NPC Guia Contextual AI Drawer */}
       <AiTutorDrawer
         isOpen={aiOpen}
         initialTab={aiTab}
@@ -351,7 +374,7 @@ export default function App() {
         settings={appState.settings}
       />
 
-      {/* Settings Modal (Gemini API Key, Hearts, Audio, Theme, Reset) */}
+      {/* Settings Modal */}
       <SettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
