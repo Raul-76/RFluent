@@ -16,7 +16,7 @@ import LearningPath from './components/LearningPath';
 import LessonView from './components/LessonView';
 import AiTutorDrawer from './components/AiTutorDrawer';
 import SettingsModal from './components/SettingsModal';
-import { PixelGuideNPC } from './components/PixelIcons';
+import { PixelGuideNPC, RFluentLogo } from './components/PixelIcons';
 
 export default function App() {
   const [appState, setAppState] = useState(() => loadAppState());
@@ -339,6 +339,28 @@ export default function App() {
             />
           )}
         </main>
+
+        {/* Subtle 16-bit RFluent Footer */}
+        {!activeLesson && (
+          <footer className="max-w-5xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-8">
+            <div className="pixel-panel px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <RFluentLogo size="sm" />
+                <span className="hidden sm:inline text-[#3d56a6]">|</span>
+                <p className="font-study text-[11px] text-[#bfdbfe] text-center sm:text-left">
+                  Inglês CEFR A1–B2 • Oxford 3000/5000 • Cambridge EVP • PHaVE List
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="font-pixelUi text-[10px] text-[#f4c542] hover:underline shrink-0"
+              >
+                Configurar API / Save
+              </button>
+            </div>
+          </footer>
+        )}
       </div>
 
       {/* Floating NPC Guia RPG Portrait Button */}

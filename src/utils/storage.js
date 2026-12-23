@@ -1,4 +1,5 @@
-const STORAGE_KEY = 'linguaup_state_v1';
+const STORAGE_KEY = 'rfluent_state_v1';
+const LEGACY_STORAGE_KEYS = ['linguaup_state_v1'];
 
 export function getTodayISO() {
   const now = new Date();
@@ -61,7 +62,17 @@ export function getInitialState() {
 export function loadAppState() {
   const fallback = getInitialState();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const oldKey of LEGACY_STORAGE_KEYS) {
+        const migrated = localStorage.getItem(oldKey);
+        if (migrated) {
+          raw = migrated;
+          localStorage.setItem(STORAGE_KEY, migrated);
+          break;
+        }
+      }
+    }
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
 

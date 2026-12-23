@@ -12,7 +12,7 @@ import { CEFR_BIOMES_MAP } from '../data/tracks';
 import { speakEnglish } from '../utils/speech';
 import {
   PixelBiomeIcon,
-  PixelCoin,
+  PixelXpStar,
   PixelSpeaker,
   PixelGuideNPC,
   PixelSword,
@@ -126,7 +126,7 @@ export default function LessonGuide({
           </div>
 
           <span className="pixel-panel-deep px-2.5 py-1 inline-flex items-center gap-1 font-pixel text-[10px] text-[#f4c542]">
-            <PixelCoin size={14} />+{unit.xpReward} XP
+            <PixelXpStar size={14} />+{unit.xpReward} XP
           </span>
         </div>
 

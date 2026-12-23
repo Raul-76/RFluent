@@ -6,6 +6,7 @@ import {
   PixelPotion,
   PixelGuideNPC,
   PixelGear,
+  RFluentLogo,
 } from './PixelIcons';
 
 function TrackSprite({ icon, size = 28 }) {
@@ -26,21 +27,9 @@ export default function Sidebar({
     <>
       {/* Desktop Fixed Terraria Inventory / Hotbar Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 pixel-panel border-t-0 border-b-0 border-l-0 z-40">
-        {/* Brand Plate */}
-        <div className="px-5 pt-5 pb-4 border-b-[3px] border-[#0a0f24] bg-[#141d42]/90">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 pixel-slot pixel-slot-active flex items-center justify-center">
-              <PixelSpellbook size={30} />
-            </div>
-            <div>
-              <h1 className="font-pixel text-sm text-[#f4c542] pixel-shadow leading-tight">
-                LINGUAUP
-              </h1>
-              <p className="font-pixelUi text-[10px] text-[#93c5fd] mt-1 tracking-wider">
-                16-BIT ENGLISH RPG
-              </p>
-            </div>
-          </div>
+        {/* Brand Plate — RFluent Official 16-Bit Emblem */}
+        <div className="px-4 pt-5 pb-4 border-b-[3px] border-[#0a0f24] bg-[#141d42]/95">
+          <RFluentLogo size="md" showTagline />
         </div>
 
         {/* Terraria Hotbar Slots (1-Click Track Switching) */}

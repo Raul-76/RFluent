@@ -1,9 +1,9 @@
 {
-  "name": "linguaup-ingles-gamificado",
+  "name": "rfluent",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Plataforma gamificada estilo Duolingo para ensinar inglês a brasileiros com 3 trilhas unificadas e Tutor de IA contextual.",
+  "description": "RFluent — Plataforma gamificada em Pixel Art 16-bit (estilo Terraria) para ensinar inglês a brasileiros com nivelamento CEFR (A1–B2) e Tutor de IA contextual.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

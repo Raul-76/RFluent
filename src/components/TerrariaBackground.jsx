@@ -1,62 +1,89 @@
 import React from 'react';
 
 const NIGHT_STARS = [
-  { x: 6, y: 8, s: 3, delay: '0s' },
-  { x: 15, y: 18, s: 2, delay: '0.8s' },
-  { x: 24, y: 7, s: 3, delay: '1.4s' },
-  { x: 34, y: 22, s: 2, delay: '0.4s' },
-  { x: 44, y: 11, s: 3, delay: '1.9s' },
-  { x: 56, y: 16, s: 2, delay: '0.2s' },
-  { x: 67, y: 9, s: 3, delay: '1.1s' },
-  { x: 76, y: 24, s: 2, delay: '0.6s' },
-  { x: 86, y: 13, s: 3, delay: '1.6s' },
-  { x: 93, y: 27, s: 2, delay: '0.9s' },
+  { x: 5, y: 7, s: 3, delay: '0s' },
+  { x: 14, y: 17, s: 2, delay: '0.8s' },
+  { x: 23, y: 6, s: 3, delay: '1.4s' },
+  { x: 33, y: 21, s: 2, delay: '0.4s' },
+  { x: 43, y: 10, s: 3, delay: '1.9s' },
+  { x: 55, y: 15, s: 2, delay: '0.2s' },
+  { x: 66, y: 8, s: 3, delay: '1.1s' },
+  { x: 75, y: 23, s: 2, delay: '0.6s' },
+  { x: 86, y: 12, s: 3, delay: '1.6s' },
+  { x: 93, y: 26, s: 2, delay: '0.9s' },
   { x: 11, y: 31, s: 2, delay: '1.3s' },
   { x: 49, y: 28, s: 2, delay: '0.5s' },
-  { x: 71, y: 35, s: 2, delay: '1.7s' },
+  { x: 71, y: 34, s: 2, delay: '1.7s' },
   { x: 29, y: 36, s: 2, delay: '1.0s' },
+  { x: 82, y: 38, s: 2, delay: '0.3s' },
+];
+
+const FIREFLIES = [
+  { x: 18, y: 76, delay: '0.2s' },
+  { x: 42, y: 72, delay: '1.1s' },
+  { x: 68, y: 78, delay: '0.6s' },
+  { x: 85, y: 74, delay: '1.7s' },
 ];
 
 export default function TerrariaBackground({ theme = 'light', biome = 'A1' }) {
   const isNight = theme === 'dark';
 
-  // Subtle biome color palette for mountains & grass terrain
   const biomeColors = {
     A1: {
-      hillFar: isNight ? '#1b2b52' : '#4f86b8',
-      hillNear: isNight ? '#16283f' : '#3a7a5c',
+      hillFar: isNight ? '#1b2b52' : '#4a84b8',
+      hillNear: isNight ? '#162940' : '#357857',
+      treeLeaf: isNight ? '#21592c' : '#3ea846',
+      treeLeafHi: isNight ? '#2e7d32' : '#66cf6a',
+      trunk: isNight ? '#3d2412' : '#6b4423',
       grassTop: isNight ? '#2b6a35' : '#4caf50',
-      grassTrim: isNight ? '#1d4d25' : '#388e3c',
+      grassTrim: isNight ? '#1d4d25' : '#358539',
       dirt: isNight ? '#3d2614' : '#6b4423',
       dirtDark: isNight ? '#26170b' : '#4f3117',
+      stone: isNight ? '#21293b' : '#576478',
+      ore: '#f4c542',
     },
     A2: {
-      hillFar: isNight ? '#192238' : '#4a6a8c',
-      hillNear: isNight ? '#1e2c45' : '#3d5a73',
+      hillFar: isNight ? '#172036' : '#49688a',
+      hillNear: isNight ? '#1d2b45' : '#395570',
+      treeLeaf: isNight ? '#0369a1' : '#38bdf8',
+      treeLeafHi: isNight ? '#38bdf8' : '#bae6fd',
+      trunk: isNight ? '#334155' : '#475569',
       grassTop: isNight ? '#0284c7' : '#38bdf8',
       grassTrim: isNight ? '#0369a1' : '#0284c7',
       dirt: isNight ? '#273142' : '#475569',
       dirtDark: isNight ? '#18202c' : '#334155',
+      stone: isNight ? '#141a26' : '#3b4759',
+      ore: '#7dd3fc',
     },
     B1: {
-      hillFar: isNight ? '#152e2b' : '#357a64',
-      hillNear: isNight ? '#163826' : '#2a6b3c',
+      hillFar: isNight ? '#142d2a' : '#2f7861',
+      hillNear: isNight ? '#153825' : '#256939',
+      treeLeaf: isNight ? '#3f6212' : '#65a30d',
+      treeLeafHi: isNight ? '#65a30d' : '#a3e635',
+      trunk: isNight ? '#422006' : '#713f12',
       grassTop: isNight ? '#4d7c0f' : '#84cc16',
       grassTrim: isNight ? '#365314' : '#4d7c0f',
       dirt: isNight ? '#3b2412' : '#5c3415',
       dirtDark: isNight ? '#241509' : '#3f220d',
+      stone: isNight ? '#1e2c24' : '#44594a',
+      ore: '#bef264',
     },
     B2: {
-      hillFar: isNight ? '#2d1c4d' : '#7b68ba',
-      hillNear: isNight ? '#3d225c' : '#9462bd',
+      hillFar: isNight ? '#2c1b4d' : '#7a66ba',
+      hillNear: isNight ? '#3c215c' : '#945ebd',
+      treeLeaf: isNight ? '#9333ea' : '#e879f9',
+      treeLeafHi: isNight ? '#e879f9' : '#fbcfe8',
+      trunk: isNight ? '#4c1d95' : '#7e57a6',
       grassTop: isNight ? '#a21caf' : '#e879f9',
       grassTrim: isNight ? '#701a75' : '#c026d3',
       dirt: isNight ? '#3a244f' : '#6b4984',
       dirtDark: isNight ? '#241533' : '#4c3261',
+      stone: isNight ? '#24193d' : '#584478',
+      ore: '#f4c542',
     },
   };
 
-  const palette = biomeColors[biome] || biomeColors.A1;
+  const p = biomeColors[biome] || biomeColors.A1;
 
   return (
     <div
@@ -64,13 +91,13 @@ export default function TerrariaBackground({ theme = 'light', biome = 'A1' }) {
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none"
       style={{
         background: isNight
-          ? 'linear-gradient(180deg, #070c1e 0%, #0e183b 48%, #19295c 82%, #1d2b57 100%)'
+          ? 'linear-gradient(180deg, #060a1a 0%, #0d1738 44%, #172757 78%, #1c2c5c 100%)'
           : biome === 'B2'
-          ? 'linear-gradient(180deg, #5d7be8 0%, #8ea8ff 52%, #d8c8ff 84%, #f0dbff 100%)'
-          : 'linear-gradient(180deg, #2d87e6 0%, #5cb2f7 48%, #9ad9ff 82%, #c7ecff 100%)',
+          ? 'linear-gradient(180deg, #5673e3 0%, #8aa5ff 46%, #d8c6ff 78%, #f2deff 100%)'
+          : 'linear-gradient(180deg, #2580e0 0%, #52aef5 46%, #94d7ff 78%, #c7edff 100%)',
       }}
     >
-      {/* Celestial Body: Pixel Sun (Day) or Pixel Moon + Twinkling Stars (Night) */}
+      {/* Celestial Body: Pixel Sun / Moon + Night Stars + Fireflies */}
       {isNight ? (
         <>
           {NIGHT_STARS.map((st, idx) => (
@@ -86,114 +113,180 @@ export default function TerrariaBackground({ theme = 'light', biome = 'A1' }) {
               }}
             />
           ))}
-          {/* Pixel Crescent Moon */}
+          {FIREFLIES.map((ff, idx) => (
+            <div
+              key={idx}
+              className="absolute w-1.5 h-1.5 bg-[#f4c542] animate-twinkle"
+              style={{
+                left: `${ff.x}%`,
+                top: `${ff.y}%`,
+                animationDelay: ff.delay,
+                boxShadow: '0 0 6px #f4c542',
+              }}
+            />
+          ))}
+          {/* Detailed Pixel Moon */}
           <svg
-            width="64"
-            height="64"
+            width="68"
+            height="68"
             viewBox="0 0 16 16"
             shapeRendering="crispEdges"
-            className="pixel-art absolute top-14 right-10 sm:right-20 opacity-90"
+            className="pixel-art absolute top-14 right-8 sm:right-20 opacity-95"
           >
-            <rect x="5" y="2" width="6" height="2" fill="#fef08a" />
-            <rect x="3" y="4" width="5" height="8" fill="#fef08a" />
-            <rect x="5" y="12" width="6" height="2" fill="#fef08a" />
-            <rect x="8" y="10" width="4" height="2" fill="#fde047" />
-            <rect x="4" y="5" width="2" height="5" fill="#ffffff" />
+            <rect x="5" y="1" width="6" height="2" fill="#fef08a" />
+            <rect x="3" y="3" width="5" height="10" fill="#fef08a" />
+            <rect x="5" y="13" width="6" height="2" fill="#fef08a" />
+            <rect x="8" y="11" width="4" height="2" fill="#fde047" />
+            <rect x="4" y="4" width="2" height="6" fill="#ffffff" />
+            <rect x="6" y="11" width="2" height="1" fill="#eab308" />
           </svg>
         </>
       ) : (
         <>
-          {/* Pixel Sun */}
+          {/* Detailed Pixel Sun */}
           <svg
-            width="72"
-            height="72"
+            width="76"
+            height="76"
             viewBox="0 0 16 16"
             shapeRendering="crispEdges"
-            className="pixel-art absolute top-12 right-10 sm:right-24 opacity-95"
+            className="pixel-art absolute top-12 right-8 sm:right-20 opacity-95"
           >
             <rect x="4" y="4" width="8" height="8" fill="#f4c542" />
             <rect x="5" y="5" width="6" height="6" fill="#fff59d" />
+            <rect x="6" y="6" width="3" height="3" fill="#ffffff" />
             <rect x="7" y="1" width="2" height="2" fill="#f4c542" />
             <rect x="7" y="13" width="2" height="2" fill="#f4c542" />
             <rect x="1" y="7" width="2" height="2" fill="#f4c542" />
             <rect x="13" y="7" width="2" height="2" fill="#f4c542" />
+            <rect x="2" y="2" width="2" height="2" fill="#ff9800" />
+            <rect x="12" y="2" width="2" height="2" fill="#ff9800" />
+            <rect x="2" y="12" width="2" height="2" fill="#ff9800" />
+            <rect x="12" y="12" width="2" height="2" fill="#ff9800" />
           </svg>
 
-          {/* Blocky Terraria Clouds */}
+          {/* Classic Terraria Blocky Clouds */}
           <svg
-            width="136"
-            height="48"
-            viewBox="0 0 34 12"
+            width="144"
+            height="50"
+            viewBox="0 0 36 12"
             shapeRendering="crispEdges"
-            className="pixel-art absolute top-16 left-[8%] opacity-85"
+            className="pixel-art absolute top-16 left-[8%] opacity-90"
           >
-            <rect x="6" y="2" width="14" height="3" fill="#ffffff" />
-            <rect x="2" y="5" width="26" height="4" fill="#ffffff" />
-            <rect x="0" y="7" width="32" height="3" fill="#e2f2ff" />
-            <rect x="4" y="9" width="24" height="2" fill="#c9e4fa" />
+            <rect x="7" y="1" width="14" height="3" fill="#ffffff" />
+            <rect x="3" y="4" width="26" height="4" fill="#ffffff" />
+            <rect x="0" y="7" width="34" height="3" fill="#e2f2ff" />
+            <rect x="4" y="9" width="26" height="2" fill="#c3e0f7" />
           </svg>
 
           <svg
-            width="104"
-            height="36"
-            viewBox="0 0 26 10"
+            width="108"
+            height="38"
+            viewBox="0 0 27 10"
             shapeRendering="crispEdges"
-            className="pixel-art absolute top-28 right-[24%] opacity-75 hidden sm:block"
+            className="pixel-art absolute top-32 right-[22%] opacity-80 hidden sm:block"
           >
             <rect x="5" y="1" width="12" height="3" fill="#ffffff" />
-            <rect x="2" y="4" width="20" height="3" fill="#ffffff" />
-            <rect x="0" y="6" width="24" height="3" fill="#d9eeff" />
+            <rect x="2" y="4" width="21" height="3" fill="#ffffff" />
+            <rect x="0" y="6" width="25" height="3" fill="#d9eeff" />
           </svg>
         </>
       )}
 
-      {/* Pixel Mountains + Biome Horizon + Grass/Dirt Blocks along bottom */}
+      {/* Terraria Floating Sky Island (subtle upper-left RPG landmark on md+) */}
       <svg
-        viewBox="0 0 320 90"
+        width="124"
+        height="72"
+        viewBox="0 0 31 18"
+        shapeRendering="crispEdges"
+        className={`pixel-art absolute top-28 left-[18%] hidden md:block ${
+          isNight ? 'opacity-45' : 'opacity-85'
+        }`}
+      >
+        {/* Tiny Pixel Tree on Sky Island */}
+        <rect x="14" y="2" width="4" height="3" fill={p.treeLeafHi} />
+        <rect x="13" y="4" width="6" height="2" fill={p.treeLeaf} />
+        <rect x="15" y="6" width="2" height="3" fill={p.trunk} />
+        {/* Island Grass & Dirt */}
+        <rect x="6" y="9" width="19" height="2" fill={p.grassTop} />
+        <rect x="8" y="11" width="15" height="2" fill={p.dirt} />
+        {/* Cloud Cushion Base */}
+        <rect x="4" y="12" width="23" height="2" fill={isNight ? '#334155' : '#ffffff'} />
+        <rect x="7" y="14" width="17" height="2" fill={isNight ? '#1e293b' : '#dbeafe'} />
+        <rect x="11" y="16" width="9" height="1" fill={isNight ? '#1e293b' : '#bfdbfe'} />
+      </svg>
+
+      {/* Pixel Mountains + Guide's Cottage + Biome Trees + Multi-Strata Underground */}
+      <svg
+        viewBox="0 0 320 96"
         preserveAspectRatio="none"
         shapeRendering="crispEdges"
-        className="pixel-art absolute bottom-0 inset-x-0 w-full h-44 sm:h-56"
+        className="pixel-art absolute bottom-0 inset-x-0 w-full h-48 sm:h-60"
       >
         {/* Far Stepped Pixel Mountains */}
         <polygon
-          points="0,90 0,54 20,54 20,42 40,42 40,30 64,30 64,42 84,42 84,52 116,52 116,36 144,36 144,24 172,24 172,38 200,38 200,50 232,50 232,32 264,32 264,44 292,44 292,52 320,52 320,90"
-          fill={palette.hillFar}
+          points="0,96 0,56 18,56 18,44 38,44 38,30 64,30 64,44 86,44 86,52 114,52 114,36 142,36 142,22 172,22 172,38 202,38 202,50 232,50 232,32 264,32 264,44 294,44 294,52 320,52 320,96"
+          fill={p.hillFar}
           opacity="0.82"
         />
 
-        {/* Near Rolling Pixel Hills */}
+        {/* Near Rolling Terraria Hills */}
         <polygon
-          points="0,90 0,66 36,66 36,58 76,58 76,66 128,66 128,56 178,56 178,64 236,64 236,54 284,54 284,64 320,64 320,90"
-          fill={palette.hillNear}
-          opacity="0.9"
+          points="0,96 0,68 34,68 34,60 76,60 76,68 124,68 124,58 178,58 178,66 234,66 234,56 286,56 286,66 320,66 320,96"
+          fill={p.hillNear}
+          opacity="0.92"
         />
 
-        {/* Pixel Trees Silhouettes on Hills */}
-        <rect x="48" y="48" width="4" height="10" fill={palette.dirtDark} />
-        <rect x="44" y="42" width="12" height="7" fill={palette.grassTop} />
-        <rect x="46" y="38" width="8" height="4" fill={palette.grassTrim} />
+        {/* Terraria Wooden Guide's Cottage on Right Hill */}
+        <g>
+          {/* Chimney */}
+          <rect x="266" y="45" width="3" height="6" fill="#64748b" />
+          <rect x="267" y="42" width="2" height="2" fill={isNight ? '#94a3b8' : '#e2e8f0'} opacity="0.7" />
+          {/* Roof */}
+          <rect x="252" y="49" width="18" height="2" fill="#8d5524" />
+          <rect x="254" y="47" width="14" height="2" fill="#a86932" />
+          {/* Wooden Cabin Walls */}
+          <rect x="254" y="51" width="14" height="8" fill="#6b4423" />
+          <rect x="254" y="51" width="14" height="1" fill="#4f3117" />
+          {/* Glowing Window (warm amber lantern glow!) */}
+          <rect x="261" y="53" width="4" height="3" fill={isNight ? '#f4c542' : '#fef08a'} />
+          <rect x="262" y="54" width="2" height="1" fill="#ffffff" />
+          {/* Door */}
+          <rect x="256" y="54" width="3" height="5" fill="#472b14" />
+        </g>
 
-        <rect x="148" y="46" width="4" height="10" fill={palette.dirtDark} />
-        <rect x="144" y="40" width="12" height="7" fill={palette.grassTop} />
-        <rect x="146" y="36" width="8" height="4" fill={palette.grassTrim} />
+        {/* Terraria Biome Trees */}
+        <g>
+          <rect x="46" y="50" width="4" height="11" fill={p.trunk} />
+          <rect x="41" y="42" width="14" height="8" fill={p.treeLeaf} />
+          <rect x="43" y="38" width="10" height="4" fill={p.treeLeafHi} />
 
-        <rect x="256" y="44" width="4" height="10" fill={palette.dirtDark} />
-        <rect x="252" y="38" width="12" height="7" fill={palette.grassTop} />
-        <rect x="254" y="34" width="8" height="4" fill={palette.grassTrim} />
+          <rect x="148" y="48" width="4" height="11" fill={p.trunk} />
+          <rect x="142" y="40" width="16" height="8" fill={p.treeLeaf} />
+          <rect x="145" y="36" width="10" height="4" fill={p.treeLeafHi} />
 
-        {/* Terraria Grass Top Layer */}
-        <rect x="0" y="72" width="320" height="4" fill={palette.grassTop} />
-        <rect x="0" y="76" width="320" height="2" fill={palette.grassTrim} />
+          <rect x="210" y="54" width="3" height="12" fill={p.trunk} />
+          <rect x="206" y="48" width="11" height="6" fill={p.treeLeaf} />
+          <rect x="208" y="45" width="7" height="3" fill={p.treeLeafHi} />
+        </g>
 
-        {/* Dirt Blocks Layer */}
-        <rect x="0" y="78" width="320" height="12" fill={palette.dirt} />
-        <rect x="12" y="81" width="6" height="4" fill={palette.dirtDark} />
-        <rect x="46" y="84" width="8" height="4" fill={palette.dirtDark} />
-        <rect x="92" y="80" width="6" height="3" fill={palette.dirtDark} />
-        <rect x="140" y="83" width="10" height="4" fill={palette.dirtDark} />
-        <rect x="196" y="80" width="6" height="4" fill={palette.dirtDark} />
-        <rect x="248" y="83" width="8" height="4" fill={palette.dirtDark} />
-        <rect x="292" y="81" width="6" height="3" fill={palette.dirtDark} />
+        {/* Terraria Grass Top Layer (Stepped Pixel Tiles) */}
+        <rect x="0" y="72" width="320" height="4" fill={p.grassTop} />
+        <rect x="0" y="76" width="320" height="2" fill={p.grassTrim} />
+
+        {/* Dirt Strata */}
+        <rect x="0" y="78" width="320" height="9" fill={p.dirt} />
+        <rect x="14" y="80" width="7" height="4" fill={p.dirtDark} />
+        <rect x="64" y="82" width="9" height="3" fill={p.dirtDark} />
+        <rect x="128" y="79" width="8" height="4" fill={p.dirtDark} />
+        <rect x="204" y="81" width="9" height="4" fill={p.dirtDark} />
+        <rect x="276" y="80" width="7" height="4" fill={p.dirtDark} />
+
+        {/* Underground Stone Layer + Glowing Pixel Ore Veins! */}
+        <rect x="0" y="87" width="320" height="9" fill={p.stone} />
+        <rect x="34" y="89" width="5" height="3" fill={p.ore} opacity="0.85" />
+        <rect x="108" y="91" width="4" height="3" fill={p.ore} opacity="0.8" />
+        <rect x="182" y="89" width="6" height="3" fill={p.ore} opacity="0.85" />
+        <rect x="252" y="90" width="5" height="3" fill={p.ore} opacity="0.85" />
       </svg>
     </div>
   );

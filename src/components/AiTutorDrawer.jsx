@@ -75,7 +75,7 @@ export default function AiTutorDrawer({
       id: 'welcome',
       role: 'assistant',
       source: 'local',
-      text: 'Saudações, aventureiro! Eu sou o **NPC Guia**, seu Tutor de IA contextual.\n\nAcompanho o bioma, o nível CEFR e o exercício em que você está. Peça **+3 exemplos com áudio**, tire qualquer dúvida ou clique em **Pratique sua frase** para eu revisar seu inglês!',
+      text: 'Saudações, aventureiro! Eu sou o **NPC Guia** do **RFluent**, seu Tutor de IA contextual.\n\nAcompanho o bioma, o nível CEFR e o exercício em que você está. Peça **+3 exemplos com áudio**, tire qualquer dúvida ou clique em **Pratique sua frase** para eu revisar seu inglês!',
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -237,7 +237,7 @@ export default function AiTutorDrawer({
           ? ` • Ex. ${context.exerciseIndex}/${context.exerciseTotal}`
           : ''
       }`
-    : `${context?.trackName || 'LinguaUp'} • Mapa de Biomas`;
+    : `${context?.trackName || 'RFluent'} • Mapa de Biomas`;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">

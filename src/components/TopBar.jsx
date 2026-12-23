@@ -2,22 +2,14 @@ import React from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { getTodayISO } from '../utils/storage';
 import {
-  PixelCoin,
+  PixelXpStar,
   PixelTorch,
   PixelHeart,
   PixelSun,
   PixelMoon,
   PixelGuideNPC,
-  PixelSpellbook,
-  PixelScroll,
-  PixelPotion,
+  PixelRFEmblem,
 } from './PixelIcons';
-
-function MiniTrackSprite({ icon }) {
-  if (icon === 'scroll') return <PixelScroll size={22} />;
-  if (icon === 'potion') return <PixelPotion size={22} />;
-  return <PixelSpellbook size={22} />;
-}
 
 export default function TopBar({
   track,
@@ -43,10 +35,13 @@ export default function TopBar({
   return (
     <header className="sticky top-0 z-30 pixel-panel border-t-0 border-x-0">
       <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left: Active Track HUD Progress Bar */}
+        {/* Left: Mobile RF Emblem + Active Track HUD Progress Bar */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1 max-w-md">
-          <div className="lg:hidden w-9 h-9 pixel-slot pixel-slot-active flex items-center justify-center shrink-0">
-            <MiniTrackSprite icon={track.icon} />
+          <div
+            className="lg:hidden shrink-0 flex items-center"
+            title="RFluent"
+          >
+            <PixelRFEmblem size={34} />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -88,12 +83,12 @@ export default function TopBar({
             </span>
           </div>
 
-          {/* Total XP Gold Coin */}
+          {/* Total XP Star */}
           <div
-            title="XP acumulado em todas as trilhas"
+            title="Estrelas de XP acumuladas no RFluent"
             className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
-            <PixelCoin size={18} />
+            <PixelXpStar size={18} />
             <span className="font-pixel text-[10px] sm:text-[11px] text-[#f4c542]">
               {xp}
             </span>

@@ -3,7 +3,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import {
   PixelChest,
   PixelStar,
-  PixelCoin,
+  PixelXpStar,
   PixelTorch,
   PixelGuideNPC,
 } from './PixelIcons';
@@ -58,7 +58,7 @@ export default function LessonComplete({
         <div className="grid grid-cols-3 gap-2.5">
           <div className="pixel-panel-deep p-3.5 space-y-1.5">
             <div className="flex items-center justify-center gap-1 font-pixelUi text-[9px] text-[#fde68a]">
-              <PixelCoin size={14} />
+              <PixelXpStar size={15} />
               <span>XP</span>
             </div>
             <p className="font-pixel text-sm text-[#f4c542]">+{xpEarned}</p>

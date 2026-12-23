@@ -5,7 +5,7 @@ import {
   PixelChest,
   PixelStar,
   PixelBiomeIcon,
-  PixelCoin,
+  PixelXpStar,
   PixelHeart,
   PixelGuideNPC,
   PixelSpellbook,
@@ -393,7 +393,7 @@ export default function LearningPath({
                             )}
                           </div>
                           <span className="inline-flex items-center gap-1 font-pixel text-[9px] text-[#f4c542]">
-                            <PixelCoin size={13} />+{unit.xpReward}
+                            <PixelXpStar size={14} />+{unit.xpReward}
                           </span>
                         </div>
 

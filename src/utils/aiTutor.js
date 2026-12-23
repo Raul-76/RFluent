@@ -5,7 +5,7 @@ export function getEffectiveApiKey(userKey) {
 }
 
 function buildContextSummary(context) {
-  if (!context) return 'Aluno estudando inglês na plataforma LinguaUp.';
+  if (!context) return 'Aluno estudando inglês na plataforma RFluent.';
   const parts = [];
   if (context.trackName) parts.push(`Trilha atual: ${context.trackName}`);
   if (context.unit) {
@@ -732,7 +732,7 @@ export async function askFreeQuestion({ apiKey, model, context, question, histor
         .map((m) => `${m.role === 'user' ? 'Aluno' : 'Tutor'}: ${m.text}`)
         .join('\n');
 
-      const prompt = `Você é o Tutor de IA da LinguaUp, um professor de inglês amigável, objetivo e especialista em falantes de português do Brasil.
+      const prompt = `Você é o NPC Guia (Tutor de IA) da plataforma RFluent, um professor de inglês amigável, objetivo e especialista em falantes de português do Brasil.
 Contexto atual da tela do aluno:
 ${buildContextSummary(context)}
 
