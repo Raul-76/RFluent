@@ -22,10 +22,12 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Local visual study references (STRICT COPYRIGHT — never commit or push!)
+# Local visual study references & agent instructions (NEVER commit or push!)
 archive/
 /archive/
 /archive/**
 archive.zip
 archive.zip.*
+AGENT_RULES.md
+/AGENT_RULES.md
 
