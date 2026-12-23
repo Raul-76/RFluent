@@ -23,15 +23,15 @@ export default function LessonComplete({
   const { accuracy, stars, xpEarned } = result;
 
   return (
-    <div className="max-w-xl mx-auto px-3 sm:px-6 pt-6 pb-28 lg:pb-12 animate-pop-in">
-      <div className="pixel-panel-ornate p-6 sm:p-8 text-center space-y-6">
-        {/* Opened Treasure Chest + 3 Pixel Stars */}
+    <div className="max-w-xl mx-auto px-3 sm:px-6 pt-8 pb-28 lg:pb-12 animate-pop-in">
+      <div className="rpg-board p-6 sm:p-8 text-center space-y-6">
+        {/* Opened Treasure Chest Pedestal + 3 Pixel Stars */}
         <div className="flex flex-col items-center">
-          <div className="w-24 h-24 pixel-slot pixel-slot-active flex items-center justify-center animate-pixel-bob">
+          <div className="w-24 h-24 rpg-pedestal rpg-pedestal-active flex items-center justify-center animate-pixel-bob">
             <PixelChest size={64} state="opened" />
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-2 pixel-panel-deep px-4 py-2">
+          <div className="mt-4 flex items-center justify-center gap-2 bg-[#1e1008] dark:bg-[#070d29] border-2 border-[#0a0504] px-4 py-2">
             {[1, 2, 3].map((n) => (
               <PixelStar key={n} size={28} filled={n <= stars} />
             ))}
@@ -42,54 +42,60 @@ export default function LessonComplete({
           <span className="pixel-badge px-3 py-1 text-[11px] bg-[#196b2b] text-[#e7ffe4]">
             {track.shortName} • {unit.cefr || unit.level} • Baú Aberto!
           </span>
-          <h2 className="font-pixel text-sm sm:text-base text-[#ffe04d] pixel-shadow leading-relaxed">
+          <h2 className="font-pixel text-sm sm:text-base rpg-title leading-relaxed">
             {accuracy >= 90
               ? 'DESEMPENHO LENDÁRIO!'
               : accuracy >= 70
               ? 'MISSÃO CONCLUÍDA!'
               : 'TESOURO CONQUISTADO!'}
           </h2>
-          <p className="font-study text-sm text-[#e4ecff]">
-            Você completou <strong className="text-white">{unit.title}</strong>{' '}
-            e salvou seu progresso no inventário!
+          <p className="font-study text-sm rpg-muted">
+            Você completou <strong className="rpg-text">{unit.title}</strong> e
+            salvou seu progresso no inventário!
           </p>
         </div>
 
         {/* RPG Reward Attribute Plates */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="pixel-panel-deep p-3.5 space-y-1.5">
-            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] text-[#fff79e]">
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] rpg-soft">
               <PixelXpStar size={16} />
               <span>XP</span>
             </div>
-            <p className="font-pixel text-sm text-[#ffc421]">+{xpEarned}</p>
+            <p className="font-pixel text-sm text-[#a35b00] dark:text-[#ffc421]">
+              +{xpEarned}
+            </p>
           </div>
 
-          <div className="pixel-panel-deep p-3.5 space-y-1.5">
-            <p className="font-pixelUi text-[10px] text-[#9bf06b]">PRECISÃO</p>
-            <p className="font-pixel text-sm text-[#4dbf42]">{accuracy}%</p>
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <p className="font-pixelUi text-[10px] rpg-soft">PRECISÃO</p>
+            <p className="font-pixel text-sm text-[#196b2b] dark:text-[#4dbf42]">
+              {accuracy}%
+            </p>
           </div>
 
-          <div className="pixel-panel-deep p-3.5 space-y-1.5">
-            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] text-[#ffd49e]">
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] rpg-soft">
               <PixelTorch size={15} lit />
               <span>OFENSIVA</span>
             </div>
-            <p className="font-pixel text-sm text-[#ff9f43]">{streakCount}d</p>
+            <p className="font-pixel text-sm text-[#b54708] dark:text-[#ff9f43]">
+              {streakCount}d
+            </p>
           </div>
         </div>
 
         {/* NPC Guia Sentence Challenge */}
-        <div className="pixel-panel-indigo p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+        <div className="rpg-wood-plate p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 pixel-panel-deep border-2 border-[#ffc421] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 border-2 border-[#ffc421] bg-[#18275c] flex items-center justify-center shrink-0">
               <PixelGuideNPC size={40} />
             </div>
             <div>
               <p className="font-pixelUi text-xs text-[#ffe04d]">
                 Desafio Bônus do NPC Guia
               </p>
-              <p className="font-study text-xs sm:text-sm text-[#e4ecff]">
+              <p className="font-study text-xs sm:text-sm text-[#fff4d4]">
                 Escreva uma frase própria usando "{unit.title}"!
               </p>
             </div>
@@ -122,7 +128,7 @@ export default function LessonComplete({
             <button
               type="button"
               onClick={onRetryLesson}
-              className="pixel-btn pixel-btn-slate py-2.5 px-4 text-xs"
+              className="pixel-btn pixel-btn-wood py-2.5 px-4 text-xs"
             >
               <PixelReplay size={15} />
               <span>Refazer</span>
@@ -133,7 +139,7 @@ export default function LessonComplete({
               onClick={onGoToPath}
               className="pixel-btn pixel-btn-gold py-2.5 px-4 text-xs"
             >
-              Voltar à Trilha
+              Voltar ao Mapa
             </button>
           </div>
         </div>

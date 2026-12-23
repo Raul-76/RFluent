@@ -43,15 +43,8 @@ export default function App() {
   }, [appState.settings.theme]);
 
   const activeTrack = TRACKS_MAP[appState.activeTrack] || TRACKS[0];
-  const trackProgress = appState.progress[activeTrack.id] || {};
-  const trackCompletedCount = activeTrack.units.filter(
-    (u) => trackProgress[u.id]?.completed
-  ).length;
+  const selectedBiome = appState.selectedBiome?.[activeTrack.id] || 'A1';
 
-  const selectedBiome =
-    appState.selectedBiome?.[activeTrack.id] || 'A1';
-
-  // Visual Terraria biome reflects active lesson's CEFR level or selected biome tab
   const visualBiome = useMemo(() => {
     if (activeLesson?.unit?.cefr) return activeLesson.unit.cefr;
     if (activeTrack.hasCefrBiomes && selectedBiome !== 'ALL') {
@@ -76,11 +69,15 @@ export default function App() {
     [activeTrack, activeLesson, liveLessonMeta]
   );
 
-  // 1-Click Hotbar Track Switch
   const handleSelectTrack = useCallback((trackId) => {
     stopSpeaking();
     setActiveLesson(null);
-    setLiveLessonMeta({ stage: 'path', exercise: null, index: null, total: null });
+    setLiveLessonMeta({
+      stage: 'path',
+      exercise: null,
+      index: null,
+      total: null,
+    });
     setAppState((prev) => ({
       ...prev,
       activeTrack: trackId,
@@ -117,7 +114,12 @@ export default function App() {
   const handleExitToPath = useCallback(() => {
     stopSpeaking();
     setActiveLesson(null);
-    setLiveLessonMeta({ stage: 'path', exercise: null, index: null, total: null });
+    setLiveLessonMeta({
+      stage: 'path',
+      exercise: null,
+      index: null,
+      total: null,
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -256,29 +258,29 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen relative text-[#f4f7ff]">
-      {/* Terraria 16-bit Pixel Art Biome Background (Day/Night + A1-B2 Biome) */}
+    <div className="min-h-screen relative">
+      {/* Pixel-Perfect 16-Bit Parallax Biome World */}
       <TerrariaBackground
         theme={appState.settings.theme}
         biome={visualBiome}
       />
 
-      {/* Terraria Hotbar Navigation (Desktop Left / Mobile Bottom) */}
+      {/* Mobile/Tablet Bottom Hotbar */}
       <Sidebar
         activeTrack={activeTrack.id}
         onSelectTrack={handleSelectTrack}
         progress={appState.progress}
         onOpenAiTutor={() => openAiTutor('chat')}
         onOpenSettings={() => setSettingsOpen(true)}
-        hasApiKey={hasApiKey}
       />
 
-      {/* Main Content Layer above Biome Background */}
-      <div className="relative z-10 lg:pl-72 min-h-screen flex flex-col">
+      {/* Main Spacious RPG Stage */}
+      <div className="relative z-10 min-h-screen flex flex-col">
         <TopBar
           track={activeTrack}
-          trackCompletedCount={trackCompletedCount}
-          trackTotalCount={activeTrack.units.length}
+          progress={appState.progress}
+          onSelectTrack={handleSelectTrack}
+          onLogoClick={handleExitToPath}
           xp={appState.xp}
           streak={appState.streak}
           heartsEnabled={appState.heartsEnabled}
@@ -297,7 +299,7 @@ export default function App() {
               soundEnabled: !appState.settings.soundEnabled,
             })
           }
-          onOpenAiTutor={() => openAiTutor('chat')}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         <main className="flex-1">
@@ -332,29 +334,33 @@ export default function App() {
               unlockAll={appState.unlockAll}
               onToggleUnlockAll={handleToggleUnlockAll}
               onStartUnit={handleStartUnit}
-              onSelectTrack={handleSelectTrack}
               onOpenAiTutor={openAiTutor}
               heartsEnabled={appState.heartsEnabled}
               onToggleHearts={handleToggleHearts}
+              hasApiKey={hasApiKey}
             />
           )}
         </main>
 
-        {/* Subtle 16-bit RFluent Footer */}
+        {/* Artisanal Oak & Parchment Footer */}
         {!activeLesson && (
-          <footer className="max-w-5xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-8">
-            <div className="pixel-panel px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex flex-col sm:flex-row items-center gap-3">
+          <footer className="max-w-5xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-10">
+            <div className="rpg-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row items-center gap-3.5">
                 <RFluentLogo size="sm" />
-                <span className="hidden sm:inline text-[#4764b8]">|</span>
-                <p className="font-study text-xs text-[#d8e2f2] text-center sm:text-left">
-                  Inglês CEFR A1–B2 • Oxford 3000/5000 • Cambridge EVP • PHaVE List
-                </p>
+                <div className="text-center sm:text-left">
+                  <p className="font-pixelUi text-[11px] rpg-title">
+                    RFLUENT • AVENTURA 16-BIT DE INGLÊS
+                  </p>
+                  <p className="font-study text-xs rpg-muted mt-0.5">
+                    CEFR A1–B2 • Oxford 3000/5000 • Cambridge EVP • PHaVE List
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="pixel-btn pixel-btn-slate px-3 py-1.5 text-[11px] shrink-0"
+                className="pixel-btn pixel-btn-wood px-4 py-2 text-[11px] shrink-0"
               >
                 Configurar API / Save
               </button>
@@ -363,21 +369,28 @@ export default function App() {
         )}
       </div>
 
-      {/* Floating NPC Guia RPG Portrait Button */}
+      {/* Dedicated Floating NPC Guia Companion Dock (Zero Overlap!) */}
       {!aiOpen && (
         <button
           type="button"
           onClick={() => openAiTutor('chat')}
           aria-label="Falar com o NPC Guia (Tutor de IA)"
           title="Falar com o NPC Guia (Tutor de IA)"
-          className={`fixed right-3 sm:right-6 z-30 pixel-btn pixel-btn-gold px-3 py-2 text-xs transition-all ${
+          className={`fixed right-4 sm:right-6 z-30 pixel-btn pixel-btn-gold px-3.5 py-2.5 text-xs transition-all ${
             liveLessonMeta.stage === 'practice'
               ? 'bottom-40 lg:bottom-24'
               : 'bottom-20 lg:bottom-6'
           }`}
         >
-          <PixelGuideNPC size={24} />
+          <span className="w-7 h-7 border-2 border-[#140905] bg-[#18275c] flex items-center justify-center overflow-hidden">
+            <PixelGuideNPC size={26} />
+          </span>
           <span className="hidden sm:inline">NPC Guia</span>
+          <span
+            className={`w-2 h-2 border border-[#140905] ${
+              hasApiKey ? 'bg-[#4dbf42]' : 'bg-[#fff79e]'
+            }`}
+          />
         </button>
       )}
 

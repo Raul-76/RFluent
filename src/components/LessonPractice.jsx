@@ -255,21 +255,21 @@ export default function LessonPractice({
   const outOfHearts = heartsEnabled && hearts <= 0 && status === 'idle';
 
   return (
-    <div className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-between pb-24 lg:pb-0">
-      {/* Practice Top HUD */}
-      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-4 pb-2">
-        <div className="pixel-panel p-3 flex items-center gap-2.5 sm:gap-3">
+    <div className="min-h-[calc(100vh-5rem)] flex flex-col justify-between pb-24 lg:pb-0">
+      {/* Arena Top Battle HUD */}
+      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-5 pb-2">
+        <div className="rpg-wood-plate p-3 flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onExitToPath}
-            className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f4f7ff] shrink-0"
-            title="Voltar para a trilha"
+            className="w-9 h-9 rpg-nav-tab flex items-center justify-center text-[#fff6e0] shrink-0"
+            title="Voltar para o mapa"
             aria-label="Sair da prática"
           >
             <PixelClose size={16} />
           </button>
 
-          {/* Segmented RPG Progress Bar */}
+          {/* Segmented RPG Battle Progress Bar */}
           <div className="flex-1 h-4 pixel-progress-track overflow-hidden p-[2px]">
             <div
               className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
@@ -300,26 +300,26 @@ export default function LessonPractice({
                 ? 'Clique para desativar vidas (estudo livre ∞)'
                 : 'Modo estudo livre ∞'
             }
-            className="pixel-panel-deep px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="rpg-hud-well px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <PixelHeart
               size={16}
               variant={heartsEnabled ? 'full' : 'infinite'}
             />
-            <span className="font-pixelUi text-xs font-bold text-[#f4f7ff]">
+            <span className="font-pixelUi text-xs font-bold text-[#fff6e0]">
               {heartsEnabled ? hearts : '∞'}
             </span>
           </button>
         </div>
 
-        {/* Unit & Review Meta */}
-        <div className="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2">
-          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#162354] text-[#d8e2f2]">
+        {/* Unit & Review Ribbon */}
+        <div className="mt-3 px-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#3b1c0c] dark:bg-[#162354] text-[#fff4d4]">
             {track.shortName} • {unit.cefr || unit.level} • Un.{' '}
             {unit.unitNumber}: {unit.title}
           </span>
           {currentItem.isReview && (
-            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#a8551d] text-[#fff4d4]">
+            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#ffc421] text-[#1a0c05]">
               <PixelReplay size={13} />
               <span>Revisão de erro anterior</span>
             </span>
@@ -327,17 +327,17 @@ export default function LessonPractice({
         </div>
       </div>
 
-      {/* Main Exercise Area */}
+      {/* Main Exercise Arena Card */}
       <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col justify-center">
         {outOfHearts ? (
-          <div className="pixel-panel-ornate p-6 sm:p-8 text-center space-y-4 animate-pop-in">
-            <div className="w-16 h-16 pixel-panel-deep mx-auto flex items-center justify-center">
+          <div className="rpg-board p-6 sm:p-8 text-center space-y-4 animate-pop-in">
+            <div className="w-16 h-16 rpg-pedestal mx-auto flex items-center justify-center">
               <PixelHeart size={36} variant="empty" />
             </div>
-            <h3 className="font-pixel text-sm sm:text-base text-[#ffb5b5] pixel-shadow">
+            <h3 className="font-pixel text-sm sm:text-base text-[#b81d2c] dark:text-[#ffb5b5]">
               SEUS CORAÇÕES ACABARAM!
             </h3>
-            <p className="font-study text-sm text-[#e4ecff] max-w-md mx-auto leading-relaxed">
+            <p className="font-study text-sm rpg-muted max-w-md mx-auto leading-relaxed">
               Sem game over punitivo! Ative o modo estudo livre (∞ corações) ou recarregue seus {maxHearts} corações agora mesmo para concluir a missão.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -358,7 +358,10 @@ export default function LessonPractice({
             </div>
           </div>
         ) : (
-          <div key={`${exercise.id}-${currentIdx}`} className="animate-pop-in">
+          <div
+            key={`${exercise.id}-${currentIdx}`}
+            className="rpg-board p-5 sm:p-7 animate-pop-in"
+          >
             {exercise.type === 'multiple_choice' && (
               <MultipleChoice
                 exercise={exercise}
@@ -404,15 +407,15 @@ export default function LessonPractice({
         )}
       </div>
 
-      {/* Bottom 16-bit Action & Immediate Feedback Banner */}
+      {/* Bottom 16-Bit Action & Feedback Banner */}
       {!outOfHearts && (
         <div
-          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[3px] border-[#050918] transition-colors ${
+          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[4px] border-[#120804] transition-colors ${
             status === 'correct'
               ? 'bg-[#0e401d] shadow-[inset_0_3px_0_0_#4dbf42] animate-slide-up'
               : status === 'incorrect'
               ? 'bg-[#4a0e1a] shadow-[inset_0_3px_0_0_#f25252] animate-slide-up'
-              : 'bg-[#162354] shadow-[inset_0_3px_0_0_#3f5bb3]'
+              : 'rpg-guild-bar border-b-0'
           }`}
         >
           <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">

@@ -78,34 +78,34 @@ export default function LessonGuide({
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 pt-4 pb-28 lg:pb-14 animate-slide-up">
+    <div className="max-w-4xl mx-auto px-3 sm:px-6 pt-5 pb-28 lg:pb-14 animate-slide-up">
       {/* Top 2-Stage RPG Stepper */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <button
           type="button"
           onClick={onBack}
-          className="pixel-btn pixel-btn-slate px-3.5 py-2 text-[11px]"
+          className="pixel-btn pixel-btn-wood px-4 py-2 text-[11px]"
         >
           <PixelArrowLeft size={15} />
-          <span>Trilha</span>
+          <span>Voltar ao Mapa</span>
         </button>
 
-        <div className="flex items-center gap-1.5 pixel-panel p-1">
-          <span className="pixel-btn pixel-btn-gold px-3 py-1.5 text-[11px] cursor-default">
-            1. Guia
+        <div className="flex items-center gap-1.5 rpg-wood-plate p-1.5">
+          <span className="pixel-btn pixel-btn-gold px-3.5 py-1.5 text-[11px] cursor-default">
+            1. Grimório (Guia)
           </span>
           <button
             type="button"
             onClick={onStartPractice}
-            className="pixel-btn pixel-btn-slate px-3 py-1.5 text-[11px]"
+            className="pixel-btn pixel-btn-slate px-3.5 py-1.5 text-[11px]"
           >
             2. Prática ({unit.exercises.length})
           </button>
         </div>
       </div>
 
-      {/* Ornate Quest Header Panel */}
-      <div className="pixel-panel-ornate p-5 sm:p-6 mb-5 space-y-2.5">
+      {/* Ornate Grimoire Chapter Header */}
+      <div className="rpg-board p-5 sm:p-6 mb-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {biomeMeta && (
@@ -118,48 +118,47 @@ export default function LessonGuide({
                 </span>
               </span>
             )}
-            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#0b143b] text-[#d8e2f2]">
+            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#3b1c0c] dark:bg-[#0b1336] text-[#fff4d4]">
               {track.shortName} • Missão #{unit.unitNumber}
             </span>
           </div>
 
-          <span className="pixel-panel-deep px-2.5 py-1 inline-flex items-center gap-1.5 font-pixelUi text-xs font-bold text-[#ffc421]">
+          <span className="rpg-inset px-3 py-1 inline-flex items-center gap-1.5 font-pixelUi text-xs font-bold text-[#a35b00] dark:text-[#ffc421]">
             <PixelXpStar size={16} />+{unit.xpReward} XP
           </span>
         </div>
 
-        <h1 className="font-pixel text-sm sm:text-base text-[#ffe04d] pixel-shadow leading-relaxed">
+        <h1 className="font-pixel text-sm sm:text-base rpg-title leading-relaxed">
           {unit.title}
         </h1>
-        <p className="font-study text-sm text-[#e4ecff] leading-relaxed">
+        <p className="font-study text-sm rpg-muted leading-relaxed">
           {unit.subtitle}
         </p>
         {unit.source && (
-          <p className="font-study text-xs text-[#b5c9ff]">
-            Fonte CEFR:{' '}
-            <strong className="text-[#fff4d4]">{unit.source}</strong>
+          <p className="font-study text-xs rpg-soft">
+            Fonte CEFR: <strong className="rpg-title">{unit.source}</strong>
           </p>
         )}
       </div>
 
       <div className="space-y-5">
         {/* 1. Direct Explanation in Portuguese */}
-        <section className="pixel-panel p-5 sm:p-6 space-y-4">
-          <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+        <section className="rpg-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
             1. Explicação Direta (Em Português)
           </h2>
 
-          <p className="font-study text-sm sm:text-[15px] text-[#f4f7ff] leading-relaxed">
+          <p className="font-study text-sm sm:text-[15px] rpg-text leading-relaxed font-medium">
             {guide.summary}
           </p>
 
           <div className="grid grid-cols-1 gap-3">
             {guide.rules.map((rule, idx) => (
-              <div key={idx} className="pixel-panel-parchment p-4 space-y-1.5">
-                <h3 className="font-pixelUi text-xs text-[#ffe04d]">
+              <div key={idx} className="rpg-callout p-4 space-y-1.5">
+                <h3 className="font-pixelUi text-xs rpg-title">
                   {idx + 1}. {rule.title}
                 </h3>
-                <p className="font-study text-sm text-[#e4ecff] leading-relaxed">
+                <p className="font-study text-sm rpg-text leading-relaxed">
                   {rule.text}
                 </p>
               </div>
@@ -167,14 +166,14 @@ export default function LessonGuide({
           </div>
         </section>
 
-        {/* CEFR Vocabulary Grimoire Cards (Words Track) */}
+        {/* CEFR Collectible Vocabulary Cards */}
         {unit.vocabularyList && unit.vocabularyList.length > 0 && (
-          <section className="pixel-panel p-5 sm:p-6 space-y-4">
+          <section className="rpg-card p-5 sm:p-6 space-y-4">
             <div>
-              <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+              <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
                 Cartas de Vocabulário ({unit.cefr} — {unit.biome})
               </h2>
-              <p className="font-study text-xs sm:text-sm text-[#b5c9ff] mt-1">
+              <p className="font-study text-xs sm:text-sm rpg-muted mt-1">
                 Palavra, classe gramatical, uso real e pronúncia en-US.
               </p>
             </div>
@@ -185,15 +184,15 @@ export default function LessonGuide({
                 return (
                   <div
                     key={item.word}
-                    className="pixel-panel-deep p-4 flex flex-col justify-between gap-3"
+                    className="rpg-inset p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-retro text-2xl font-bold text-[#ffe04d]">
+                          <span className="font-retro text-2xl font-bold rpg-title">
                             {item.word}
                           </span>
-                          <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#24397c] text-[#d8e2f2]">
+                          <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#3b1c0c] dark:bg-[#24397c] text-[#fff4d4]">
                             {item.pos}
                           </span>
                         </div>
@@ -202,23 +201,23 @@ export default function LessonGuide({
                         </span>
                       </div>
 
-                      <p className="font-study text-sm font-bold text-white">
+                      <p className="font-study text-sm font-bold rpg-text">
                         {item.pt}
                       </p>
-                      <p className="font-study text-xs sm:text-sm text-[#d8e2f2] leading-relaxed">
+                      <p className="font-study text-xs sm:text-sm rpg-muted leading-relaxed">
                         {item.usage}
                       </p>
                     </div>
 
-                    <div className="pt-2.5 border-t-2 border-[#18275c] space-y-2">
-                      <p className="font-mono text-xs sm:text-[13px] font-semibold text-[#fff4d4]">
+                    <div className="pt-2.5 border-t-2 rpg-divider space-y-2">
+                      <p className="font-mono text-xs sm:text-[13px] font-bold text-[#125894] dark:text-[#fff4d4]">
                         "{item.exampleEn}"
                       </p>
-                      <p className="font-study text-xs text-[#b5c9ff]">
+                      <p className="font-study text-xs rpg-muted">
                         {item.examplePt}
                       </p>
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        <span className="font-study text-[11px] text-[#9db4e8] truncate">
+                        <span className="font-study text-[11px] rpg-soft truncate">
                           {item.source}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -245,7 +244,7 @@ export default function LessonGuide({
                             className={`pixel-btn px-2 py-1 text-[10px] ${
                               speakingKey === `${key}-slow`
                                 ? 'pixel-btn-gold'
-                                : 'pixel-btn-slate'
+                                : 'pixel-btn-wood'
                             }`}
                             title="Ouvir devagar (0.7x)"
                           >
@@ -261,14 +260,14 @@ export default function LessonGuide({
           </section>
         )}
 
-        {/* Phrasal Verbs Literal vs. Idiomatic + Separable / Inseparable Cards */}
+        {/* Phrasal Verbs Cards */}
         {guide.phrasalMeta && guide.phrasalMeta.length > 0 && (
-          <section className="pixel-panel p-5 sm:p-6 space-y-4">
+          <section className="rpg-card p-5 sm:p-6 space-y-4">
             <div>
-              <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+              <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
                 Literal vs. Idiomático & Separável / Inseparável
               </h2>
-              <p className="font-study text-xs sm:text-sm text-[#b5c9ff] mt-1">
+              <p className="font-study text-xs sm:text-sm rpg-muted mt-1">
                 Cada phrasal verb inclui nível CEFR, sentido real e regra de posição do pronome.
               </p>
             </div>
@@ -277,16 +276,16 @@ export default function LessonGuide({
               {guide.phrasalMeta.map((item) => (
                 <div
                   key={item.verb}
-                  className="pixel-panel-deep p-4 flex flex-col justify-between gap-3"
+                  className="rpg-inset p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-retro text-xl font-bold text-[#f2d4ff]">
+                      <span className="font-retro text-xl font-bold text-[#5a228c] dark:text-[#f2d4ff]">
                         {item.verb}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {item.cefr && (
-                          <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#162354] text-[#ffe04d]">
+                          <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#3b1c0c] dark:bg-[#162354] text-[#ffe04d]">
                             {item.cefr}
                           </span>
                         )}
@@ -312,20 +311,20 @@ export default function LessonGuide({
                       </div>
                     </div>
 
-                    <p className="font-study text-xs text-[#9db4e8] line-through">
+                    <p className="font-study text-xs rpg-soft line-through">
                       Literal: {item.literal}
                     </p>
-                    <p className="font-study text-sm font-bold text-white">
+                    <p className="font-study text-sm font-bold rpg-text">
                       Idiomático: {item.idiomatic}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t-2 border-[#18275c] space-y-1">
-                    <p className="font-study text-xs text-[#d8e2f2]">
+                  <div className="pt-2 border-t-2 rpg-divider space-y-1">
+                    <p className="font-study text-xs rpg-muted">
                       {item.separableNote}
                     </p>
                     {item.source && (
-                      <p className="font-study text-[11px] text-[#9db4e8]">
+                      <p className="font-study text-[11px] rpg-soft">
                         {item.source}
                       </p>
                     )}
@@ -338,14 +337,14 @@ export default function LessonGuide({
 
         {/* 2. Visual Table */}
         {guide.table && (
-          <section className="pixel-panel p-5 sm:p-6 space-y-3">
-            <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+          <section className="rpg-card p-5 sm:p-6 space-y-3">
+            <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
               {guide.table.title}
             </h2>
-            <div className="overflow-x-auto pixel-panel-deep">
+            <div className="overflow-x-auto rpg-inset">
               <table className="w-full text-left border-collapse font-study text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b-2 border-[#050918] bg-[#24397c]">
+                  <tr className="border-b-2 border-[#140905] bg-[#3b1c0c] dark:bg-[#24397c]">
                     {guide.table.headers.map((h) => (
                       <th
                         key={h}
@@ -356,19 +355,19 @@ export default function LessonGuide({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e3070]">
+                <tbody className="divide-y divide-[#cfb07c] dark:divide-[#1e3070]">
                   {guide.table.rows.map((row, rIdx) => (
                     <tr
                       key={rIdx}
-                      className="odd:bg-[#0b143b] even:bg-[#101c4d] hover:bg-[#1b2d6e] transition-colors"
+                      className="odd:bg-[#f7ebd2] even:bg-[#efe0be] dark:odd:bg-[#0b143b] dark:even:bg-[#111d4d]"
                     >
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
                           className={`py-2.5 px-3 align-top ${
                             cIdx === 0
-                              ? 'font-mono font-bold text-[#ffc421] whitespace-nowrap'
-                              : 'text-[#f4f7ff]'
+                              ? 'font-mono font-bold text-[#8c3d06] dark:text-[#ffc421] whitespace-nowrap'
+                              : 'rpg-text'
                           }`}
                         >
                           {cell}
@@ -382,9 +381,9 @@ export default function LessonGuide({
           </section>
         )}
 
-        {/* 3. Common Mistakes of Brazilians (Artisanal Oak Trap Panel) */}
+        {/* 3. Common Mistakes of Brazilians (Carved Oak Tavern Signboard) */}
         {guide.commonMistakes && guide.commonMistakes.length > 0 && (
-          <section className="pixel-panel-wood p-5 sm:p-6 space-y-3.5">
+          <section className="rpg-wood-plate p-5 sm:p-6 space-y-3.5">
             <div className="flex items-center gap-2.5">
               <PixelAlert size={20} />
               <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
@@ -394,7 +393,10 @@ export default function LessonGuide({
 
             <div className="space-y-3">
               {guide.commonMistakes.map((m, idx) => (
-                <div key={idx} className="pixel-panel-deep p-4 space-y-2">
+                <div
+                  key={idx}
+                  className="bg-[#241006] dark:bg-[#091138] border-2 border-[#120804] p-4 space-y-2"
+                >
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs sm:text-sm font-bold">
                     <span className="inline-flex items-center gap-1.5 text-[#ffb5b5]">
                       <PixelClose size={14} className="text-[#f25252]" />
@@ -405,7 +407,7 @@ export default function LessonGuide({
                       <span>{m.right}</span>
                     </span>
                   </div>
-                  <p className="font-study text-xs sm:text-sm text-[#e4ecff] leading-relaxed">
+                  <p className="font-study text-xs sm:text-sm text-[#f7ebd2] leading-relaxed">
                     {m.reason}
                   </p>
                 </div>
@@ -414,14 +416,14 @@ export default function LessonGuide({
           </section>
         )}
 
-        {/* 4. Contextual Examples with Audio (en-US) */}
-        <section className="pixel-panel p-5 sm:p-6 space-y-4">
+        {/* 4. Contextual Examples with Audio */}
+        <section className="rpg-card p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+              <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
                 Exemplos Contextualizados (Áudio en-US)
               </h2>
-              <p className="font-study text-xs sm:text-sm text-[#b5c9ff] mt-1">
+              <p className="font-study text-xs sm:text-sm rpg-muted mt-1">
                 Ouça em velocidade normal ou lenta (0.7x) e repita em voz alta.
               </p>
             </div>
@@ -444,21 +446,21 @@ export default function LessonGuide({
               return (
                 <div
                   key={idx}
-                  className="pixel-panel-deep p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                  className="rpg-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
                 >
                   <div className="space-y-1.5 flex-1 min-w-0">
-                    <p className="font-study text-sm sm:text-base font-bold text-white leading-snug">
+                    <p className="font-study text-sm sm:text-base font-bold rpg-text leading-snug">
                       <HighlightedSentence
                         sentence={ex.en}
                         highlight={ex.highlight}
                         accentClass={track.accent.highlightClass}
                       />
                     </p>
-                    <p className="font-study text-xs sm:text-sm text-[#d8e2f2]">
+                    <p className="font-study text-xs sm:text-sm rpg-muted">
                       {ex.pt}
                     </p>
                     {ex.note && (
-                      <p className="font-study text-xs text-[#fff4d4]">
+                      <p className="font-study text-xs font-semibold rpg-title">
                         ▸ {ex.note}
                       </p>
                     )}
@@ -481,7 +483,7 @@ export default function LessonGuide({
                       type="button"
                       onClick={() => handleSpeak(ex.en, key, true)}
                       className={`pixel-btn px-2.5 py-2 text-[11px] ${
-                        slowPlaying ? 'pixel-btn-gold' : 'pixel-btn-slate'
+                        slowPlaying ? 'pixel-btn-gold' : 'pixel-btn-wood'
                       }`}
                       title="Ouvir devagar (0.7x)"
                       aria-label={`Ouvir devagar: ${ex.en}`}
@@ -496,7 +498,7 @@ export default function LessonGuide({
         </section>
 
         {/* Bottom CTA Bar */}
-        <div className="pixel-panel-ornate p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="rpg-board p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button
             type="button"
             onClick={onOpenPracticeSentence}

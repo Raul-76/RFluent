@@ -1,4 +1,5 @@
 import React from 'react';
+import { TRACKS } from '../data/tracks';
 import { getTodayISO } from '../utils/storage';
 import {
   PixelXpStar,
@@ -6,17 +7,27 @@ import {
   PixelHeart,
   PixelSun,
   PixelMoon,
-  PixelGuideNPC,
+  PixelGear,
   PixelRFEmblem,
   PixelSpeaker,
   PixelSoundOff,
+  PixelSpellbook,
+  PixelScroll,
+  PixelPotion,
   RFluentLogo,
 } from './PixelIcons';
 
+function TrackTabIcon({ icon, size = 22 }) {
+  if (icon === 'scroll') return <PixelScroll size={size} />;
+  if (icon === 'potion') return <PixelPotion size={size} />;
+  return <PixelSpellbook size={size} />;
+}
+
 export default function TopBar({
   track,
-  trackCompletedCount,
-  trackTotalCount,
+  progress,
+  onSelectTrack,
+  onLogoClick,
   xp,
   streak,
   heartsEnabled,
@@ -27,108 +38,151 @@ export default function TopBar({
   onToggleTheme,
   soundEnabled,
   onToggleSound,
-  onOpenAiTutor,
+  onOpenSettings,
 }) {
-  const pct = Math.round(
-    (trackCompletedCount / Math.max(1, trackTotalCount)) * 100
-  );
   const studiedToday = streak?.lastStudyDate === getTodayISO();
 
   return (
-    <header className="sticky top-0 z-30 pixel-panel border-t-0 border-x-0">
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4">
-        {/* Left: Mobile/Tablet Brand Emblem + Active Track HUD Progress Bar */}
-        <div className="flex items-center gap-3 min-w-0 flex-1 max-w-md">
-          <div className="lg:hidden shrink-0 flex items-center" title="RFluent">
-            <span className="sm:hidden flex items-center">
-              <PixelRFEmblem size={38} />
-            </span>
-            <span className="hidden sm:flex items-center">
-              <RFluentLogo size="xs" />
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 rpg-guild-bar">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        {/* Left: Official RFluent 16-Bit Framed Logo */}
+        <button
+          type="button"
+          onClick={onLogoClick}
+          className="shrink-0 flex items-center cursor-pointer hover:brightness-110 transition-all"
+          title="RFluent — Voltar ao Mapa de Aventura"
+        >
+          <span className="sm:hidden flex items-center">
+            <PixelRFEmblem size={40} />
+          </span>
+          <span className="hidden sm:flex lg:hidden items-center">
+            <RFluentLogo size="xs" />
+          </span>
+          <span className="hidden lg:flex items-center">
+            <RFluentLogo size="sm" />
+          </span>
+        </button>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-pixelUi text-xs font-bold text-[#ffe04d] truncate pixel-shadow-sm">
-                {track.shortName}
-              </span>
-              <span className="font-pixelUi text-[11px] text-[#d8e2f2] shrink-0">
-                {trackCompletedCount}/{trackTotalCount} ({pct}%)
-              </span>
-            </div>
-            <div className="mt-1.5 h-3.5 w-full pixel-progress-track overflow-hidden p-[2px]">
-              <div
-                className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
-                style={{
-                  width: `${Math.max(pct, trackCompletedCount > 0 ? 6 : 0)}%`,
-                }}
-              />
-            </div>
-          </div>
+        {/* Center (Desktop lg+): 3 Full-Width RPG Track Plaques (Zero Truncation!) */}
+        <nav
+          aria-label="Trilhas de aprendizado"
+          className="hidden lg:flex items-center gap-2.5"
+        >
+          {TRACKS.map((t) => {
+            const isActive = t.id === track.id;
+            const tp = progress?.[t.id] || {};
+            const done = t.units.filter((u) => tp[u.id]?.completed).length;
+
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onSelectTrack(t.id)}
+                className={`px-3.5 py-2 flex items-center gap-2.5 cursor-pointer ${
+                  isActive
+                    ? 'rpg-nav-tab rpg-nav-tab-active'
+                    : 'rpg-nav-tab'
+                }`}
+              >
+                <TrackTabIcon icon={t.icon} size={22} />
+                <div className="text-left leading-tight">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`font-pixelUi text-[11px] font-bold whitespace-nowrap ${
+                        isActive
+                          ? 'text-[#241409] dark:text-[#ffe04d]'
+                          : 'text-[#fff6e0]'
+                      }`}
+                    >
+                      {t.shortName}
+                    </span>
+                    <span
+                      className={`font-pixelUi text-[10px] px-1.5 py-0.5 border border-[#140905] ${
+                        isActive
+                          ? 'bg-[#ffc421] text-[#1a0c05]'
+                          : 'bg-[#1a0c05]/70 text-[#ffe04d]'
+                      }`}
+                    >
+                      {done}/{t.units.length}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Mobile/Tablet Active Track Label */}
+        <div className="lg:hidden min-w-0 flex-1">
+          <p className="font-pixelUi text-xs font-bold text-[#ffe04d] truncate pixel-shadow-sm">
+            {track.shortName}
+          </p>
+          <p className="font-study text-[11px] text-[#e8d6b8] truncate">
+            {track.badge}
+          </p>
         </div>
 
-        {/* Right: 16-Bit RPG HUD Stats & Quick Controls */}
+        {/* Right: Recessed Guild HUD Stats & Quick Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Daily Streak Torch */}
+          {/* Streak Torch */}
           <div
             title={
               studiedToday
                 ? `Ofensiva acesa! ${streak.count} dia(s) seguido(s).`
                 : 'Complete 1 missão hoje para acender sua tocha de ofensiva!'
             }
-            className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
+            className="rpg-hud-well px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
             <PixelTorch
               size={18}
               lit={studiedToday || (streak?.count || 0) > 0}
             />
-            <span className="font-pixelUi text-xs font-bold text-[#ff9f43]">
+            <span className="font-pixelUi text-xs font-bold text-[#ffae42]">
               {streak?.count || 0}
             </span>
           </div>
 
-          {/* Total XP Star */}
+          {/* XP Star */}
           <div
             title="Estrelas de XP acumuladas no RFluent"
-            className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
+            className="rpg-hud-well px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
             <PixelXpStar size={18} />
             <span className="font-pixelUi text-xs font-bold text-[#ffc421]">
               {xp}
             </span>
-            <span className="hidden sm:inline font-pixelUi text-[10px] text-[#fff79e]">
+            <span className="hidden xl:inline font-pixelUi text-[10px] text-[#fff4d4]">
               XP
             </span>
           </div>
 
-          {/* Ruby Hearts Toggle (1-Click Enable / Disable Lives) */}
+          {/* Ruby Hearts / Free Study Mode */}
           <button
             type="button"
             onClick={onToggleHearts}
             title={
               heartsEnabled
-                ? 'Vidas ativadas (clique para ativar modo estudo livre ∞)'
+                ? 'Vidas ativadas (clique para ativar estudo livre ∞)'
                 : 'Modo estudo livre ∞ (clique para reativar vidas)'
             }
-            className={`px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`rpg-hud-well px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer transition-colors ${
               heartsEnabled
-                ? 'pixel-panel-deep hover:border-[#f25252]'
-                : 'pixel-panel-deep border-[#ffc421]'
+                ? 'hover:border-[#f25252]'
+                : 'border-[#ffc421]'
             }`}
           >
             {heartsEnabled ? (
               <>
-                <div className="hidden md:flex items-center gap-0.5">
+                <div className="hidden xl:flex items-center gap-0.5">
                   {Array.from({ length: maxHearts }).map((_, i) => (
                     <PixelHeart
                       key={i}
-                      size={16}
+                      size={15}
                       variant={i < hearts ? 'full' : 'empty'}
                     />
                   ))}
                 </div>
-                <div className="flex md:hidden items-center gap-1">
+                <div className="flex xl:hidden items-center gap-1">
                   <PixelHeart size={16} variant="full" />
                   <span className="font-pixelUi text-xs font-bold text-[#ffb5b5]">
                     {hearts}
@@ -145,7 +199,7 @@ export default function TopBar({
             )}
           </button>
 
-          {/* Sound Effects Toggle (100% Pixel Art Icon) */}
+          {/* Sound Toggle */}
           <button
             type="button"
             onClick={onToggleSound}
@@ -153,42 +207,47 @@ export default function TopBar({
             title={
               soundEnabled ? 'Efeitos 16-bit ligados' : 'Efeitos silenciados'
             }
-            className="hidden sm:flex items-center justify-center w-9 h-9 pixel-slot text-[#9bf06b]"
+            className="hidden sm:flex items-center justify-center w-9 h-9 rpg-nav-tab"
           >
             {soundEnabled ? (
-              <PixelSpeaker size={18} className="text-[#9bf06b]" />
+              <PixelSpeaker size={17} className="text-[#9bf06b]" />
             ) : (
-              <PixelSoundOff size={18} className="text-[#9db4e8]" />
+              <PixelSoundOff size={17} className="text-[#d4bfa0]" />
             )}
           </button>
 
-          {/* Day / Night Biome Toggle */}
+          {/* Day (Parchment) / Night (Midnight) Toggle */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={
               theme === 'dark'
-                ? 'Mudar para Bioma Dia (Claro)'
-                : 'Mudar para Bioma Noite (Escuro)'
+                ? 'Mudar para Modo Dia (Pergaminho)'
+                : 'Mudar para Modo Noite (Meia-Noite)'
             }
             title={
               theme === 'dark'
-                ? 'Bioma Noite ativo — clique para Dia'
-                : 'Bioma Dia ativo — clique para Noite'
+                ? 'Modo Noite ativo — clique para Modo Dia (Pergaminho)'
+                : 'Modo Dia ativo — clique para Modo Noite'
             }
-            className="flex items-center justify-center w-9 h-9 pixel-slot"
+            className="flex items-center justify-center w-9 h-9 rpg-nav-tab"
           >
-            {theme === 'dark' ? <PixelSun size={18} /> : <PixelMoon size={18} />}
+            {theme === 'dark' ? (
+              <PixelSun size={18} />
+            ) : (
+              <PixelMoon size={18} />
+            )}
           </button>
 
-          {/* Desktop Quick NPC Guia Trigger */}
+          {/* Settings Button (Desktop) */}
           <button
             type="button"
-            onClick={onOpenAiTutor}
-            className="hidden md:inline-flex pixel-btn pixel-btn-gold py-1.5 px-3 text-[11px]"
+            onClick={onOpenSettings}
+            aria-label="Configurações"
+            title="Configurações & API Gemini"
+            className="hidden lg:flex items-center justify-center w-9 h-9 rpg-nav-tab text-[#ffe04d]"
           >
-            <PixelGuideNPC size={20} />
-            <span>Guia IA</span>
+            <PixelGear size={18} />
           </button>
         </div>
       </div>

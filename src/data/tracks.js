@@ -73,11 +73,12 @@ export const TRACKS = [
     },
     accent: {
       hex: '#4dbf42',
-      textClass: 'text-[#9bf06b]',
+      textClass: 'text-[#196b2b] dark:text-[#9bf06b]',
       barClass: 'bg-[#2a9636]',
       btnClass: 'pixel-btn-green',
       badgeClass: 'bg-[#196b2b] text-[#e7ffe4]',
-      highlightClass: 'bg-[#2a9636]/30 text-[#c9ffba] border-b-2 border-[#4dbf42]',
+      highlightClass:
+        'bg-[#2a9636]/20 dark:bg-[#2a9636]/35 text-[#0e401d] dark:text-[#c9ffba] border-b-2 border-[#2a9636]',
     },
     units: grammarUnits.map((u) => ({
       ...u,
@@ -108,11 +109,12 @@ export const TRACKS = [
     },
     accent: {
       hex: '#4cb8f0',
-      textClass: 'text-[#b5ebff]',
+      textClass: 'text-[#125894] dark:text-[#b5ebff]',
       barClass: 'bg-[#1f87cc]',
       btnClass: 'pixel-btn-blue',
       badgeClass: 'bg-[#125894] text-[#e0f6ff]',
-      highlightClass: 'bg-[#1f87cc]/30 text-[#c8f0ff] border-b-2 border-[#4cb8f0]',
+      highlightClass:
+        'bg-[#1f87cc]/20 dark:bg-[#1f87cc]/35 text-[#0b335c] dark:text-[#c8f0ff] border-b-2 border-[#1f87cc]',
     },
     units: wordsUnits,
   },
@@ -139,11 +141,12 @@ export const TRACKS = [
     },
     accent: {
       hex: '#c176f5',
-      textClass: 'text-[#f2d4ff]',
+      textClass: 'text-[#5a228c] dark:text-[#f2d4ff]',
       barClass: 'bg-[#8c3fd1]',
       btnClass: 'pixel-btn-purple',
       badgeClass: 'bg-[#5a228c] text-[#f6e3ff]',
-      highlightClass: 'bg-[#8c3fd1]/35 text-[#f2d4ff] border-b-2 border-[#c176f5]',
+      highlightClass:
+        'bg-[#8c3fd1]/20 dark:bg-[#8c3fd1]/35 text-[#3b1261] dark:text-[#f2d4ff] border-b-2 border-[#8c3fd1]',
     },
     units: phrasalVerbsUnits,
   },
