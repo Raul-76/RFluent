@@ -1,4 +1,5 @@
 import React from 'react';
+import { RFluentFramedSvg, PixelRFEmblemSvg } from './RFluentLogoArt';
 
 const pxProps = (size = 24, className = '') => ({
   width: size,
@@ -393,94 +394,32 @@ export function PixelXpStar({ size = 20, className = '' }) {
 
 /** Insígnia Pixel Art 'RF' (Monograma oficial do RFluent) */
 export function PixelRFEmblem({ size = 40, className = '' }) {
-  return (
-    <svg {...pxProps(size, className)}>
-      <rect x="1" y="0" width="14" height="16" fill="#0a0f24" />
-      <rect x="0" y="1" width="16" height="14" fill="#0a0f24" />
-      <rect x="1" y="1" width="14" height="14" fill="#b8860b" />
-      <rect x="1" y="1" width="13" height="1" fill="#f4c542" />
-      <rect x="1" y="1" width="1" height="13" fill="#f4c542" />
-      <rect x="2" y="2" width="12" height="12" fill="#1b264f" />
-      <rect x="2" y="2" width="12" height="5" fill="#283b7a" />
-      {/* Shadow */}
-      <rect x="4" y="5" width="1" height="8" fill="#0a0f24" />
-      <rect x="5" y="5" width="3" height="1" fill="#0a0f24" />
-      <rect x="8" y="6" width="1" height="2" fill="#0a0f24" />
-      <rect x="5" y="8" width="3" height="1" fill="#0a0f24" />
-      <rect x="6" y="9" width="1" height="1" fill="#0a0f24" />
-      <rect x="7" y="10" width="1" height="1" fill="#0a0f24" />
-      <rect x="8" y="11" width="1" height="2" fill="#0a0f24" />
-      <rect x="10" y="5" width="1" height="8" fill="#0a0f24" />
-      <rect x="11" y="5" width="4" height="1" fill="#0a0f24" />
-      <rect x="11" y="8" width="3" height="1" fill="#0a0f24" />
-      {/* R */}
-      <rect x="3" y="4" width="1" height="8" fill="#f4c542" />
-      <rect x="4" y="4" width="3" height="1" fill="#fff59d" />
-      <rect x="3" y="4" width="1" height="2" fill="#fff59d" />
-      <rect x="7" y="5" width="1" height="2" fill="#f4c542" />
-      <rect x="4" y="7" width="3" height="1" fill="#f4c542" />
-      <rect x="5" y="8" width="1" height="1" fill="#f4c542" />
-      <rect x="6" y="9" width="1" height="1" fill="#f4c542" />
-      <rect x="7" y="10" width="1" height="2" fill="#d99400" />
-      <rect x="3" y="10" width="1" height="2" fill="#d99400" />
-      {/* F */}
-      <rect x="9" y="4" width="1" height="8" fill="#f4c542" />
-      <rect x="9" y="4" width="5" height="1" fill="#fff59d" />
-      <rect x="10" y="7" width="3" height="1" fill="#f4c542" />
-      <rect x="9" y="10" width="1" height="2" fill="#d99400" />
-      {/* Emerald Gem Sparkle */}
-      <rect x="12" y="10" width="2" height="2" fill="#4caf50" />
-      <rect x="12" y="10" width="1" height="1" fill="#a7f3d0" />
-    </svg>
-  );
+  return <PixelRFEmblemSvg size={size} className={className} />;
 }
 
-/** Logotipo / Wordmark Oficial RFluent com forte destaque visual no 'RF' */
+/** Logotipo Oficial RFluent em Pixel Art 16-bit com moldura de madeira, gemas, livro e folha */
 export function RFluentLogo({ size = 'md', showTagline = false, className = '' }) {
-  const emblemSize = size === 'sm' ? 32 : size === 'lg' ? 50 : 42;
-  const rfTextSize =
-    size === 'sm'
-      ? 'text-[15px]'
-      : size === 'lg'
-      ? 'text-[22px]'
-      : 'text-[18px]';
-  const luentTextSize =
-    size === 'sm'
-      ? 'text-[11px]'
-      : size === 'lg'
-      ? 'text-[16px]'
-      : 'text-[13px]';
+  const widthBySize = {
+    xs: 68,
+    sm: 96,
+    md: 204,
+    lg: 256,
+  };
+  const logoWidth = widthBySize[size] ?? widthBySize.md;
 
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      <PixelRFEmblem size={emblemSize} />
-      <div className="leading-none">
-        <div className="flex items-baseline">
-          <span
-            className={`font-pixel ${rfTextSize} tracking-tight text-[#f4c542]`}
-            style={{
-              textShadow:
-                '2px 0 0 #0a0f24, -2px 0 0 #0a0f24, 0 2px 0 #0a0f24, 0 -2px 0 #0a0f24, 3px 3px 0 #0a0f24, 0 0 10px rgba(244,197,66,0.45)',
-            }}
-          >
-            RF
-          </span>
-          <span
-            className={`font-pixel ${luentTextSize} text-[#f8fafc] tracking-tight ml-[1px]`}
-            style={{
-              textShadow: '2px 2px 0 #0a0f24, -1px -1px 0 #0a0f24',
-            }}
-          >
-            luent
-          </span>
-          <span className="inline-block w-1.5 h-1.5 bg-[#4caf50] border border-[#0a0f24] ml-1 mb-0.5" />
-        </div>
-        {showTagline && (
-          <p className="font-pixelUi text-[9px] text-[#93c5fd] mt-1.5 tracking-widest uppercase">
-            16-BIT ENGLISH RPG
-          </p>
-        )}
-      </div>
+    <div
+      className={`inline-flex flex-col items-center select-none ${className}`}
+    >
+      <RFluentFramedSvg
+        width={logoWidth}
+        className="drop-shadow-[0_3px_0_rgba(5,9,24,0.75)]"
+      />
+      {showTagline && (
+        <p className="font-pixelUi text-[9px] text-[#93c5fd] mt-1.5 tracking-widest uppercase text-center">
+          16-BIT ENGLISH RPG
+        </p>
+      )}
     </div>
   );
 }

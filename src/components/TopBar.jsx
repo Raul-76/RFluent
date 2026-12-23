@@ -9,6 +9,7 @@ import {
   PixelMoon,
   PixelGuideNPC,
   PixelRFEmblem,
+  RFluentLogo,
 } from './PixelIcons';
 
 export default function TopBar({
@@ -41,7 +42,12 @@ export default function TopBar({
             className="lg:hidden shrink-0 flex items-center"
             title="RFluent"
           >
-            <PixelRFEmblem size={34} />
+            <span className="sm:hidden flex items-center">
+              <PixelRFEmblem size={38} />
+            </span>
+            <span className="hidden sm:flex items-center">
+              <RFluentLogo size="xs" />
+            </span>
           </div>
 
           <div className="min-w-0 flex-1">
