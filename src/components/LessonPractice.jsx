@@ -255,43 +255,42 @@ export default function LessonPractice({
   const outOfHearts = heartsEnabled && hearts <= 0 && status === 'idle';
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex flex-col justify-between pb-24 lg:pb-0">
-      {/* Arena Top Battle HUD */}
+    <div className="min-h-[calc(100vh-5.5rem)] flex flex-col justify-between pb-24 lg:pb-0">
+      {/* Arena Progress HUD */}
       <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-5 pb-2">
-        <div className="rpg-wood-plate p-3 flex items-center gap-2.5 sm:gap-3">
+        <div className="studio-nav p-2.5 sm:p-3 flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onExitToPath}
-            className="w-9 h-9 rpg-nav-tab flex items-center justify-center text-[#fff6e0] shrink-0"
+            className="w-9 h-9 rounded-[10px] border-2 border-[#0F172E] dark:border-[#2D3F80] bg-[#F6F1E7] dark:bg-[#0B1026] ink-main flex items-center justify-center shrink-0 hover:bg-[#FFE4E6] hover:text-[#B91C1C] transition-colors cursor-pointer"
             title="Voltar para o mapa"
             aria-label="Sair da prática"
           >
-            <PixelClose size={16} />
+            <PixelClose size={15} />
           </button>
 
-          {/* Segmented RPG Battle Progress Bar */}
-          <div className="flex-1 h-4 pixel-progress-track overflow-hidden p-[2px]">
+          {/* Segmented Pixel-Tick Progress Bar */}
+          <div className="flex-1 h-4 seg-track">
             <div
-              className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
+              className={`seg-fill transition-all duration-300 ${track.accent.barClass}`}
               style={{ width: `${Math.max(progressPct, 8)}%` }}
             />
           </div>
 
-          <span className="font-pixelUi text-xs font-bold text-[#ffe04d] shrink-0">
+          <span className="font-mono text-xs font-bold ink-main shrink-0 tabular-nums">
             {currentIdx + 1}/{queue.length}
           </span>
 
           <button
             type="button"
             onClick={onBackToGuide}
-            className="hidden sm:inline-flex pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[11px]"
+            className="hidden sm:inline-flex btn-tactile btn-paper px-3 py-1.5 text-[11px]"
             title="Consultar o Guia desta missão"
           >
-            <PixelBookOpen size={15} />
+            <PixelBookOpen size={14} />
             <span>Guia</span>
           </button>
 
-          {/* Hearts Toggle */}
           <button
             type="button"
             onClick={onToggleHearts}
@@ -300,58 +299,61 @@ export default function LessonPractice({
                 ? 'Clique para desativar vidas (estudo livre ∞)'
                 : 'Modo estudo livre ∞'
             }
-            className="rpg-hud-well px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="pixel-chip px-2.5 py-1.5 bg-[#FFF0F1] dark:bg-[#0B1026] text-[#B91C1C] dark:text-[#FFB5B5] shrink-0 cursor-pointer tabular-nums"
           >
             <PixelHeart
-              size={16}
+              size={15}
               variant={heartsEnabled ? 'full' : 'infinite'}
             />
-            <span className="font-pixelUi text-xs font-bold text-[#fff6e0]">
-              {heartsEnabled ? hearts : '∞'}
-            </span>
+            <span>{heartsEnabled ? hearts : '∞'}</span>
           </button>
         </div>
 
-        {/* Unit & Review Ribbon */}
         <div className="mt-3 px-1 flex flex-wrap items-center justify-between gap-2">
-          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#3b1c0c] dark:bg-[#162354] text-[#fff4d4]">
-            {track.shortName} • {unit.cefr || unit.level} • Un.{' '}
-            {unit.unitNumber}: {unit.title}
+          <span className="eyebrow-tag ink-soft">
+            <span
+              className="inline-block w-2 h-2 border border-[#0F172E]"
+              style={{ backgroundColor: track.accent.hex }}
+            />
+            <span>
+              {track.shortName} • {unit.cefr || unit.level} • Un.{' '}
+              {unit.unitNumber}: {unit.title}
+            </span>
           </span>
           {currentItem.isReview && (
-            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#ffc421] text-[#1a0c05]">
-              <PixelReplay size={13} />
+            <span className="pixel-chip px-2.5 py-0.5 text-[10px] bg-[#FFC421] text-[#0F172E]">
+              <PixelReplay size={12} />
               <span>Revisão de erro anterior</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* Main Exercise Arena Card */}
+      {/* Main Exercise Card */}
       <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col justify-center">
         {outOfHearts ? (
-          <div className="rpg-board p-6 sm:p-8 text-center space-y-4 animate-pop-in">
-            <div className="w-16 h-16 rpg-pedestal mx-auto flex items-center justify-center">
+          <div className="studio-card p-6 sm:p-8 text-center space-y-4 animate-pop-in">
+            <div className="w-16 h-16 rounded-[14px] bg-[#0A0F29] border-2 border-[#0F172E] mx-auto flex items-center justify-center">
               <PixelHeart size={36} variant="empty" />
             </div>
-            <h3 className="font-pixel text-sm sm:text-base text-[#b81d2c] dark:text-[#ffb5b5]">
-              SEUS CORAÇÕES ACABARAM!
+            <h3 className="font-display text-2xl font-extrabold text-[#C72838] dark:text-[#FF8585]">
+              Seus corações acabaram!
             </h3>
-            <p className="font-study text-sm rpg-muted max-w-md mx-auto leading-relaxed">
+            <p className="font-study text-sm ink-muted max-w-md mx-auto leading-relaxed">
               Sem game over punitivo! Ative o modo estudo livre (∞ corações) ou recarregue seus {maxHearts} corações agora mesmo para concluir a missão.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onToggleHearts}
-                className="pixel-btn pixel-btn-gold px-5 py-3 text-xs"
+                className="btn-tactile btn-gold px-5 py-3 text-xs"
               >
                 Ativar Estudo Livre (∞)
               </button>
               <button
                 type="button"
                 onClick={onRefillHearts}
-                className="pixel-btn pixel-btn-green px-5 py-3 text-xs"
+                className="btn-tactile btn-green px-5 py-3 text-xs"
               >
                 Recarregar {maxHearts} Corações
               </button>
@@ -360,7 +362,7 @@ export default function LessonPractice({
         ) : (
           <div
             key={`${exercise.id}-${currentIdx}`}
-            className="rpg-board p-5 sm:p-7 animate-pop-in"
+            className="studio-card p-5 sm:p-8 animate-pop-in"
           >
             {exercise.type === 'multiple_choice' && (
               <MultipleChoice
@@ -407,15 +409,15 @@ export default function LessonPractice({
         )}
       </div>
 
-      {/* Bottom 16-Bit Action & Feedback Banner */}
+      {/* Bottom Action & Immediate Feedback Dock */}
       {!outOfHearts && (
         <div
-          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[4px] border-[#120804] transition-colors ${
+          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[3px] border-[#0F172E] transition-colors ${
             status === 'correct'
-              ? 'bg-[#0e401d] shadow-[inset_0_3px_0_0_#4dbf42] animate-slide-up'
+              ? 'bg-[#E2F9E8] dark:bg-[#0D3019] animate-slide-up'
               : status === 'incorrect'
-              ? 'bg-[#4a0e1a] shadow-[inset_0_3px_0_0_#f25252] animate-slide-up'
-              : 'rpg-guild-bar border-b-0'
+              ? 'bg-[#FFE4E6] dark:bg-[#3B0E18] animate-slide-up'
+              : 'bg-white dark:bg-[#0D132B]'
           }`}
         >
           <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">
@@ -424,13 +426,13 @@ export default function LessonPractice({
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="pixel-btn pixel-btn-slate px-4 py-2.5 text-xs"
+                  className="btn-tactile btn-paper px-4 py-2.5 text-xs"
                 >
                   Pular
                 </button>
 
                 {exercise.type === 'match_pairs' ? (
-                  <p className="font-study text-xs sm:text-sm text-[#fff4d4]">
+                  <p className="font-mono text-xs font-bold uppercase ink-soft">
                     Associe todos os pares acima para avançar
                   </p>
                 ) : (
@@ -438,21 +440,21 @@ export default function LessonPractice({
                     type="button"
                     disabled={!canCheck}
                     onClick={handleCheck}
-                    className={`pixel-btn px-7 py-3 text-xs sm:text-sm ${track.accent.btnClass}`}
+                    className={`btn-tactile px-7 py-3 text-xs sm:text-sm ${track.accent.btnClass}`}
                   >
-                    VERIFICAR
+                    Verificar
                   </button>
                 )}
               </div>
             ) : status === 'correct' ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#196b2b] border-2 border-[#050918] shadow-[inset_2px_2px_0_0_#79de64] text-[#e7ffe4] flex items-center justify-center shrink-0">
-                    <PixelCheck size={22} />
+                  <div className="w-10 h-10 rounded-[10px] bg-[#22A046] border-2 border-[#0F172E] text-white flex items-center justify-center shrink-0">
+                    <PixelCheck size={20} />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#9bf06b] pixel-shadow-sm">
+                      <h4 className="font-mono text-xs sm:text-sm font-bold uppercase text-[#12632A] dark:text-[#8EF0AA]">
                         {praiseText}
                       </h4>
                       {exercise.audioText && (
@@ -463,14 +465,14 @@ export default function LessonPractice({
                               rate: speechRate,
                             })
                           }
-                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
+                          className="btn-tactile btn-blue px-2.5 py-1 text-[10px]"
                         >
-                          <PixelSpeaker size={14} />
+                          <PixelSpeaker size={13} />
                           <span>Ouvir</span>
                         </button>
                       )}
                     </div>
-                    <p className="font-study text-xs sm:text-sm text-[#e7ffe4] leading-relaxed">
+                    <p className="font-study text-sm text-[#0E4A20] dark:text-[#DCFCE7] leading-relaxed">
                       {exercise.explanation}
                     </p>
                   </div>
@@ -479,22 +481,24 @@ export default function LessonPractice({
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="pixel-btn pixel-btn-green px-7 py-3 text-xs sm:text-sm shrink-0"
+                  className="btn-tactile btn-green px-7 py-3 text-xs sm:text-sm shrink-0"
                 >
-                  CONTINUAR
+                  Continuar
                 </button>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#851828] border-2 border-[#050918] shadow-[inset_2px_2px_0_0_#ff8585] text-[#ffe2e2] flex items-center justify-center shrink-0">
-                    <PixelClose size={20} />
+                  <div className="w-10 h-10 rounded-[10px] bg-[#E12D39] border-2 border-[#0F172E] text-white flex items-center justify-center shrink-0">
+                    <PixelClose size={18} />
                   </div>
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#ffb5b5] pixel-shadow-sm">
+                      <h4 className="font-mono text-xs sm:text-sm font-bold text-[#9B141E] dark:text-[#FFB5B5]">
                         Resposta correta:{' '}
-                        <span className="text-[#ffe04d]">{correctDisplay}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-[#0F172E] text-[#FFC421]">
+                          {correctDisplay}
+                        </span>
                       </h4>
                       {exercise.audioText && (
                         <button
@@ -504,14 +508,14 @@ export default function LessonPractice({
                               rate: speechRate,
                             })
                           }
-                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
+                          className="btn-tactile btn-blue px-2.5 py-1 text-[10px]"
                         >
-                          <PixelSpeaker size={14} />
+                          <PixelSpeaker size={13} />
                           <span>Ouvir</span>
                         </button>
                       )}
                     </div>
-                    <p className="font-study text-xs sm:text-sm text-[#ffe6e6] leading-relaxed">
+                    <p className="font-study text-sm text-[#7A1019] dark:text-[#FFE4E6] leading-relaxed">
                       {exercise.explanation}
                     </p>
                   </div>
@@ -527,18 +531,18 @@ export default function LessonPractice({
                         correctAnswer: correctDisplay,
                       })
                     }
-                    className="pixel-btn pixel-btn-gold px-4 py-2.5 text-[11px]"
+                    className="btn-tactile btn-gold px-4 py-2.5 text-xs"
                   >
-                    <PixelGuideNPC size={18} />
+                    <PixelGuideNPC size={17} />
                     <span>Explique meu erro com IA</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleContinue}
-                    className="pixel-btn pixel-btn-red px-7 py-2.5 text-xs sm:text-sm ml-auto"
+                    className="btn-tactile btn-red px-7 py-2.5 text-xs sm:text-sm ml-auto"
                   >
-                    CONTINUAR
+                    Continuar
                   </button>
                 </div>
               </div>

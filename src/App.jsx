@@ -9,7 +9,6 @@ import {
 } from './utils/storage';
 import { getEffectiveApiKey } from './utils/aiTutor';
 import { stopSpeaking } from './utils/speech';
-import TerrariaBackground from './components/TerrariaBackground';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import LearningPath from './components/LearningPath';
@@ -258,14 +257,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen relative">
-      {/* Pixel-Perfect 16-Bit Parallax Biome World */}
-      <TerrariaBackground
-        theme={appState.settings.theme}
-        biome={visualBiome}
-      />
-
-      {/* Mobile/Tablet Bottom Hotbar */}
+    <div className="min-h-screen bg-studio-canvas flex flex-col">
+      {/* Mobile Bottom Floating Dock */}
       <Sidebar
         activeTrack={activeTrack.id}
         onSelectTrack={handleSelectTrack}
@@ -274,121 +267,122 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {/* Main Spacious RPG Stage */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        <TopBar
-          track={activeTrack}
-          progress={appState.progress}
-          onSelectTrack={handleSelectTrack}
-          onLogoClick={handleExitToPath}
-          xp={appState.xp}
-          streak={appState.streak}
-          heartsEnabled={appState.heartsEnabled}
-          hearts={appState.hearts}
-          maxHearts={appState.maxHearts}
-          onToggleHearts={handleToggleHearts}
-          theme={appState.settings.theme}
-          onToggleTheme={() =>
-            handleUpdateSettings({
-              theme: appState.settings.theme === 'dark' ? 'light' : 'dark',
-            })
-          }
-          soundEnabled={appState.settings.soundEnabled}
-          onToggleSound={() =>
-            handleUpdateSettings({
-              soundEnabled: !appState.settings.soundEnabled,
-            })
-          }
-          onOpenSettings={() => setSettingsOpen(true)}
-        />
+      {/* Floating Editorial Studio Navbar */}
+      <TopBar
+        track={activeTrack}
+        progress={appState.progress}
+        onSelectTrack={handleSelectTrack}
+        onLogoClick={handleExitToPath}
+        xp={appState.xp}
+        streak={appState.streak}
+        heartsEnabled={appState.heartsEnabled}
+        hearts={appState.hearts}
+        maxHearts={appState.maxHearts}
+        onToggleHearts={handleToggleHearts}
+        theme={appState.settings.theme}
+        onToggleTheme={() =>
+          handleUpdateSettings({
+            theme: appState.settings.theme === 'dark' ? 'light' : 'dark',
+          })
+        }
+        soundEnabled={appState.settings.soundEnabled}
+        onToggleSound={() =>
+          handleUpdateSettings({
+            soundEnabled: !appState.settings.soundEnabled,
+          })
+        }
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
-        <main className="flex-1">
-          {activeLesson ? (
-            <LessonView
-              track={activeTrack}
-              unit={activeLesson.unit}
-              initialStage={activeLesson.initialStage}
-              heartsEnabled={appState.heartsEnabled}
-              hearts={appState.hearts}
-              maxHearts={appState.maxHearts}
-              streakCount={appState.streak.count}
-              soundEnabled={appState.settings.soundEnabled}
-              speechRate={appState.settings.speechRate}
-              onLoseHeart={handleLoseHeart}
-              onToggleHearts={handleToggleHearts}
-              onRefillHearts={handleRefillHearts}
-              onExitToPath={handleExitToPath}
-              onSelectNextUnit={(nextUnit) => handleStartUnit(nextUnit, 'guide')}
-              onRecordUnitComplete={handleRecordUnitComplete}
-              onStageAndExerciseChange={setLiveLessonMeta}
-              onExplainMistake={handleExplainMistakeWithAI}
-              onRequestMoreExamples={handleMoreExamplesWithAI}
-              onOpenPracticeSentence={handleOpenPracticeSentenceWithAI}
-            />
-          ) : (
-            <LearningPath
-              track={activeTrack}
-              selectedBiome={selectedBiome}
-              onSelectBiome={handleSelectBiome}
-              progress={appState.progress}
-              unlockAll={appState.unlockAll}
-              onToggleUnlockAll={handleToggleUnlockAll}
-              onStartUnit={handleStartUnit}
-              onOpenAiTutor={openAiTutor}
-              heartsEnabled={appState.heartsEnabled}
-              onToggleHearts={handleToggleHearts}
-              hasApiKey={hasApiKey}
-            />
-          )}
-        </main>
-
-        {/* Artisanal Oak & Parchment Footer */}
-        {!activeLesson && (
-          <footer className="max-w-5xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-10">
-            <div className="rpg-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex flex-col sm:flex-row items-center gap-3.5">
-                <RFluentLogo size="sm" />
-                <div className="text-center sm:text-left">
-                  <p className="font-pixelUi text-[11px] rpg-title">
-                    RFLUENT • AVENTURA 16-BIT DE INGLÊS
-                  </p>
-                  <p className="font-study text-xs rpg-muted mt-0.5">
-                    CEFR A1–B2 • Oxford 3000/5000 • Cambridge EVP • PHaVE List
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="pixel-btn pixel-btn-wood px-4 py-2 text-[11px] shrink-0"
-              >
-                Configurar API / Save
-              </button>
-            </div>
-          </footer>
+      <main className="flex-1">
+        {activeLesson ? (
+          <LessonView
+            track={activeTrack}
+            unit={activeLesson.unit}
+            initialStage={activeLesson.initialStage}
+            heartsEnabled={appState.heartsEnabled}
+            hearts={appState.hearts}
+            maxHearts={appState.maxHearts}
+            streakCount={appState.streak.count}
+            soundEnabled={appState.settings.soundEnabled}
+            speechRate={appState.settings.speechRate}
+            onLoseHeart={handleLoseHeart}
+            onToggleHearts={handleToggleHearts}
+            onRefillHearts={handleRefillHearts}
+            onExitToPath={handleExitToPath}
+            onSelectNextUnit={(nextUnit) => handleStartUnit(nextUnit, 'guide')}
+            onRecordUnitComplete={handleRecordUnitComplete}
+            onStageAndExerciseChange={setLiveLessonMeta}
+            onExplainMistake={handleExplainMistakeWithAI}
+            onRequestMoreExamples={handleMoreExamplesWithAI}
+            onOpenPracticeSentence={handleOpenPracticeSentenceWithAI}
+          />
+        ) : (
+          <LearningPath
+            track={activeTrack}
+            selectedBiome={selectedBiome}
+            visualBiome={visualBiome}
+            theme={appState.settings.theme}
+            onSelectBiome={handleSelectBiome}
+            progress={appState.progress}
+            unlockAll={appState.unlockAll}
+            onToggleUnlockAll={handleToggleUnlockAll}
+            onStartUnit={handleStartUnit}
+            onOpenAiTutor={openAiTutor}
+            heartsEnabled={appState.heartsEnabled}
+            onToggleHearts={handleToggleHearts}
+            hasApiKey={hasApiKey}
+          />
         )}
-      </div>
+      </main>
 
-      {/* Dedicated Floating NPC Guia Companion Dock (Zero Overlap!) */}
+      {/* Clean Editorial Studio Footer */}
+      {!activeLesson && (
+        <footer className="max-w-6xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-12 pt-4">
+          <div className="studio-card px-5 sm:px-7 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <RFluentLogo size="sm" />
+              <div className="text-center sm:text-left">
+                <p className="eyebrow-tag ink-main">
+                  <span className="inline-block w-2 h-2 bg-[#FFC421] border border-[#0F172E]" />
+                  <span>RFluent • Inglês Gamificado CEFR A1–B2</span>
+                </p>
+                <p className="font-study text-xs ink-muted mt-1">
+                  Baseado em Oxford 3000™ / 5000™, Cambridge EVP & PHaVE List.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="btn-tactile btn-paper px-4 py-2.5 text-xs shrink-0"
+            >
+              Configurar API / Save
+            </button>
+          </div>
+        </footer>
+      )}
+
+      {/* Floating Tactile NPC Guia Companion Button (Never Overlaps Content) */}
       {!aiOpen && (
         <button
           type="button"
           onClick={() => openAiTutor('chat')}
           aria-label="Falar com o NPC Guia (Tutor de IA)"
           title="Falar com o NPC Guia (Tutor de IA)"
-          className={`fixed right-4 sm:right-6 z-30 pixel-btn pixel-btn-gold px-3.5 py-2.5 text-xs transition-all ${
+          className={`fixed right-4 sm:right-6 z-30 btn-tactile btn-gold px-3.5 py-2.5 text-xs ${
             liveLessonMeta.stage === 'practice'
               ? 'bottom-40 lg:bottom-24'
               : 'bottom-20 lg:bottom-6'
           }`}
         >
-          <span className="w-7 h-7 border-2 border-[#140905] bg-[#18275c] flex items-center justify-center overflow-hidden">
+          <span className="w-7 h-7 rounded-[6px] border-2 border-[#0F172E] bg-[#18275c] flex items-center justify-center overflow-hidden">
             <PixelGuideNPC size={26} />
           </span>
           <span className="hidden sm:inline">NPC Guia</span>
           <span
-            className={`w-2 h-2 border border-[#140905] ${
-              hasApiKey ? 'bg-[#4dbf42]' : 'bg-[#fff79e]'
+            className={`w-2 h-2 border border-[#0F172E] ${
+              hasApiKey ? 'bg-[#22A046]' : 'bg-white'
             }`}
           />
         </button>

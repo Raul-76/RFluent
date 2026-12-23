@@ -33,14 +33,14 @@ export default function MultipleChoice({
             {part}
             {i < parts.length - 1 && (
               <span
-                className={`inline-block mx-1.5 px-3 py-0.5 border-2 font-retro font-bold ${
+                className={`inline-block mx-1.5 px-3 py-0.5 rounded-[8px] border-2 font-display font-extrabold ${
                   isChecked
                     ? selectedOption === exercise.answer
-                      ? 'bg-[#196b2b] text-[#e7ffe4] border-[#4dbf42]'
-                      : 'bg-[#851828] text-[#ffe2e2] border-[#f25252]'
+                      ? 'bg-[#22A046] text-white border-[#0F172E]'
+                      : 'bg-[#E12D39] text-white border-[#0F172E]'
                     : selectedOption
-                    ? 'bg-[#ffc421] text-[#1a0c05] border-[#1a0c05]'
-                    : 'bg-[#fff8e6] dark:bg-[#080f2e] rpg-soft border-[#8c4518] dark:border-[#4764b8]'
+                    ? 'bg-[#FFC421] text-[#0F172E] border-[#0F172E]'
+                    : 'bg-white dark:bg-[#0B1026] ink-soft border-dashed border-[#0F172E] dark:border-[#384F9E]'
                 }`}
               >
                 {selectedOption || '______'}
@@ -53,55 +53,55 @@ export default function MultipleChoice({
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#125894] text-[#e0f6ff] mb-2.5">
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#1C84D6] text-white">
           Múltipla Escolha
         </span>
-        <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
+        <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
       {exercise.sentence && (
-        <div className="rpg-inset p-4 sm:p-5 flex items-center gap-3.5">
+        <div className="studio-subcard p-4 sm:p-5 flex items-center gap-3.5">
           {exercise.promptAudio && (
             <button
               type="button"
               onClick={() =>
                 speakEnglish(exercise.promptAudio, { rate: speechRate })
               }
-              className="pixel-btn pixel-btn-blue w-11 h-11 shrink-0"
+              className="btn-tactile btn-blue w-11 h-11 shrink-0"
               title="Ouvir frase em inglês"
               aria-label="Ouvir frase em inglês"
             >
-              <PixelSpeaker size={20} />
+              <PixelSpeaker size={19} />
             </button>
           )}
-          <p className="font-study text-base sm:text-lg font-bold rpg-text leading-relaxed">
+          <p className="font-study text-base sm:text-lg font-bold ink-main leading-relaxed">
             {renderSentence(exercise.sentence)}
           </p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {exercise.options.map((option, idx) => {
           const isSelected = selectedOption === option;
           const isCorrectOption = option === exercise.answer;
 
-          let slotStyle = 'rpg-slot rpg-text';
+          let slotStyle = 'studio-slot ink-main';
           if (isChecked) {
             if (isCorrectOption) {
               slotStyle =
-                'rpg-slot border-[#4dbf42] bg-[#196b2b] text-[#e7ffe4]';
+                'studio-slot !border-[#12632A] !bg-[#E2F9E8] dark:!bg-[#10381F] !text-[#0E5924] dark:!text-[#8EF0AA]';
             } else if (isSelected && !isCorrectOption) {
               slotStyle =
-                'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake';
+                'studio-slot !border-[#9B141E] !bg-[#FFE4E6] dark:!bg-[#3B0E18] !text-[#9B141E] dark:!text-[#FFB5B5] animate-shake';
             } else {
-              slotStyle = 'rpg-inset rpg-soft opacity-60';
+              slotStyle = 'studio-subcard ink-soft opacity-60';
             }
           } else if (isSelected) {
-            slotStyle = 'rpg-slot rpg-slot-active rpg-title';
+            slotStyle = 'studio-slot studio-slot-active ink-main';
           }
 
           return (
@@ -113,14 +113,14 @@ export default function MultipleChoice({
               className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
-                className={`w-8 h-8 pixel-keycap flex items-center justify-center font-pixelUi text-xs font-bold shrink-0 ${
+                className={`w-8 h-8 studio-keycap ${
                   isSelected && !isChecked
-                    ? 'bg-[#ffc421] text-[#1a0c05]'
+                    ? 'bg-[#FFC421] text-[#0F172E]'
                     : isChecked && isCorrectOption
-                    ? 'bg-[#2a9636] text-white'
+                    ? 'bg-[#22A046] text-white'
                     : isChecked && isSelected && !isCorrectOption
-                    ? 'bg-[#c72838] text-white'
-                    : 'bg-[#3b1c0c] dark:bg-[#0b143b] text-[#fff4d4]'
+                    ? 'bg-[#E12D39] text-white'
+                    : 'bg-[#F6F1E7] dark:bg-[#0B1026] ink-main'
                 }`}
               >
                 {idx + 1}

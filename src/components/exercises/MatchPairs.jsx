@@ -127,25 +127,25 @@ export default function MatchPairs({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#196b2b] text-[#e7ffe4] mb-2.5">
+        <div className="space-y-2">
+          <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#22A046] text-white">
             Associar Pares
           </span>
-          <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
+          <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
             {exercise.prompt}
           </h3>
         </div>
-        <span className="rpg-inset px-3 py-1.5 font-pixelUi text-xs font-bold rpg-title shrink-0">
+        <span className="pixel-chip px-3 py-1.5 bg-[#FFF9DB] dark:bg-[#0B1026] text-[#9A5B00] dark:text-[#FFC421] shrink-0 tabular-nums">
           {matchedLefts.length}/{exercise.pairs.length}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
         {/* Left Column */}
         <div className="space-y-2.5">
-          <p className="font-pixelUi text-[11px] uppercase tracking-wider rpg-soft px-1">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft px-1">
             Inglês / Termo
           </p>
           {leftItems.map((left) => {
@@ -159,19 +159,19 @@ export default function MatchPairs({
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleSelectLeft(left)}
-                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
                   isMatched
-                    ? 'rpg-inset border-[#2a9636] text-[#196b2b] dark:text-[#9bf06b] opacity-80 cursor-default'
+                    ? 'studio-subcard !border-[#22A046] !bg-[#E2F9E8] dark:!bg-[#10381F] text-[#12632A] dark:text-[#8EF0AA] opacity-85'
                     : isWrong
-                    ? 'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake'
+                    ? 'studio-slot !border-[#E12D39] !bg-[#FFE4E6] dark:!bg-[#3B0E18] text-[#9B141E] dark:text-[#FFB5B5] animate-shake'
                     : isSelected
-                    ? 'rpg-slot rpg-slot-active rpg-title'
-                    : 'rpg-slot rpg-text'
+                    ? 'studio-slot studio-slot-active ink-main'
+                    : 'studio-slot ink-main'
                 }`}
               >
                 <span className="leading-snug">{left}</span>
                 {isMatched ? (
-                  <PixelCheck size={16} className="text-[#2a9636] dark:text-[#4dbf42]" />
+                  <PixelCheck size={15} className="text-[#22A046]" />
                 ) : !left.includes('___') ? (
                   <span
                     role="button"
@@ -180,10 +180,10 @@ export default function MatchPairs({
                       e.stopPropagation();
                       speakEnglish(left, { rate: speechRate });
                     }}
-                    className="p-1 text-[#125894] dark:text-[#b5c9ff] hover:text-[#c97e0e] dark:hover:text-[#ffe04d] shrink-0"
+                    className="p-1 text-[#1C84D6] dark:text-[#7CCBFF] hover:text-[#FFC421] shrink-0"
                     title="Ouvir pronúncia"
                   >
-                    <PixelSpeaker size={16} />
+                    <PixelSpeaker size={15} />
                   </span>
                 ) : null}
               </button>
@@ -193,7 +193,7 @@ export default function MatchPairs({
 
         {/* Right Column */}
         <div className="space-y-2.5">
-          <p className="font-pixelUi text-[11px] uppercase tracking-wider rpg-soft px-1">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft px-1">
             Português / Sentido
           </p>
           {rightItems.map((right) => {
@@ -207,19 +207,19 @@ export default function MatchPairs({
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleSelectRight(right)}
-                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
                   isMatched
-                    ? 'rpg-inset border-[#2a9636] text-[#196b2b] dark:text-[#9bf06b] opacity-80 cursor-default'
+                    ? 'studio-subcard !border-[#22A046] !bg-[#E2F9E8] dark:!bg-[#10381F] text-[#12632A] dark:text-[#8EF0AA] opacity-85'
                     : isWrong
-                    ? 'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake'
+                    ? 'studio-slot !border-[#E12D39] !bg-[#FFE4E6] dark:!bg-[#3B0E18] text-[#9B141E] dark:text-[#FFB5B5] animate-shake'
                     : isSelected
-                    ? 'rpg-slot rpg-slot-active rpg-title'
-                    : 'rpg-slot rpg-text'
+                    ? 'studio-slot studio-slot-active ink-main'
+                    : 'studio-slot ink-main'
                 }`}
               >
                 <span className="leading-snug">{right}</span>
                 {isMatched && (
-                  <PixelCheck size={16} className="text-[#2a9636] dark:text-[#4dbf42]" />
+                  <PixelCheck size={15} className="text-[#22A046]" />
                 )}
               </button>
             );
@@ -228,7 +228,7 @@ export default function MatchPairs({
       </div>
 
       {mistakes > 0 && matchedLefts.length < exercise.pairs.length && (
-        <p className="font-study text-xs sm:text-sm rpg-text text-center rpg-callout py-2 px-3">
+        <p className="font-study text-xs sm:text-sm ink-main text-center studio-callout py-2 px-3">
           Dica: selecione um item da esquerda e depois o par correspondente na direita.
         </p>
       )}

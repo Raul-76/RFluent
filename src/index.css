@@ -3,114 +3,79 @@
 @tailwind utilities;
 
 /* ============================================================================
- * RFLUENT 16-BIT "CARVED OAK & PARCHMENT / MIDNIGHT SANCTUARY" DESIGN SYSTEM
- * 100% Autoral • Zero border-radius • Contraste WCAG AAA em Dia e Noite
+ * RFLUENT DESIGN SYSTEM — "TACTILE INDIE CONSOLE & EDITORIAL PAPER"
+ * 100% Autoral • Dual-Surface Architecture • WCAG AAA Contrast (Light & Dark)
  * ========================================================================== */
 
 :root {
-  /* Day Mode — Grimório de Pergaminho Quente & Molduras de Carvalho */
-  --rf-outline: #1a0c05;
-  --rf-surface: #f7ebd2;
-  --rf-surface-alt: #ebd9b4;
-  --rf-surface-hi: #fff8e6;
-  --rf-surface-sh: #d7be8e;
-  --rf-surface-hover: #fff3d6;
+  /* Light Mode — Studio Paper */
+  --rf-canvas: #FAF6EE;
+  --rf-canvas-alt: #F2EBE0;
+  --rf-card: #FFFFFF;
+  --rf-card-sub: #F6F1E7;
+  --rf-card-hover: #FFFDF8;
 
-  --rf-ink: #241409;
-  --rf-ink-muted: #57371b;
-  --rf-ink-soft: #754e2c;
-  --rf-title: #8c3d06;
-  --rf-title-bright: #ffe04d;
+  --rf-ink: #0F172E;
+  --rf-ink-muted: #475569;
+  --rf-ink-soft: #64748B;
+  --rf-border: #0F172E;
+  --rf-border-soft: #DED5C5;
+  --rf-shadow: #0F172E;
 
-  --rf-frame-mid: #9c4b18;
-  --rf-frame-hi: #df8a3c;
-  --rf-frame-dark: #4f2008;
-  --rf-corner-steel: #2e4691;
-  --rf-corner-steel-hi: #5575d1;
-  --rf-divider: #cfb07c;
+  --rf-console-bg: #0A0F29;
+  --rf-console-lift: #141D47;
+  --rf-console-text: #EDF2FF;
+  --rf-console-muted: #A4B6E0;
 
-  --rf-header-bg: #3b1c0c;
-  --rf-header-hi: #7a3b18;
-  --rf-header-deep: #210e05;
-  --rf-header-slot: #4f2611;
-  --rf-header-slot-hover: #693316;
+  --rf-input-bg: #FFFFFF;
+  --rf-input-border: #0F172E;
+  --rf-input-text: #0F172E;
+  --rf-input-placeholder: #94A3B8;
 
-  --rf-input-bg: #fff8e8;
-  --rf-input-border: #8c4518;
-  --rf-input-text: #1f1107;
-  --rf-input-placeholder: #8a6946;
-
-  --rf-slot-bg: #f1e0bc;
-  --rf-slot-hover: #fff4d9;
-  --rf-slot-border: #7a3b18;
-  --rf-slot-active-bg: #fff6dc;
-  --rf-slot-active-border: #d98a0c;
-
-  --rf-progress-track: #2b1408;
-  --rf-progress-bevel: #703919;
-
-  --rf-path-stone: #d9c49e;
-  --rf-path-stone-sh: #a68c60;
-  --rf-path-border: #3b1e0d;
+  --rf-grid-color: rgba(15, 23, 46, 0.045);
+  --rf-dot-color: rgba(15, 23, 46, 0.12);
 }
 
 .dark {
-  /* Night Mode — Santuário Meia-Noite, Carvalho Escuro & Ouro */
-  --rf-outline: #050918;
-  --rf-surface: #121d4a;
-  --rf-surface-alt: #0b1336;
-  --rf-surface-hi: #24397c;
-  --rf-surface-sh: #080e29;
-  --rf-surface-hover: #1a2a66;
+  /* Night Mode — Nocturnal Cartridge */
+  --rf-canvas: #080C1D;
+  --rf-canvas-alt: #0D132B;
+  --rf-card: #131B3B;
+  --rf-card-sub: #0B1026;
+  --rf-card-hover: #19244D;
 
-  --rf-ink: #f7f3e8;
-  --rf-ink-muted: #cad8fa;
-  --rf-ink-soft: #96ade3;
-  --rf-title: #ffe04d;
-  --rf-title-bright: #ffe04d;
+  --rf-ink: #F5F7FF;
+  --rf-ink-muted: #B8C7EB;
+  --rf-ink-soft: #8599C9;
+  --rf-border: #2D3F80;
+  --rf-border-soft: #223063;
+  --rf-shadow: #03050D;
 
-  --rf-frame-mid: #6e3515;
-  --rf-frame-hi: #ba6427;
-  --rf-frame-dark: #331507;
-  --rf-corner-steel: #24397c;
-  --rf-corner-steel-hi: #5575d1;
-  --rf-divider: #283f87;
+  --rf-console-bg: #050814;
+  --rf-console-lift: #0E1638;
+  --rf-console-text: #F5F7FF;
+  --rf-console-muted: #9EB1DE;
 
-  --rf-header-bg: #0c1438;
-  --rf-header-hi: #29408a;
-  --rf-header-deep: #060a21;
-  --rf-header-slot: #17265c;
-  --rf-header-slot-hover: #223780;
+  --rf-input-bg: #0A0F26;
+  --rf-input-border: #384F9E;
+  --rf-input-text: #F5F7FF;
+  --rf-input-placeholder: #687DB3;
 
-  --rf-input-bg: #080f2e;
-  --rf-input-border: #3c5ab0;
-  --rf-input-text: #f7f3e8;
-  --rf-input-placeholder: #738bc7;
-
-  --rf-slot-bg: #17255c;
-  --rf-slot-hover: #22357d;
-  --rf-slot-border: #3c5ab0;
-  --rf-slot-active-bg: #263e91;
-  --rf-slot-active-border: #ffc421;
-
-  --rf-progress-track: #070d29;
-  --rf-progress-bevel: #2c4594;
-
-  --rf-path-stone: #324a8f;
-  --rf-path-stone-sh: #1b2a5c;
-  --rf-path-border: #050918;
+  --rf-grid-color: rgba(140, 175, 255, 0.045);
+  --rf-dot-color: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
-    background-color: #091138;
+    background-color: var(--rf-canvas);
     color: var(--rf-ink);
   }
 
   body {
     overflow-x: hidden;
+    text-rendering: optimizeLegibility;
   }
 
   img,
@@ -120,563 +85,415 @@
   }
 
   :focus-visible {
-    outline: 2px solid #ffc421;
+    outline: 3px solid #FFC421;
     outline-offset: 2px;
   }
 }
 
 @layer components {
   /* ==========================================================================
-   * 1. GUILD HEADER BAR (Carved Dark Oak in Day / Midnight Steel in Night)
+   * 1. STUDIO PAPER CANVAS WITH SUBTLE ISOMETRIC DIAMOND GRID
    * ======================================================================== */
-  .rpg-guild-bar {
-    position: relative;
-    background-color: var(--rf-header-bg);
-    background-image: repeating-linear-gradient(
-      180deg,
-      rgba(255, 224, 150, 0.045) 0px,
-      rgba(255, 224, 150, 0.045) 4px,
-      rgba(0, 0, 0, 0.1) 4px,
-      rgba(0, 0, 0, 0.1) 8px
-    );
-    border-bottom: 4px solid #120804;
-    box-shadow:
-      inset 0 3px 0 0 var(--rf-header-hi),
-      inset 0 -3px 0 0 rgba(0, 0, 0, 0.45),
-      0 5px 0 0 rgba(5, 9, 24, 0.45);
-    color: #fff7e6;
+  .bg-studio-canvas {
+    background-color: var(--rf-canvas);
+    color: var(--rf-ink);
+    background-image:
+      linear-gradient(30deg, var(--rf-grid-color) 1px, transparent 1px),
+      linear-gradient(150deg, var(--rf-grid-color) 1px, transparent 1px);
+    background-size: 48px 28px;
   }
 
-  .rpg-hud-well {
-    background-color: var(--rf-header-deep);
-    border: 2px solid #050918;
-    box-shadow:
-      inset 2px 2px 0 0 rgba(0, 0, 0, 0.7),
-      inset -2px -2px 0 0 rgba(255, 210, 130, 0.16);
-    border-radius: 0;
-  }
-
-  .rpg-nav-tab {
-    position: relative;
-    background-color: var(--rf-header-slot);
-    color: #f0e2c6;
-    border: 3px solid #0a0504;
-    box-shadow:
-      inset 2px 2px 0 0 rgba(255, 224, 160, 0.25),
-      inset -2px -2px 0 0 rgba(0, 0, 0, 0.45),
-      0 3px 0 0 #0a0504;
-    transition: transform 60ms steps(2), background-color 60ms steps(2);
-  }
-
-  .rpg-nav-tab:hover {
-    background-color: var(--rf-header-slot-hover);
-    transform: translateY(-1px);
-  }
-
-  .rpg-nav-tab-active {
-    background-color: #f6e8cb;
-    color: #241409;
-    border-color: #ffc421;
-    box-shadow:
-      inset 2px 2px 0 0 #ffffff,
-      inset -2px -2px 0 0 #d4b57e,
-      0 0 0 2px #0a0504,
-      0 3px 0 0 #0a0504;
-  }
-
-  .dark .rpg-nav-tab-active {
-    background-color: #263e91;
-    color: #ffe04d;
-    border-color: #ffc421;
-    box-shadow:
-      inset 2px 2px 0 0 #627fd1,
-      inset -2px -2px 0 0 #101b4d,
-      0 0 0 2px #050918,
-      0 3px 0 0 #050918;
+  /* Staggered subtle dot texture for color-blocked card headers */
+  .bg-dot-header {
+    background-image: radial-gradient(var(--rf-dot-color) 1.5px, transparent 1.5px);
+    background-size: 14px 14px;
   }
 
   /* ==========================================================================
-   * 2. CARVED OAK & PARCHMENT CARDS (9-Slice Stepped Pixel-Art Frames!)
+   * 2. FLOATING EDITORIAL PILL NAVBAR
    * ======================================================================== */
-
-  /* Primary Ornate Guild Board (Hero, Modals, Victory Chest) */
-  .rpg-board {
-    position: relative;
-    background-color: var(--rf-surface);
+  .studio-nav {
+    background-color: var(--rf-card);
+    border: 2.5px solid var(--rf-border);
+    border-radius: 16px;
+    box-shadow: 0 5px 0 var(--rf-shadow);
     color: var(--rf-ink);
-    border: 5px solid var(--rf-frame-mid);
-    outline: 3px solid var(--rf-outline);
-    background-image:
-      /* 4 Golden Corner Gems */
-      linear-gradient(#ffc421, #ffc421),
-      linear-gradient(#ffc421, #ffc421),
-      linear-gradient(#ffc421, #ffc421),
-      linear-gradient(#ffc421, #ffc421),
-      /* 4 Steel-Blue Corner Plates (matching RFluent Logo!) */
-      linear-gradient(var(--rf-corner-steel), var(--rf-corner-steel)),
-      linear-gradient(var(--rf-corner-steel), var(--rf-corner-steel)),
-      linear-gradient(var(--rf-corner-steel), var(--rf-corner-steel)),
-      linear-gradient(var(--rf-corner-steel), var(--rf-corner-steel)),
-      /* Subtle paper/starry micro-texture */
-      radial-gradient(rgba(130, 82, 34, 0.06) 1px, transparent 0);
-    background-size:
-      4px 4px, 4px 4px, 4px 4px, 4px 4px,
-      12px 12px, 12px 12px, 12px 12px, 12px 12px,
-      16px 16px;
-    background-position:
-      top 4px left 4px,
-      top 4px right 4px,
-      bottom 4px left 4px,
-      bottom 4px right 4px,
-      top 0 left 0,
-      top 0 right 0,
-      bottom 0 left 0,
-      bottom 0 right 0,
-      0 0;
-    background-repeat:
-      no-repeat, no-repeat, no-repeat, no-repeat,
-      no-repeat, no-repeat, no-repeat, no-repeat,
-      repeat;
-    box-shadow:
-      inset 3px 3px 0 0 var(--rf-frame-hi),
-      inset -3px -3px 0 0 var(--rf-frame-dark),
-      inset 5px 5px 0 0 var(--rf-outline),
-      inset -5px -5px 0 0 var(--rf-outline),
-      inset 8px 8px 0 0 var(--rf-surface-hi),
-      inset -8px -8px 0 0 var(--rf-surface-sh),
-      0 8px 0 0 rgba(16, 8, 4, 0.55);
   }
 
-  /* Standard Carved-Oak Parchment Card (Quest Plaques, Guide Sections) */
-  .rpg-card {
-    position: relative;
-    background-color: var(--rf-surface);
+  .studio-nav-pill {
+    @apply inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider select-none cursor-pointer;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    color: var(--rf-ink-muted);
+    transition: transform 80ms steps(2), background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
+  }
+
+  .studio-nav-pill:hover {
+    background-color: var(--rf-card-sub);
     color: var(--rf-ink);
-    border: 4px solid var(--rf-frame-mid);
-    outline: 3px solid var(--rf-outline);
-    box-shadow:
-      inset 2px 2px 0 0 var(--rf-frame-hi),
-      inset -2px -2px 0 0 var(--rf-frame-dark),
-      inset 4px 4px 0 0 var(--rf-outline),
-      inset -4px -4px 0 0 var(--rf-outline),
-      inset 6px 6px 0 0 var(--rf-surface-hi),
-      inset -6px -6px 0 0 var(--rf-surface-sh),
-      0 6px 0 0 rgba(16, 8, 4, 0.5);
-  }
-
-  /* Inset Parchment / Recessed Plate (Vocab cards, Rules, Tables, Stats) */
-  .rpg-inset {
-    background-color: var(--rf-surface-alt);
-    color: var(--rf-ink);
-    border: 2px solid var(--rf-outline);
-    box-shadow:
-      inset 2px 2px 0 0 var(--rf-surface-sh),
-      inset -2px -2px 0 0 var(--rf-surface-hi);
-    border-radius: 0;
-  }
-
-  /* Highlighted Callout Strip with Burnished Gold Left Bar */
-  .rpg-callout {
-    background-color: var(--rf-surface-alt);
-    color: var(--rf-ink);
-    border: 2px solid var(--rf-outline);
-    border-left: 5px solid #d98a0c;
-    box-shadow:
-      inset 2px 2px 0 0 var(--rf-surface-sh),
-      inset -2px -2px 0 0 var(--rf-surface-hi);
-  }
-
-  .dark .rpg-callout {
-    border-left-color: #ffc421;
-  }
-
-  /* Solid Carved Oak Signboard (Warnings, Common Mistakes, Banners) */
-  .rpg-wood-plate {
-    position: relative;
-    background-color: #5e2c12;
-    background-image: repeating-linear-gradient(
-      180deg,
-      rgba(224, 139, 60, 0.12) 0px,
-      rgba(224, 139, 60, 0.12) 5px,
-      rgba(45, 18, 6, 0.2) 5px,
-      rgba(45, 18, 6, 0.2) 10px
-    );
-    color: #fff6e0;
-    border: 3px solid #1a0c05;
-    box-shadow:
-      inset 3px 3px 0 0 #d47b34,
-      inset -3px -3px 0 0 #361708,
-      0 6px 0 0 rgba(16, 8, 4, 0.55);
-  }
-
-  /* Interactive Inventory / Choice Slot */
-  .rpg-slot {
-    position: relative;
-    border-radius: 0;
-    background-color: var(--rf-slot-bg);
-    color: var(--rf-ink);
-    border: 3px solid var(--rf-outline);
-    box-shadow:
-      inset 2px 2px 0 0 var(--rf-surface-hi),
-      inset -2px -2px 0 0 var(--rf-surface-sh),
-      0 3px 0 0 rgba(16, 8, 4, 0.45);
-    transition: transform 60ms steps(2), background-color 60ms steps(2), border-color 60ms steps(2);
-  }
-
-  .rpg-slot:hover:not(:disabled) {
-    background-color: var(--rf-slot-hover);
-    border-color: var(--rf-frame-mid);
     transform: translateY(-1px);
   }
 
-  .rpg-slot:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow:
-      inset 2px 2px 0 0 var(--rf-surface-sh),
-      inset -2px -2px 0 0 var(--rf-surface-hi),
-      0 1px 0 0 rgba(16, 8, 4, 0.45);
+  .studio-nav-pill-active {
+    background-color: #0F172E;
+    color: #FFFFFF;
+    border-color: #0F172E;
+    box-shadow: 0 2px 0 rgba(15, 23, 46, 0.25);
   }
 
-  .rpg-slot-active {
-    background-color: var(--rf-slot-active-bg);
-    border-color: var(--rf-slot-active-border);
-    box-shadow:
-      inset 3px 3px 0 0 #fff79e,
-      inset -3px -3px 0 0 #b87309,
-      0 0 0 2px var(--rf-outline),
-      0 4px 0 0 rgba(16, 8, 4, 0.55);
+  .dark .studio-nav-pill-active {
+    background-color: #FFC421;
+    color: #0A0F29;
+    border-color: #050918;
   }
 
-  .dark .rpg-slot-active {
-    box-shadow:
-      inset 3px 3px 0 0 #ffe04d,
-      inset -3px -3px 0 0 #8f560a,
-      0 0 0 2px #050918,
-      0 4px 0 0 #050918;
-  }
-
-  /* Pedestal for 16-bit Treasure Chests */
-  .rpg-pedestal {
-    background-color: #162354;
-    background-image:
-      linear-gradient(180deg, #24397c 0%, #162354 55%, #0c1438 100%);
+  /* ==========================================================================
+   * 3. EMBEDDED 16-BIT CONSOLE SCREEN (Hero Stage, Practice Arena, NPC Header)
+   * ======================================================================== */
+  .console-screen {
+    position: relative;
+    background-color: var(--rf-console-bg);
+    color: var(--rf-console-text);
+    border-radius: 24px;
     border: 3px solid #050918;
     box-shadow:
-      inset 2px 2px 0 0 #4f6ec7,
-      inset -2px -2px 0 0 #070d26,
-      0 4px 0 0 rgba(5, 9, 24, 0.5);
+      0 0 0 4px var(--rf-canvas),
+      0 0 0 7px var(--rf-border),
+      10px 10px 0 4px var(--rf-shadow),
+      inset 0 0 0 1px rgba(145, 185, 255, 0.22);
+    overflow: hidden;
   }
 
-  .rpg-pedestal-active {
-    background-image:
-      linear-gradient(180deg, #3c54a8 0%, #24397c 60%, #14204f 100%);
-    border-color: #ffc421;
-    box-shadow:
-      inset 2px 2px 0 0 #fff79e,
-      inset -2px -2px 0 0 #a3640d,
-      0 0 0 2px #050918,
-      0 4px 0 0 rgba(5, 9, 24, 0.6);
+  .console-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(210, 230, 255, 0.03) 0px,
+      rgba(210, 230, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.4);
   }
 
-  /* Semantic Typography Utilities (Auto Day/Night Contrast) */
-  .rpg-title {
-    color: var(--rf-title);
-  }
-  .rpg-text {
-    color: var(--rf-ink);
-  }
-  .rpg-muted {
-    color: var(--rf-ink-muted);
-  }
-  .rpg-soft {
-    color: var(--rf-ink-soft);
-  }
-  .rpg-divider {
-    border-color: var(--rf-divider);
+  .console-hud-pill {
+    background-color: rgba(10, 15, 41, 0.86);
+    border: 2px solid rgba(155, 176, 224, 0.28);
+    border-radius: 10px;
+    color: #EDF2FF;
   }
 
   /* ==========================================================================
-   * 3. TACTILE 16-BIT BUTTONS, BADGES, WORD TILES, INPUTS & PROGRESS BARS
+   * 4. NEO-BRUTALIST TACTILE STUDIO CARDS
+   * ======================================================================== */
+  .studio-card {
+    position: relative;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 2.5px solid var(--rf-border);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 var(--rf-shadow);
+  }
+
+  .studio-card-hover {
+    transition: transform 90ms steps(2), box-shadow 90ms steps(2), border-color 90ms steps(2);
+  }
+
+  .studio-card-hover:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--rf-shadow);
+  }
+
+  .studio-subcard {
+    background-color: var(--rf-card-sub);
+    color: var(--rf-ink);
+    border: 2px solid var(--rf-border-soft);
+    border-radius: 14px;
+  }
+
+  .studio-callout {
+    background-color: var(--rf-card-sub);
+    color: var(--rf-ink);
+    border: 2px solid var(--rf-border);
+    border-left: 5px solid #FFC421;
+    border-radius: 12px;
+  }
+
+  /* Interactive Option / Biome Slot */
+  .studio-slot {
+    position: relative;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 2.5px solid var(--rf-border);
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--rf-shadow);
+    transition: transform 75ms steps(2), box-shadow 75ms steps(2), background-color 75ms steps(2);
+  }
+
+  .studio-slot:hover:not(:disabled) {
+    background-color: var(--rf-card-hover);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--rf-shadow);
+  }
+
+  .studio-slot:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--rf-shadow);
+  }
+
+  .studio-slot-active {
+    background-color: #FFF9E0;
+    border-color: #0F172E;
+    box-shadow: 0 0 0 2px #FFC421, 5px 5px 0 #0F172E;
+  }
+
+  .dark .studio-slot-active {
+    background-color: #1D2A5C;
+    border-color: #FFC421;
+    box-shadow: 4px 4px 0 #03050D;
+  }
+
+  /* ==========================================================================
+   * 5. PHYSICAL TACTILE BUTTONS (2D Paper Collapse + 3D Arcade Push)
    * ======================================================================== */
 
-  .pixel-btn {
-    @apply relative inline-flex items-center justify-center gap-2 font-pixelUi font-bold uppercase tracking-wide select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
-    border-radius: 0;
-    border: 3px solid #140905;
-    transition: transform 60ms steps(2), filter 60ms steps(2), box-shadow 60ms steps(2);
+  /* 2D Neo-Brutalist Button on Studio Paper */
+  .btn-tactile {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-wider select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
+    border-radius: 12px;
+    border: 2.5px solid #0F172E;
+    box-shadow: 4px 4px 0 #0F172E;
+    transition: transform 70ms steps(2), box-shadow 70ms steps(2), filter 70ms steps(2);
   }
 
-  .pixel-btn:not(:disabled):hover {
-    filter: brightness(1.07);
+  .dark .btn-tactile {
+    border-color: #03050D;
+    box-shadow: 4px 4px 0 #03050D;
+  }
+
+  .btn-tactile:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #0F172E;
+    filter: brightness(1.04);
+  }
+
+  .dark .btn-tactile:not(:disabled):hover {
+    box-shadow: 6px 6px 0 #03050D;
+  }
+
+  .btn-tactile:not(:disabled):active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 #0F172E;
+  }
+
+  /* 3D Arcade Push-Button (for inside dark Console Screens) */
+  .btn-arcade {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-wider select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
+    border-radius: 12px;
+    border: 2.5px solid #050918;
+    box-shadow: 0 5px 0 var(--btn-edge, #C48208), 0 5px 0 2.5px #050918;
+    transition: transform 65ms steps(2), box-shadow 65ms steps(2), filter 65ms steps(2);
+  }
+
+  .btn-arcade:not(:disabled):hover {
     transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 6px 0 var(--btn-edge, #C48208), 0 6px 0 2.5px #050918;
   }
 
-  .pixel-btn:not(:disabled):active {
-    transform: translateY(3px);
+  .btn-arcade:not(:disabled):active {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 var(--btn-edge, #C48208), 0 0 0 2.5px #050918;
   }
 
-  .pixel-btn-gold {
-    background-color: #ffc421;
-    color: #211103;
-    box-shadow:
-      inset 3px 3px 0 0 #fff79e,
-      inset -3px -3px 0 0 #c97e0e,
-      0 3px 0 0 #140905;
+  /* Semantic Button Color Skins */
+  .btn-gold {
+    background-color: #FFC421;
+    color: #0F172E;
+    --btn-edge: #C48208;
   }
-  .pixel-btn-gold:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #c97e0e, inset -2px -2px 0 0 #ffe04d;
+  .btn-green {
+    background-color: #22A046;
+    color: #FFFFFF;
+    --btn-edge: #12632A;
   }
-
-  .pixel-btn-green {
-    background-color: #2a9636;
-    color: #ffffff;
-    text-shadow: 2px 2px 0 #0e401d;
-    box-shadow:
-      inset 3px 3px 0 0 #79de64,
-      inset -3px -3px 0 0 #155c24,
-      0 3px 0 0 #140905;
+  .btn-blue {
+    background-color: #1C84D6;
+    color: #FFFFFF;
+    --btn-edge: #0E518A;
   }
-  .pixel-btn-green:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #155c24, inset -2px -2px 0 0 #4dbf42;
+  .btn-purple {
+    background-color: #8B3DFF;
+    color: #FFFFFF;
+    --btn-edge: #591EB3;
   }
-
-  .pixel-btn-blue {
-    background-color: #1f87cc;
-    color: #ffffff;
-    text-shadow: 2px 2px 0 #0b335c;
-    box-shadow:
-      inset 3px 3px 0 0 #75d4ff,
-      inset -3px -3px 0 0 #125894,
-      0 3px 0 0 #140905;
+  .btn-red {
+    background-color: #E12D39;
+    color: #FFFFFF;
+    --btn-edge: #9B141E;
   }
-  .pixel-btn-blue:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #125894, inset -2px -2px 0 0 #4cb8f0;
+  .btn-ink {
+    background-color: #0F172E;
+    color: #FFFFFF;
+    --btn-edge: #040712;
   }
-
-  .pixel-btn-purple {
-    background-color: #8c3fd1;
-    color: #ffffff;
-    text-shadow: 2px 2px 0 #331252;
-    box-shadow:
-      inset 3px 3px 0 0 #d59cff,
-      inset -3px -3px 0 0 #5a228c,
-      0 3px 0 0 #140905;
+  .dark .btn-ink {
+    background-color: #1E2D63;
+    color: #F5F7FF;
+    --btn-edge: #0A1029;
   }
-  .pixel-btn-purple:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #5a228c, inset -2px -2px 0 0 #c176f5;
+  .btn-paper {
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    --btn-edge: #CBD5E1;
+  }
+  .btn-console-ghost {
+    background-color: #141D47;
+    color: #EDF2FF;
+    border-color: rgba(155, 176, 224, 0.45);
+    --btn-edge: #080D24;
   }
 
-  .pixel-btn-red {
-    background-color: #c72838;
-    color: #ffffff;
-    text-shadow: 2px 2px 0 #4a0e1a;
-    box-shadow:
-      inset 3px 3px 0 0 #ff8585,
-      inset -3px -3px 0 0 #7d1524,
-      0 3px 0 0 #140905;
-  }
-  .pixel-btn-red:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #7d1524, inset -2px -2px 0 0 #f25252;
+  /* ==========================================================================
+   * 6. BADGES, STAMPS, KEYCAPS, WORD TILES, SEGMENTED PROGRESS & INPUTS
+   * ======================================================================== */
+
+  /* Monospace Eyebrow with Signature Square Pixel Bullet */
+  .eyebrow-tag {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em];
   }
 
-  .pixel-btn-slate {
-    background-color: #2c438f;
-    color: #f7f4eb;
-    text-shadow: 1px 1px 0 #091138;
-    box-shadow:
-      inset 3px 3px 0 0 #627fd1,
-      inset -3px -3px 0 0 #162354,
-      0 3px 0 0 #140905;
-  }
-  .pixel-btn-slate:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #162354, inset -2px -2px 0 0 #4764b8;
+  .pixel-chip {
+    @apply inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider;
+    border-radius: 8px;
+    border: 2px solid var(--rf-border);
   }
 
-  .pixel-btn-wood {
-    background-color: #9c4b18;
-    color: #fff6e0;
-    text-shadow: 2px 2px 0 #3d1c0c;
-    box-shadow:
-      inset 3px 3px 0 0 #df8a3c,
-      inset -3px -3px 0 0 #54230a,
-      0 3px 0 0 #140905;
-  }
-  .pixel-btn-wood:not(:disabled):active {
-    box-shadow: inset 3px 3px 0 0 #54230a, inset -2px -2px 0 0 #cc6f29;
+  /* Tilted Stage-Clear Stamp */
+  .stamp-clear {
+    @apply inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest;
+    background-color: #FFC421;
+    color: #0F172E;
+    border: 2px solid #0F172E;
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 #0F172E;
+    transform: rotate(-3deg);
   }
 
-  /* Word Bank Inventory Item Tile */
-  .pixel-word-block {
-    @apply relative font-retro font-bold select-none;
-    border-radius: 0;
-    background-color: #fff6df;
-    color: #241409;
-    border: 3px solid #241006;
-    box-shadow:
-      inset 2px 2px 0 0 #ffffff,
-      inset -2px -2px 0 0 #d4b57e,
-      0 3px 0 0 #241006;
-    transition: transform 60ms steps(2), background-color 60ms steps(2), border-color 60ms steps(2);
+  /* Segmented Pixel-Tick Progress Bar (Pre-Stealth × Indie Console bridge) */
+  .seg-track {
+    background-color: #E6DFD1;
+    border: 2px solid #0F172E;
+    border-radius: 8px;
+    overflow: hidden;
   }
 
-  .dark .pixel-word-block {
-    background-color: #24397c;
-    color: #f8fafc;
-    border-color: #050918;
-    box-shadow:
-      inset 2px 2px 0 0 #627fd1,
-      inset -2px -2px 0 0 #101b4d,
-      0 3px 0 0 #050918;
+  .dark .seg-track {
+    background-color: #090E24;
+    border-color: #2D3F80;
   }
 
-  .pixel-word-block:hover:not(:disabled) {
-    background-color: #ffe8a8;
-    border-color: #c97e0e;
-    transform: translateY(-1px);
+  .console-screen .seg-track {
+    background-color: #131B42;
+    border-color: rgba(155, 176, 224, 0.35);
   }
 
-  .dark .pixel-word-block:hover:not(:disabled) {
-    background-color: #324d9c;
-    border-color: #ffc421;
+  .seg-fill {
+    height: 100%;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 2px,
+      transparent 2px,
+      transparent 8px,
+      rgba(15, 23, 46, 0.24) 8px,
+      rgba(15, 23, 46, 0.24) 11px
+    );
   }
 
-  .pixel-word-block:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.25);
+  /* Physical Word Bank Tile */
+  .word-tile {
+    @apply relative font-display font-bold select-none cursor-pointer;
+    border-radius: 12px;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 2.5px solid var(--rf-border);
+    box-shadow: 3px 3px 0 var(--rf-shadow);
+    transition: transform 65ms steps(2), box-shadow 65ms steps(2), background-color 65ms steps(2);
   }
 
-  /* 16-bit Keycap Badge */
-  .pixel-keycap {
-    border-radius: 0;
-    border: 2px solid #140905;
-    box-shadow:
-      inset 2px 2px 0 0 rgba(255, 255, 255, 0.35),
-      inset -2px -2px 0 0 rgba(0, 0, 0, 0.38),
-      0 2px 0 0 #140905;
+  .word-tile:hover:not(:disabled) {
+    background-color: #FFF4CC;
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 var(--rf-shadow);
   }
 
-  /* Segmented RPG Progress Bar */
-  .pixel-progress-track {
-    background-color: var(--rf-progress-track);
-    border: 2px solid #0a0504;
-    box-shadow:
-      inset 2px 2px 0 0 rgba(0, 0, 0, 0.65),
-      inset -2px -2px 0 0 var(--rf-progress-bevel);
-    border-radius: 0;
+  .dark .word-tile:hover:not(:disabled) {
+    background-color: #21306E;
+    border-color: #FFC421;
   }
 
-  .pixel-progress-fill {
-    position: relative;
-    background-image:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.4) 30%, transparent 30%, transparent 76%, rgba(5, 9, 24, 0.3) 76%),
-      repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 10px,
-        rgba(5, 9, 24, 0.26) 10px,
-        rgba(5, 9, 24, 0.26) 12px
-      );
+  .word-tile:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--rf-shadow);
   }
 
-  /* Stepped Pixel Badge */
-  .pixel-badge {
-    @apply inline-flex items-center gap-1.5 font-pixelUi font-bold uppercase tracking-wider;
-    border-radius: 0;
-    border: 2px solid #140905;
-    box-shadow:
-      inset 2px 2px 0 0 rgba(255, 255, 255, 0.26),
-      inset -2px -2px 0 0 rgba(0, 0, 0, 0.36),
-      0 2px 0 0 rgba(16, 8, 4, 0.45);
+  /* Tactile Numeric Keycap */
+  .studio-keycap {
+    @apply inline-flex items-center justify-center font-mono text-xs font-bold shrink-0;
+    border-radius: 8px;
+    border: 2px solid var(--rf-border);
+    box-shadow: 2px 2px 0 var(--rf-shadow);
   }
 
-  /* Sculpted Pixel Input */
-  .pixel-input {
-    border-radius: 0;
+  /* Clean Sculpted Input */
+  .studio-input {
+    border-radius: 12px;
     background-color: var(--rf-input-bg);
-    border: 3px solid var(--rf-input-border);
+    border: 2.5px solid var(--rf-input-border);
     color: var(--rf-input-text);
-    box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.16);
+    box-shadow: inset 2px 2px 0 rgba(15, 23, 46, 0.06);
   }
 
-  .pixel-input::placeholder {
+  .studio-input::placeholder {
     color: var(--rf-input-placeholder);
   }
 
-  .pixel-input:focus {
+  .studio-input:focus {
     outline: none;
-    border-color: #e69500;
-    box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.16), 0 0 0 2px #140905;
+    border-color: #1C84D6;
+    box-shadow: 0 0 0 3px rgba(28, 132, 214, 0.25);
   }
 
-  .pixel-shadow {
-    text-shadow: 2px 2px 0 #140905;
+  .dark .studio-input:focus {
+    border-color: #FFC421;
+    box-shadow: 0 0 0 3px rgba(255, 196, 33, 0.22);
   }
 
-  .pixel-shadow-sm {
-    text-shadow: 1px 1px 0 #140905;
-  }
-
-  /* Cobblestone Adventure Path Connector (vertical stepped stones) */
-  .rpg-cobble-path {
-    background-color: var(--rf-path-stone);
-    border-left: 3px solid var(--rf-path-border);
-    border-right: 3px solid var(--rf-path-border);
-    background-image: repeating-linear-gradient(
-      180deg,
-      var(--rf-path-stone) 0px,
-      var(--rf-path-stone) 10px,
-      var(--rf-path-stone-sh) 10px,
-      var(--rf-path-stone-sh) 14px,
-      var(--rf-path-border) 14px,
-      var(--rf-path-border) 16px
-    );
-  }
-
-  /* Legacy alias mappings so any shared class stays coherent */
-  .pixel-panel {
-    @apply rpg-card;
-  }
-  .pixel-panel-indigo {
-    @apply rpg-board;
-  }
-  .pixel-panel-deep {
-    @apply rpg-inset;
-  }
-  .pixel-panel-wood {
-    @apply rpg-wood-plate;
-  }
-  .pixel-slot {
-    @apply rpg-slot;
-  }
-  .pixel-slot-active {
-    @apply rpg-slot-active;
-  }
+  /* Semantic text helpers */
+  .ink-main { color: var(--rf-ink); }
+  .ink-muted { color: var(--rf-ink-muted); }
+  .ink-soft { color: var(--rf-ink-soft); }
+  .border-soft { border-color: var(--rf-border-soft); }
 }
 
-/* Custom Pixelated Scrollbar */
+/* Crisp Minimal Scrollbar */
 ::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #2b1408;
-  border-left: 2px solid #140905;
-}
-.dark ::-webkit-scrollbar-track {
-  background: #091138;
-  border-left: 2px solid #050918;
+  background: var(--rf-canvas-alt);
 }
 ::-webkit-scrollbar-thumb {
-  background: #9c4b18;
-  border: 2px solid #140905;
-  box-shadow: inset 2px 2px 0 0 #df8a3c;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #324d9c;
-  border: 2px solid #050918;
-  box-shadow: inset 2px 2px 0 0 #627fd1;
+  background: var(--rf-ink-soft);
+  border: 2px solid var(--rf-canvas-alt);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffc421;
-  box-shadow: inset 2px 2px 0 0 #fff79e;
+  background: #FFC421;
 }
