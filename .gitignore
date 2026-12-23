@@ -21,3 +21,11 @@ yarn-error.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Local visual study references (STRICT COPYRIGHT — never commit or push!)
+archive/
+/archive/
+/archive/**
+archive.zip
+archive.zip.*
+

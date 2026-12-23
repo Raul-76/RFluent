@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { HelpCircle, Lock, Unlock, Play, ArrowRight, X } from 'lucide-react';
 import { TRACKS, CEFR_BIOMES, CEFR_BIOMES_MAP } from '../data/tracks';
 import {
   PixelChest,
@@ -12,9 +11,15 @@ import {
   PixelScroll,
   PixelPotion,
   PixelSword,
+  PixelHelp,
+  PixelLock,
+  PixelUnlock,
+  PixelPlay,
+  PixelArrowRight,
+  PixelClose,
 } from './PixelIcons';
 
-const CURVE_OFFSETS = [0, -34, -48, -22, 22, 44, 24, -18, 0];
+const CURVE_OFFSETS = [0, -32, -44, -20, 20, 42, 22, -16, 0];
 
 function TrackHeroSprite({ icon }) {
   if (icon === 'scroll') return <PixelScroll size={36} />;
@@ -46,9 +51,6 @@ export default function LearningPath({
       ? track.units.filter((u) => u.cefr === activeBiomeFilter)
       : track.units;
 
-  // Determine unlocked status:
-  // In CEFR-leveled tracks (Words & Phrasal Verbs), the FIRST unit of EACH level (A1, A2, B1, B2)
-  // is unlocked immediately so intermediate learners can start directly in B1/B2!
   const isUnitUnlocked = (unit) => {
     if (unlockAll) return true;
     const globalIdx = track.units.findIndex((u) => u.id === unit.id);
@@ -66,7 +68,6 @@ export default function LearningPath({
     return Boolean(trackProgress[prevUnit.id]?.completed);
   };
 
-  // Recommended next unit in currently visible list
   const firstPendingVisible = visibleUnits.find(
     (u) => isUnitUnlocked(u) && !trackProgress[u.id]?.completed
   );
@@ -89,42 +90,42 @@ export default function LearningPath({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Main Quest Column */}
         <div className="xl:col-span-8 space-y-5">
-          {/* Terraria Track Hero Panel */}
-          <div className="pixel-panel-indigo p-5 sm:p-6 relative">
+          {/* Ornate 16-Bit Track Hero Panel */}
+          <div className="pixel-panel-ornate p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-2.5 flex-1">
+              <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`pixel-badge px-2.5 py-1 text-[10px] ${track.accent.badgeClass}`}
+                    className={`pixel-badge px-2.5 py-1 text-[11px] ${track.accent.badgeClass}`}
                   >
                     {track.badge}
                   </span>
-                  <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#1b264f] text-[#f4c542]">
+                  <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#0b143b] text-[#ffe04d]">
                     {track.units.length} Missões
                   </span>
 
-                  {/* Discreet RPG '?' Source Transparency Tooltip Trigger */}
+                  {/* Source Transparency Tooltip Trigger */}
                   <button
                     type="button"
                     onClick={() => setShowSourcesTooltip((v) => !v)}
-                    className="pixel-badge px-2 py-1 text-[10px] bg-[#111938] text-[#fde68a] hover:bg-[#f4c542] hover:text-[#0a0f24] transition-colors cursor-pointer"
+                    className="pixel-badge px-2.5 py-1 text-[11px] bg-[#0d163d] text-[#fff4d4] hover:bg-[#ffc421] hover:text-[#050918] transition-colors cursor-pointer"
                     title="Ver fontes linguísticas oficiais (CEFR)"
                     aria-expanded={showSourcesTooltip}
                   >
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>Fontes CEFR ?</span>
+                    <PixelHelp size={13} />
+                    <span>Fontes CEFR</span>
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 pixel-panel-deep flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-14 h-14 pixel-panel-deep flex items-center justify-center shrink-0">
                     <TrackHeroSprite icon={track.icon} />
                   </div>
-                  <div>
-                    <h2 className="font-pixel text-sm sm:text-base text-[#f4c542] pixel-shadow leading-relaxed">
+                  <div className="min-w-0">
+                    <h2 className="font-pixel text-sm sm:text-[15px] text-[#ffe04d] pixel-shadow leading-relaxed">
                       {track.name}
                     </h2>
-                    <p className="font-study text-xs sm:text-sm text-[#e2e8f0] mt-1 leading-relaxed">
+                    <p className="font-study text-sm text-[#e4ecff] mt-1.5 leading-relaxed">
                       {track.description}
                     </p>
                   </div>
@@ -137,35 +138,35 @@ export default function LearningPath({
                   onClick={() => onStartUnit(recommendedUnit, 'guide')}
                   className="pixel-btn pixel-btn-gold px-4 py-3 text-xs shrink-0"
                 >
-                  <Play className="w-4 h-4 fill-current" />
+                  <PixelPlay size={15} />
                   <span>Missão {recommendedUnit.unitNumber}</span>
                 </button>
               )}
             </div>
 
-            {/* Expandable Source Transparency Tooltip Box */}
+            {/* Expandable Source Transparency Box */}
             {showSourcesTooltip && track.sourcesInfo && (
-              <div className="mt-4 pixel-panel-deep border-[#f4c542] p-4 animate-pop-in">
+              <div className="mt-4 pixel-panel-parchment p-4 animate-pop-in">
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <p className="font-pixelUi text-xs text-[#f4c542]">
+                  <p className="font-pixelUi text-xs text-[#ffe04d]">
                     {track.sourcesInfo.title}
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowSourcesTooltip(false)}
-                    className="text-[#94a3b8] hover:text-white"
+                    className="text-[#9db4e8] hover:text-white p-0.5"
                     aria-label="Fechar fontes"
                   >
-                    <X className="w-4 h-4" />
+                    <PixelClose size={14} />
                   </button>
                 </div>
-                <p className="font-study text-xs text-[#dbeafe] leading-relaxed mb-2">
+                <p className="font-study text-xs sm:text-sm text-[#d8e2f2] leading-relaxed mb-2.5">
                   {track.sourcesInfo.summary}
                 </p>
-                <ul className="space-y-1 font-study text-xs text-[#f8fafc]">
+                <ul className="space-y-1.5 font-study text-xs sm:text-sm text-[#f4f7ff]">
                   {track.sourcesInfo.sources.map((src) => (
                     <li key={src} className="flex items-start gap-2">
-                      <span className="text-[#f4c542] font-bold">▪</span>
+                      <span className="text-[#ffc421] font-bold">▪</span>
                       <span>{src}</span>
                     </li>
                   ))}
@@ -173,42 +174,46 @@ export default function LearningPath({
               </div>
             )}
 
-            {/* Sub-bar: Chests Opened, Stars, Sources caption & Free Mode */}
-            <div className="mt-4 pt-3.5 border-t-[2px] border-[#0a0f24] flex flex-wrap items-center justify-between gap-3">
+            {/* Sub-bar: Chests, Stars & Free Mode */}
+            <div className="mt-4 pt-3.5 border-t-[2px] border-[#050918] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="pixel-panel-deep px-2.5 py-1.5 inline-flex items-center gap-1.5 font-pixelUi text-[10px] text-[#f8fafc]">
-                  <PixelChest size={16} state="opened" />
-                  {completedCount}/{track.units.length} baús
+                <span className="pixel-panel-deep px-3 py-1.5 inline-flex items-center gap-2 font-pixelUi text-[11px] text-[#f4f7ff]">
+                  <PixelChest size={18} state="opened" />
+                  <span>
+                    {completedCount}/{track.units.length} baús
+                  </span>
                 </span>
-                <span className="pixel-panel-deep px-2.5 py-1.5 inline-flex items-center gap-1.5 font-pixelUi text-[10px] text-[#f4c542]">
-                  <PixelStar size={14} filled />
-                  {totalStars}/{maxStars}
+                <span className="pixel-panel-deep px-3 py-1.5 inline-flex items-center gap-2 font-pixelUi text-[11px] text-[#ffc421]">
+                  <PixelStar size={16} filled />
+                  <span>
+                    {totalStars}/{maxStars}
+                  </span>
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={onToggleUnlockAll}
-                className="pixel-btn pixel-btn-slate px-3 py-1.5 text-[10px]"
+                className="pixel-btn pixel-btn-slate px-3 py-1.5 text-[11px]"
               >
                 {unlockAll ? (
                   <>
-                    <Unlock className="w-3.5 h-3.5 text-[#86efac]" />
+                    <PixelUnlock size={14} className="text-[#9bf06b]" />
                     <span>Modo Livre: Ativo</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="w-3.5 h-3.5 text-[#f4c542]" />
+                    <PixelLock size={14} className="text-[#ffc421]" />
                     <span>Destrancar todos</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* Subtle persistent CEFR Source Transparency Line */}
             {track.hasCefrBiomes && (
-              <p className="mt-2.5 font-study text-[11px] text-[#bfdbfe]">
-                Nivelamento oficial <strong className="text-[#f4c542]">CEFR (A1–B2)</strong>:{' '}
+              <p className="mt-3 font-study text-xs text-[#b5c9ff]">
+                Nivelamento oficial{' '}
+                <strong className="text-[#ffe04d]">CEFR (A1–B2)</strong>:{' '}
                 {track.id === 'words'
                   ? 'Oxford 3000™ / Oxford 5000™ & Cambridge EVP.'
                   : 'Cambridge EVP, Oxford Phrasal Verbs & PHaVE List.'}
@@ -216,20 +221,20 @@ export default function LearningPath({
             )}
           </div>
 
-          {/* CEFR Biome Selector Tabs (For Words & Phrasal Verbs) */}
+          {/* CEFR Biome Selector Tabs (Words & Phrasal Verbs) */}
           {track.hasCefrBiomes && (
             <div className="pixel-panel p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-pixelUi text-[11px] text-[#f4c542] pixel-shadow-sm">
+                <p className="font-pixelUi text-xs text-[#ffe04d] pixel-shadow-sm">
                   Selecione o Bioma (Nível CEFR)
                 </p>
                 <button
                   type="button"
                   onClick={() => onSelectBiome(track.id, 'ALL')}
-                  className={`pixel-badge px-2.5 py-1 text-[10px] cursor-pointer transition-colors ${
+                  className={`pixel-badge px-2.5 py-1 text-[11px] cursor-pointer transition-colors ${
                     activeBiomeFilter === 'ALL'
-                      ? 'bg-[#f4c542] text-[#0a0f24]'
-                      : 'bg-[#111938] text-[#cbd5e1] hover:text-white'
+                      ? 'bg-[#ffc421] text-[#050918]'
+                      : 'bg-[#0b143b] text-[#d8e2f2] hover:text-white'
                   }`}
                 >
                   Ver todos (A1–B2)
@@ -238,7 +243,9 @@ export default function LearningPath({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {CEFR_BIOMES.map((biome) => {
-                  const biomeUnits = track.units.filter((u) => u.cefr === biome.id);
+                  const biomeUnits = track.units.filter(
+                    (u) => u.cefr === biome.id
+                  );
                   const biomeDone = biomeUnits.filter(
                     (u) => trackProgress[u.id]?.completed
                   ).length;
@@ -249,26 +256,26 @@ export default function LearningPath({
                       key={biome.id}
                       type="button"
                       onClick={() => onSelectBiome(track.id, biome.id)}
-                      className={`p-2.5 text-left transition-all ${
+                      className={`p-3 text-left transition-all ${
                         isSelected ? 'pixel-slot pixel-slot-active' : 'pixel-slot'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 mb-1.5">
-                        <PixelBiomeIcon biome={biome.id} size={22} />
+                        <PixelBiomeIcon biome={biome.id} size={24} />
                         <span
-                          className={`pixel-badge px-1.5 py-0.5 text-[9px] ${biome.badgeClass}`}
+                          className={`pixel-badge px-1.5 py-0.5 text-[10px] ${biome.badgeClass}`}
                         >
                           {biome.id}
                         </span>
                       </div>
                       <p
                         className={`font-pixelUi text-xs font-bold ${
-                          isSelected ? 'text-[#f4c542]' : 'text-[#f8fafc]'
+                          isSelected ? 'text-[#ffe04d]' : 'text-[#f4f7ff]'
                         }`}
                       >
                         {biome.name}
                       </p>
-                      <p className="font-study text-[10px] text-[#cbd5e1] mt-0.5">
+                      <p className="font-study text-xs text-[#b5c9ff] mt-0.5">
                         {biomeDone}/{biomeUnits.length} concluídas
                       </p>
                     </button>
@@ -277,14 +284,14 @@ export default function LearningPath({
               </div>
 
               {activeBiomeMeta && (
-                <div className="pixel-panel-deep px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="pixel-panel-parchment px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <PixelBiomeIcon biome={activeBiomeMeta.id} size={18} />
-                    <span className="font-pixelUi text-[11px] text-[#f4c542]">
+                    <PixelBiomeIcon biome={activeBiomeMeta.id} size={20} />
+                    <span className="font-pixelUi text-xs text-[#ffe04d]">
                       {activeBiomeMeta.cefrTitle} • Bioma {activeBiomeMeta.name}
                     </span>
                   </div>
-                  <span className="font-study text-xs text-[#dbeafe]">
+                  <span className="font-study text-xs sm:text-sm text-[#e4ecff]">
                     {activeBiomeMeta.description}
                   </span>
                 </div>
@@ -292,12 +299,12 @@ export default function LearningPath({
             </div>
           )}
 
-          {/* Vertical Terraria Pixel Chest Path */}
+          {/* Vertical 16-Bit Pixel Chest Quest Path */}
           <div className="relative flex flex-col items-center pt-3 pb-4">
-            {/* Pixel Wooden/Stone Spine connecting the chests */}
+            {/* Artisanal Oak & Steel Trail Spine */}
             <div
               aria-hidden="true"
-              className="absolute top-10 bottom-14 left-1/2 -translate-x-1/2 w-2 bg-[#0a0f24] border-x-2 border-[#6b4423] opacity-80 pointer-events-none"
+              className="absolute top-10 bottom-14 left-1/2 -translate-x-1/2 w-2.5 bg-[#6b3112] border-x-[3px] border-[#050918] pointer-events-none"
             />
 
             <div className="w-full space-y-6 relative z-10">
@@ -320,7 +327,7 @@ export default function LearningPath({
                       <div className="relative flex flex-col items-center">
                         {isNext && (
                           <div className="mb-2 animate-pixel-bob">
-                            <div className="pixel-badge px-2.5 py-1 bg-[#f4c542] text-[#0a0f24] text-[10px]">
+                            <div className="pixel-badge px-2.5 py-1 bg-[#ffc421] text-[#050918] text-[10px]">
                               ABRIR BAÚ!
                             </div>
                           </div>
@@ -337,19 +344,19 @@ export default function LearningPath({
                             }
                           }}
                           aria-label={`Unidade ${unit.unitNumber}: ${unit.title}`}
-                          className={`relative w-20 h-20 flex items-center justify-center transition-transform active:translate-y-1 ${
+                          className={`relative w-20 h-20 flex items-center justify-center ${
                             completed
-                              ? 'pixel-slot pixel-slot-active hover:scale-105'
+                              ? 'pixel-slot pixel-slot-active'
                               : unlocked
-                              ? 'pixel-slot hover:border-[#f4c542] hover:scale-105'
-                              : 'pixel-panel-deep opacity-70 cursor-not-allowed'
+                              ? 'pixel-slot hover:border-[#ffc421]'
+                              : 'pixel-panel-deep opacity-75 cursor-not-allowed'
                           }`}
                         >
-                          <span className="absolute top-1 left-1.5 font-pixel text-[8px] text-[#f4c542]">
+                          <span className="absolute top-1 left-1.5 font-pixelUi text-[10px] font-bold text-[#ffe04d]">
                             #{unit.unitNumber}
                           </span>
                           <PixelChest
-                            size={46}
+                            size={48}
                             state={
                               completed
                                 ? 'opened'
@@ -361,12 +368,12 @@ export default function LearningPath({
                           />
                         </button>
 
-                        {/* 3 Pixel Stars Row */}
-                        <div className="mt-2 flex items-center gap-1 bg-[#0a0f24]/85 px-2 py-1 border-2 border-[#0a0f24]">
+                        {/* 3 Pixel Stars Tray */}
+                        <div className="mt-2 flex items-center gap-1 bg-[#091138] px-2.5 py-1 border-2 border-[#050918]">
                           {[1, 2, 3].map((starNum) => (
                             <PixelStar
                               key={starNum}
-                              size={15}
+                              size={16}
                               filled={(record?.stars || 0) >= starNum}
                             />
                           ))}
@@ -375,43 +382,48 @@ export default function LearningPath({
 
                       {/* Quest Card beside the Chest */}
                       <div
-                        className={`w-full sm:w-[340px] p-4 ${
-                          unlocked ? 'pixel-panel' : 'pixel-panel opacity-75'
+                        className={`w-full sm:w-[356px] p-4 ${
+                          unlocked
+                            ? completed
+                              ? 'pixel-panel border-[#ffc421]/80'
+                              : 'pixel-panel'
+                            : 'pixel-panel opacity-75'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className={`pixel-badge px-2 py-0.5 text-[9px] ${biomeInfo.badgeClass}`}
+                              className={`pixel-badge px-2 py-0.5 text-[10px] ${biomeInfo.badgeClass}`}
                             >
-                              {unit.cefr || unit.level} • {unit.biome || 'Floresta'}
+                              {unit.cefr || unit.level} •{' '}
+                              {unit.biome || 'Floresta'}
                             </span>
                             {completed && (
-                              <span className="pixel-badge px-2 py-0.5 text-[9px] bg-[#f4c542] text-[#0a0f24]">
+                              <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#ffc421] text-[#050918]">
                                 CONCLUÍDA
                               </span>
                             )}
                           </div>
-                          <span className="inline-flex items-center gap-1 font-pixel text-[9px] text-[#f4c542]">
-                            <PixelXpStar size={14} />+{unit.xpReward}
+                          <span className="inline-flex items-center gap-1 font-pixelUi text-[11px] font-bold text-[#ffc421]">
+                            <PixelXpStar size={15} />+{unit.xpReward}
                           </span>
                         </div>
 
-                        <h3 className="font-retro text-lg font-bold text-[#ffffff] leading-snug">
+                        <h3 className="font-retro text-xl font-bold text-[#ffffff] leading-snug">
                           {unit.title}
                         </h3>
-                        <p className="font-study text-xs text-[#bfdbfe] mt-1 leading-relaxed">
+                        <p className="font-study text-xs sm:text-sm text-[#d8e2f2] mt-1 leading-relaxed">
                           {unit.subtitle}
                         </p>
 
                         {unit.source && (
-                          <p className="font-study text-[10px] text-[#93c5fd] mt-1.5">
+                          <p className="font-study text-[11px] text-[#9db4e8] mt-1.5">
                             Fonte: {unit.source}
                           </p>
                         )}
 
                         {record?.bestAccuracy != null && (
-                          <p className="mt-1.5 font-pixelUi text-[10px] text-[#86efac]">
+                          <p className="mt-2 font-pixelUi text-[11px] text-[#9bf06b]">
                             MELHOR PRECISÃO: {record.bestAccuracy}%
                           </p>
                         )}
@@ -423,7 +435,9 @@ export default function LearningPath({
                               onClick={() => onStartUnit(unit, 'guide')}
                               className={`flex-1 pixel-btn py-2 px-3 text-[11px] ${track.accent.btnClass}`}
                             >
-                              <span>{completed ? 'Revisar Guia' : 'Guia + Prática'}</span>
+                              <span>
+                                {completed ? 'Revisar Guia' : 'Guia + Prática'}
+                              </span>
                             </button>
                             <button
                               type="button"
@@ -431,13 +445,13 @@ export default function LearningPath({
                               className="pixel-btn pixel-btn-slate py-2 px-3 text-[11px]"
                               title="Ir direto para os exercícios"
                             >
-                              <PixelSword size={15} />
+                              <PixelSword size={16} />
                               <span>Lutar</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
+                              <PixelArrowRight size={14} />
                             </button>
                           </div>
                         ) : (
-                          <div className="mt-3 pt-2 border-t border-[#283b7a] font-study text-[11px] text-[#cbd5e1] flex items-center justify-between gap-2">
+                          <div className="mt-3 pt-2.5 border-t-2 border-[#0c1642] font-study text-xs text-[#d8e2f2] flex items-center justify-between gap-2">
                             <span>
                               {lockedNoticeId === unit.id
                                 ? 'Conclua o baú anterior ou ative o Modo Livre!'
@@ -447,7 +461,7 @@ export default function LearningPath({
                               <button
                                 type="button"
                                 onClick={onToggleUnlockAll}
-                                className="shrink-0 font-pixelUi text-[10px] text-[#f4c542] underline"
+                                className="shrink-0 font-pixelUi text-[11px] text-[#ffc421] underline"
                               >
                                 Liberar
                               </button>
@@ -467,7 +481,7 @@ export default function LearningPath({
         <aside className="xl:col-span-4 space-y-4 xl:sticky xl:top-20">
           {/* Unified 3-Track Quest Map */}
           <div className="pixel-panel p-4 space-y-3">
-            <h3 className="font-pixelUi text-xs text-[#f4c542] pixel-shadow-sm">
+            <h3 className="font-pixelUi text-xs text-[#ffe04d] pixel-shadow-sm">
               Diário das 3 Trilhas
             </h3>
             <div className="space-y-2.5">
@@ -487,16 +501,20 @@ export default function LearningPath({
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-pixelUi text-[11px] text-[#f8fafc]">
+                      <span
+                        className={`font-pixelUi text-[11px] ${
+                          active ? 'text-[#ffe04d]' : 'text-[#f4f7ff]'
+                        }`}
+                      >
                         {t.shortName}
                       </span>
-                      <span className="font-pixel text-[9px] text-[#f4c542]">
+                      <span className="font-pixelUi text-[11px] text-[#ffc421]">
                         {done}/{t.units.length}
                       </span>
                     </div>
-                    <div className="h-2.5 w-full pixel-progress-track overflow-hidden">
+                    <div className="h-3 w-full pixel-progress-track overflow-hidden p-[1px]">
                       <div
-                        className={`h-full transition-all duration-300 ${t.accent.barClass}`}
+                        className={`h-full transition-all duration-300 pixel-progress-fill ${t.accent.barClass}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -510,14 +528,14 @@ export default function LearningPath({
           <div className="pixel-panel p-4 space-y-2.5">
             <div className="flex items-center gap-2">
               <PixelHeart
-                size={18}
+                size={20}
                 variant={heartsEnabled ? 'full' : 'infinite'}
               />
-              <h3 className="font-pixelUi text-xs text-[#f4c542] pixel-shadow-sm">
+              <h3 className="font-pixelUi text-xs text-[#ffe04d] pixel-shadow-sm">
                 Corações de Vida
               </h3>
             </div>
-            <p className="font-study text-xs text-[#dbeafe] leading-relaxed">
+            <p className="font-study text-xs sm:text-sm text-[#d8e2f2] leading-relaxed">
               {heartsEnabled
                 ? 'Modo aventura ativo (5 corações). Desative em 1 clique para estudar sem limites.'
                 : 'Modo estudo livre ativo (∞)! Erre e revise quantas vezes quiser sem perder vidas.'}
@@ -525,7 +543,7 @@ export default function LearningPath({
             <button
               type="button"
               onClick={onToggleHearts}
-              className="w-full pixel-btn pixel-btn-slate py-2 px-3 text-[10px]"
+              className="w-full pixel-btn pixel-btn-slate py-2 px-3 text-[11px]"
             >
               {heartsEnabled
                 ? 'Ativar Estudo Livre (∞)'
@@ -534,35 +552,35 @@ export default function LearningPath({
           </div>
 
           {/* NPC Guia RPG Dialogue Preview Card */}
-          <div className="pixel-panel-indigo p-4 space-y-3">
+          <div className="pixel-panel-ornate p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 pixel-panel-deep border-2 border-[#f4c542] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 pixel-panel-deep border-2 border-[#ffc421] flex items-center justify-center shrink-0">
                 <PixelGuideNPC size={42} />
               </div>
               <div>
-                <h3 className="font-pixelUi text-xs text-[#f4c542] pixel-shadow-sm">
+                <h3 className="font-pixelUi text-xs text-[#ffe04d] pixel-shadow-sm">
                   NPC Guia • Tutor IA
                 </h3>
-                <p className="font-study text-[11px] text-[#bfdbfe]">
+                <p className="font-study text-xs text-[#b5c9ff]">
                   Sempre ciente do seu bioma atual
                 </p>
               </div>
             </div>
-            <p className="font-study text-xs text-[#f1f5f9] leading-relaxed pixel-panel-deep p-2.5">
+            <p className="font-study text-xs sm:text-sm text-[#f4f7ff] leading-relaxed pixel-panel-deep p-3">
               "Olá, aventureiro! Posso gerar +3 exemplos com áudio, corrigir suas frases em inglês ou explicar qualquer erro."
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => onOpenAiTutor('practice')}
-                className="pixel-btn pixel-btn-gold py-2 px-2 text-[10px]"
+                className="pixel-btn pixel-btn-gold py-2 px-2 text-[11px]"
               >
                 Praticar frase
               </button>
               <button
                 type="button"
                 onClick={() => onOpenAiTutor('chat')}
-                className="pixel-btn pixel-btn-blue py-2 px-2 text-[10px]"
+                className="pixel-btn pixel-btn-blue py-2 px-2 text-[11px]"
               >
                 Falar c/ Guia
               </button>

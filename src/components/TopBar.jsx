@@ -1,5 +1,4 @@
 import React from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
 import { getTodayISO } from '../utils/storage';
 import {
   PixelXpStar,
@@ -9,6 +8,8 @@ import {
   PixelMoon,
   PixelGuideNPC,
   PixelRFEmblem,
+  PixelSpeaker,
+  PixelSoundOff,
   RFluentLogo,
 } from './PixelIcons';
 
@@ -35,13 +36,10 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-30 pixel-panel border-t-0 border-x-0">
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left: Mobile RF Emblem + Active Track HUD Progress Bar */}
-        <div className="flex items-center gap-2.5 min-w-0 flex-1 max-w-md">
-          <div
-            className="lg:hidden shrink-0 flex items-center"
-            title="RFluent"
-          >
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4">
+        {/* Left: Mobile/Tablet Brand Emblem + Active Track HUD Progress Bar */}
+        <div className="flex items-center gap-3 min-w-0 flex-1 max-w-md">
+          <div className="lg:hidden shrink-0 flex items-center" title="RFluent">
             <span className="sm:hidden flex items-center">
               <PixelRFEmblem size={38} />
             </span>
@@ -52,27 +50,25 @@ export default function TopBar({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-pixelUi text-[11px] sm:text-xs font-bold text-[#f4c542] truncate pixel-shadow-sm">
+              <span className="font-pixelUi text-xs font-bold text-[#ffe04d] truncate pixel-shadow-sm">
                 {track.shortName}
               </span>
-              <span className="font-pixel text-[9px] text-[#dbeafe] shrink-0">
+              <span className="font-pixelUi text-[11px] text-[#d8e2f2] shrink-0">
                 {trackCompletedCount}/{trackTotalCount} ({pct}%)
               </span>
             </div>
-            <div className="mt-1 h-3.5 w-full pixel-progress-track overflow-hidden p-[2px]">
+            <div className="mt-1.5 h-3.5 w-full pixel-progress-track overflow-hidden p-[2px]">
               <div
-                className={`h-full transition-all duration-300 ${track.accent.barClass} relative`}
+                className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
                 style={{
                   width: `${Math.max(pct, trackCompletedCount > 0 ? 6 : 0)}%`,
                 }}
-              >
-                <div className="absolute inset-x-0 top-0 h-[3px] bg-white/35" />
-              </div>
+              />
             </div>
           </div>
         </div>
 
-        {/* Right: Terraria RPG HUD Stats & Quick Controls */}
+        {/* Right: 16-Bit RPG HUD Stats & Quick Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Daily Streak Torch */}
           <div
@@ -81,10 +77,13 @@ export default function TopBar({
                 ? `Ofensiva acesa! ${streak.count} dia(s) seguido(s).`
                 : 'Complete 1 missão hoje para acender sua tocha de ofensiva!'
             }
-            className="pixel-panel-deep px-2 py-1.5 flex items-center gap-1.5"
+            className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
-            <PixelTorch size={18} lit={studiedToday || (streak?.count || 0) > 0} />
-            <span className="font-pixel text-[10px] sm:text-[11px] text-[#fb923c]">
+            <PixelTorch
+              size={18}
+              lit={studiedToday || (streak?.count || 0) > 0}
+            />
+            <span className="font-pixelUi text-xs font-bold text-[#ff9f43]">
               {streak?.count || 0}
             </span>
           </div>
@@ -95,10 +94,10 @@ export default function TopBar({
             className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
             <PixelXpStar size={18} />
-            <span className="font-pixel text-[10px] sm:text-[11px] text-[#f4c542]">
+            <span className="font-pixelUi text-xs font-bold text-[#ffc421]">
               {xp}
             </span>
-            <span className="hidden sm:inline font-pixelUi text-[9px] text-[#fde68a]">
+            <span className="hidden sm:inline font-pixelUi text-[10px] text-[#fff79e]">
               XP
             </span>
           </div>
@@ -114,8 +113,8 @@ export default function TopBar({
             }
             className={`px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer transition-colors ${
               heartsEnabled
-                ? 'pixel-panel-deep hover:border-[#e53935]'
-                : 'pixel-panel-deep border-[#f4c542]'
+                ? 'pixel-panel-deep hover:border-[#f25252]'
+                : 'pixel-panel-deep border-[#ffc421]'
             }`}
           >
             {heartsEnabled ? (
@@ -124,14 +123,14 @@ export default function TopBar({
                   {Array.from({ length: maxHearts }).map((_, i) => (
                     <PixelHeart
                       key={i}
-                      size={15}
+                      size={16}
                       variant={i < hearts ? 'full' : 'empty'}
                     />
                   ))}
                 </div>
                 <div className="flex md:hidden items-center gap-1">
                   <PixelHeart size={16} variant="full" />
-                  <span className="font-pixel text-[10px] text-[#ff8a80]">
+                  <span className="font-pixelUi text-xs font-bold text-[#ffb5b5]">
                     {hearts}
                   </span>
                 </div>
@@ -139,23 +138,27 @@ export default function TopBar({
             ) : (
               <div className="flex items-center gap-1">
                 <PixelHeart size={16} variant="infinite" />
-                <span className="font-pixel text-[10px] text-[#f4c542]">∞</span>
+                <span className="font-pixelUi text-xs font-bold text-[#ffc421]">
+                  ∞
+                </span>
               </div>
             )}
           </button>
 
-          {/* Sound Effects Toggle */}
+          {/* Sound Effects Toggle (100% Pixel Art Icon) */}
           <button
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Desativar sons' : 'Ativar sons'}
-            title={soundEnabled ? 'Efeitos 16-bit ligados' : 'Efeitos silenciados'}
-            className="hidden sm:flex items-center justify-center w-9 h-9 pixel-slot text-[#e2e8f0]"
+            title={
+              soundEnabled ? 'Efeitos 16-bit ligados' : 'Efeitos silenciados'
+            }
+            className="hidden sm:flex items-center justify-center w-9 h-9 pixel-slot text-[#9bf06b]"
           >
             {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#86efac]" />
+              <PixelSpeaker size={18} className="text-[#9bf06b]" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#94a3b8]" />
+              <PixelSoundOff size={18} className="text-[#9db4e8]" />
             )}
           </button>
 
@@ -182,9 +185,9 @@ export default function TopBar({
           <button
             type="button"
             onClick={onOpenAiTutor}
-            className="hidden md:inline-flex pixel-btn pixel-btn-gold py-1.5 px-2.5 text-[10px]"
+            className="hidden md:inline-flex pixel-btn pixel-btn-gold py-1.5 px-3 text-[11px]"
           >
-            <PixelGuideNPC size={18} />
+            <PixelGuideNPC size={20} />
             <span>Guia IA</span>
           </button>
         </div>

@@ -1,14 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  X,
-  Send,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  Lightbulb,
-  Trash2,
-} from 'lucide-react';
-import {
   askFreeQuestion,
   evaluateUserSentence,
   explainMistake,
@@ -21,6 +12,13 @@ import {
   PixelSpeaker,
   PixelGear,
   PixelScroll,
+  PixelClose,
+  PixelSend,
+  PixelCheck,
+  PixelAlert,
+  PixelBulb,
+  PixelTrash,
+  PixelXpStar,
 } from './PixelIcons';
 
 function renderFormattedText(text) {
@@ -37,7 +35,7 @@ function renderFormattedText(text) {
         {parts.map((part, pIdx) => {
           if (part.startsWith('**') && part.endsWith('**')) {
             return (
-              <strong key={pIdx} className="font-extrabold text-[#f4c542]">
+              <strong key={pIdx} className="font-extrabold text-[#ffe04d]">
                 {part.slice(2, -2)}
               </strong>
             );
@@ -46,7 +44,7 @@ function renderFormattedText(text) {
             return (
               <code
                 key={pIdx}
-                className="px-1.5 py-0.5 bg-[#0e1530] border border-[#3d56a6] text-[#86efac] font-bold text-[12px]"
+                className="px-1.5 py-0.5 bg-[#080f2e] border border-[#324d9c] text-[#9bf06b] font-mono font-bold text-[12px]"
               >
                 {part.slice(1, -1)}
               </code>
@@ -241,10 +239,10 @@ export default function AiTutorDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
+      {/* Solid dark RPG veil */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#070b1a]/75 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-[#050918]/80"
         aria-hidden="true"
       />
 
@@ -253,26 +251,26 @@ export default function AiTutorDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="NPC Guia — Tutor de IA Contextual"
-        className="relative z-10 w-full sm:w-[460px] h-full pixel-panel border-y-0 border-r-0 flex flex-col animate-slide-up"
+        className="relative z-10 w-full sm:w-[468px] h-full pixel-panel border-y-0 border-r-0 flex flex-col animate-slide-up"
       >
         {/* NPC Portrait & Dialogue Nameplate */}
-        <div className="px-4 pt-4 pb-3 bg-[#141d42] border-b-[3px] border-[#0a0f24]">
+        <div className="px-4 pt-4 pb-3 bg-[#0d163d] border-b-[3px] border-[#050918]">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 pixel-panel-deep border-2 border-[#f4c542] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 pixel-panel-deep border-2 border-[#ffc421] flex items-center justify-center shrink-0">
                 <PixelGuideNPC size={42} />
               </div>
               <div>
-                <h2 className="font-pixel text-[11px] sm:text-xs text-[#f4c542] pixel-shadow-sm">
+                <h2 className="font-pixel text-xs text-[#ffe04d] pixel-shadow-sm">
                   NPC GUIA • IA
                 </h2>
                 <div className="flex items-center gap-1.5 mt-1">
                   <span
-                    className={`w-2 h-2 border border-[#0a0f24] ${
-                      hasApiKey ? 'bg-[#4caf50]' : 'bg-[#f4c542]'
+                    className={`w-2.5 h-2.5 border border-[#050918] ${
+                      hasApiKey ? 'bg-[#4dbf42]' : 'bg-[#ffc421]'
                     }`}
                   />
-                  <span className="font-study text-[11px] text-[#bfdbfe]">
+                  <span className="font-study text-xs text-[#b5c9ff]">
                     {hasApiKey
                       ? `Gemini (${settings?.geminiModel || 'flash'})`
                       : 'Modo Local Inteligente'}
@@ -285,7 +283,7 @@ export default function AiTutorDrawer({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f8fafc]"
+                className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f4f7ff]"
                 title="Configurar Gemini API Key"
                 aria-label="Configurar Gemini API Key"
               >
@@ -294,17 +292,17 @@ export default function AiTutorDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f8fafc]"
+                className="w-9 h-9 pixel-slot flex items-center justify-center text-[#f4f7ff]"
                 aria-label="Fechar NPC Guia"
               >
-                <X className="w-4 h-4" />
+                <PixelClose size={15} />
               </button>
             </div>
           </div>
 
           {/* Live Context Ribbon */}
-          <div className="mt-3 pixel-panel-deep px-3 py-1.5 flex items-center gap-2 font-study text-[11px] text-[#fde68a]">
-            <PixelScroll size={15} />
+          <div className="mt-3 pixel-panel-parchment px-3 py-1.5 flex items-center gap-2 font-study text-xs text-[#fff4d4]">
+            <PixelScroll size={16} />
             <span className="truncate">{contextLabel}</span>
           </div>
 
@@ -313,7 +311,7 @@ export default function AiTutorDrawer({
             <button
               type="button"
               onClick={() => setActiveTab('chat')}
-              className={`py-2 px-2 text-[10px] font-pixelUi ${
+              className={`py-2 px-2 text-[11px] font-pixelUi ${
                 activeTab === 'chat'
                   ? 'pixel-btn pixel-btn-gold'
                   : 'pixel-btn pixel-btn-slate'
@@ -324,7 +322,7 @@ export default function AiTutorDrawer({
             <button
               type="button"
               onClick={() => setActiveTab('practice')}
-              className={`py-2 px-2 text-[10px] font-pixelUi ${
+              className={`py-2 px-2 text-[11px] font-pixelUi ${
                 activeTab === 'practice'
                   ? 'pixel-btn pixel-btn-gold'
                   : 'pixel-btn pixel-btn-slate'
@@ -339,12 +337,12 @@ export default function AiTutorDrawer({
         {activeTab === 'chat' ? (
           <>
             {/* Quick Contextual Action Bar */}
-            <div className="px-4 py-2.5 border-b-[2px] border-[#0a0f24] bg-[#1a2552] flex items-center gap-2 overflow-x-auto shrink-0">
+            <div className="px-4 py-2.5 border-b-[2px] border-[#050918] bg-[#162354] flex items-center gap-2 overflow-x-auto shrink-0">
               <button
                 type="button"
                 disabled={loadingChat}
                 onClick={handleMoreExamples}
-                className="shrink-0 pixel-btn pixel-btn-purple px-2.5 py-1.5 text-[10px]"
+                className="shrink-0 pixel-btn pixel-btn-purple px-2.5 py-1.5 text-[11px]"
               >
                 +3 Exemplos
               </button>
@@ -357,7 +355,7 @@ export default function AiTutorDrawer({
                     'Quais são os erros mais comuns de brasileiros neste tema?'
                   )
                 }
-                className="shrink-0 pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[10px]"
+                className="shrink-0 pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[11px]"
               >
                 Erros comuns
               </button>
@@ -371,7 +369,7 @@ export default function AiTutorDrawer({
                       'Quais phrasal verbs desta lição são separáveis e inseparáveis?'
                     )
                   }
-                  className="shrink-0 pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[10px]"
+                  className="shrink-0 pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[11px]"
                 >
                   Separável?
                 </button>
@@ -381,16 +379,17 @@ export default function AiTutorDrawer({
                 <button
                   type="button"
                   onClick={() => setMessages((prev) => prev.slice(0, 1))}
-                  className="shrink-0 p-1.5 text-[#94a3b8] hover:text-[#fca5a5] ml-auto"
+                  className="shrink-0 p-1.5 text-[#9db4e8] hover:text-[#ffb5b5] ml-auto"
                   title="Limpar diálogo"
+                  aria-label="Limpar diálogo"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <PixelTrash size={16} />
                 </button>
               )}
             </div>
 
             {/* Dialogue History */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#111938]/85">
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#0b143b]">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -398,14 +397,14 @@ export default function AiTutorDrawer({
                     msg.role === 'user' ? 'items-end' : 'items-start'
                   }`}
                 >
-                  <span className="font-pixelUi text-[9px] text-[#93c5fd] mb-1 px-1">
+                  <span className="font-pixelUi text-[10px] text-[#9db4e8] mb-1 px-1">
                     {msg.role === 'user' ? 'VOCÊ' : 'NPC GUIA'}
                   </span>
                   <div
-                    className={`max-w-[94%] p-3.5 font-study text-xs sm:text-[13px] space-y-1.5 ${
+                    className={`max-w-[94%] p-3.5 font-study text-xs sm:text-sm space-y-1.5 ${
                       msg.role === 'user'
-                        ? 'pixel-panel-indigo border-[#f4c542] text-white'
-                        : 'pixel-panel text-[#f1f5f9]'
+                        ? 'pixel-panel-indigo border-[#ffc421] text-white'
+                        : 'pixel-panel text-[#f4f7ff]'
                     }`}
                   >
                     {msg.role === 'user' ? (
@@ -424,7 +423,7 @@ export default function AiTutorDrawer({
                                 className="pixel-panel-deep p-3 space-y-1"
                               >
                                 <div className="flex items-start justify-between gap-2">
-                                  <p className="font-bold text-white text-xs sm:text-sm leading-snug">
+                                  <p className="font-bold text-white text-sm leading-snug">
                                     {ex.en}
                                   </p>
                                   <button
@@ -437,12 +436,14 @@ export default function AiTutorDrawer({
                                     className="pixel-btn pixel-btn-blue w-8 h-8 shrink-0"
                                     title="Ouvir pronúncia (en-US)"
                                   >
-                                    <PixelSpeaker size={14} />
+                                    <PixelSpeaker size={15} />
                                   </button>
                                 </div>
-                                <p className="text-xs text-[#dbeafe]">{ex.pt}</p>
+                                <p className="text-xs sm:text-sm text-[#d8e2f2]">
+                                  {ex.pt}
+                                </p>
                                 {ex.note && (
-                                  <p className="text-[11px] text-[#fde68a]">
+                                  <p className="text-xs text-[#fff4d4]">
                                     ▸ {ex.note}
                                   </p>
                                 )}
@@ -452,7 +453,7 @@ export default function AiTutorDrawer({
                         )}
 
                         {msg.source && (
-                          <div className="pt-1.5 flex items-center justify-between gap-2 text-[10px] text-[#93c5fd]">
+                          <div className="pt-1.5 flex items-center justify-between gap-2 text-[11px] text-[#9db4e8]">
                             <span>
                               {msg.source === 'gemini'
                                 ? '★ Gemini API'
@@ -461,7 +462,7 @@ export default function AiTutorDrawer({
                             {msg.fallbackReason && (
                               <span
                                 title={msg.fallbackReason}
-                                className="text-[#f4c542]"
+                                className="text-[#ffc421]"
                               >
                                 (fallback automático)
                               </span>
@@ -475,8 +476,8 @@ export default function AiTutorDrawer({
               ))}
 
               {loadingChat && (
-                <div className="flex items-center gap-2 font-pixelUi text-[10px] text-[#f4c542] px-1">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                <div className="flex items-center gap-2 font-pixelUi text-[11px] text-[#ffe04d] px-1">
+                  <PixelXpStar size={16} className="animate-pixel-bob" />
                   <span>O NPC Guia está consultando os pergaminhos...</span>
                 </div>
               )}
@@ -490,14 +491,14 @@ export default function AiTutorDrawer({
                 e.preventDefault();
                 handleSendQuestion();
               }}
-              className="p-3.5 border-t-[3px] border-[#0a0f24] bg-[#141d42] flex items-center gap-2"
+              className="p-3.5 border-t-[3px] border-[#050918] bg-[#0d163d] flex items-center gap-2"
             >
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Pergunte ao NPC Guia..."
-                className="flex-1 px-3 py-2.5 bg-[#0e1530] border-2 border-[#3d56a6] font-study text-xs sm:text-sm text-white placeholder-[#64748b] focus:outline-none focus:border-[#f4c542]"
+                className="flex-1 px-3 py-2.5 pixel-input font-study text-sm placeholder-[#6c82bd]"
               />
               <button
                 type="submit"
@@ -505,26 +506,28 @@ export default function AiTutorDrawer({
                 className="pixel-btn pixel-btn-gold w-11 h-11 shrink-0"
                 aria-label="Enviar pergunta"
               >
-                <Send className="w-4 h-4" />
+                <PixelSend size={16} />
               </button>
             </form>
           </>
         ) : (
           /* TAB 2: PRATIQUE SUA FRASE */
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#111938]/85">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#0b143b]">
             <div className="pixel-panel-indigo p-4 space-y-2.5">
-              <h3 className="font-pixelUi text-xs text-[#f4c542]">
+              <h3 className="font-pixelUi text-xs text-[#ffe04d]">
                 Forje sua própria frase em inglês!
               </h3>
-              <p className="font-study text-xs text-[#e2e8f0] leading-relaxed">
+              <p className="font-study text-xs sm:text-sm text-[#e4ecff] leading-relaxed">
                 {context?.unit
-                  ? `Escreva uma frase usando "${context.unit.title}" (${context.unit.cefr || context.unit.level}). O NPC Guia corrige, explica em português e mostra como um nativo falaria.`
+                  ? `Escreva uma frase usando "${context.unit.title}" (${
+                      context.unit.cefr || context.unit.level
+                    }). O NPC Guia corrige, explica em português e mostra como um nativo falaria.`
                   : 'Escreva qualquer frase em inglês para receber correção e sugestão natural com áudio!'}
               </p>
 
               {context?.unit?.targetTerms?.length > 0 && (
                 <div className="pt-1">
-                  <p className="font-pixelUi text-[10px] text-[#fde68a] mb-2">
+                  <p className="font-pixelUi text-[11px] text-[#fff4d4] mb-2">
                     Itens da missão (clique para inserir):
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -537,7 +540,7 @@ export default function AiTutorDrawer({
                             prev.trim() ? `${prev.trim()} ${term} ` : `${term} `
                           )
                         }
-                        className="pixel-word-block px-2.5 py-1 text-xs"
+                        className="pixel-word-block px-2.5 py-1 text-sm"
                       >
                         + {term}
                       </button>
@@ -553,7 +556,7 @@ export default function AiTutorDrawer({
                 value={userSentence}
                 onChange={(e) => setUserSentence(e.target.value)}
                 placeholder="Ex.: I need of help to turn off it..."
-                className="w-full p-3.5 bg-[#0e1530] border-[3px] border-[#3d56a6] font-study text-sm text-white placeholder-[#64748b] focus:outline-none focus:border-[#f4c542] resize-none"
+                className="w-full p-3.5 pixel-input border-[3px] font-study text-sm placeholder-[#6c82bd] resize-none"
               />
 
               <div className="flex items-center justify-between gap-2">
@@ -563,7 +566,7 @@ export default function AiTutorDrawer({
                     setUserSentence('');
                     setSentenceFeedback(null);
                   }}
-                  className="font-pixelUi text-[10px] text-[#94a3b8] hover:text-white"
+                  className="font-pixelUi text-[11px] text-[#9db4e8] hover:text-white"
                 >
                   Limpar
                 </button>
@@ -574,7 +577,7 @@ export default function AiTutorDrawer({
                 >
                   {loadingSentence ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <PixelXpStar size={16} className="animate-pixel-bob" />
                       <span>Analisando...</span>
                     </>
                   ) : (
@@ -588,22 +591,22 @@ export default function AiTutorDrawer({
               <div className="pixel-panel p-4 space-y-3.5 animate-pop-in">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`pixel-badge px-2.5 py-1 text-[10px] ${
+                    className={`pixel-badge px-2.5 py-1 text-[11px] ${
                       sentenceFeedback.verdict === 'excellent'
-                        ? 'bg-[#2e7d32] text-[#ecfdf5]'
+                        ? 'bg-[#196b2b] text-[#e7ffe4]'
                         : sentenceFeedback.verdict === 'good'
-                        ? 'bg-[#0369a1] text-[#e0f2fe]'
-                        : 'bg-[#b8860b] text-[#fef9c3]'
+                        ? 'bg-[#125894] text-[#e0f6ff]'
+                        : 'bg-[#a8551d] text-[#fff4d4]'
                     }`}
                   >
                     {sentenceFeedback.verdict === 'excellent' ? (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <PixelCheck size={14} />
                     ) : (
-                      <AlertCircle className="w-3.5 h-3.5" />
+                      <PixelAlert size={14} />
                     )}
                     <span>{sentenceFeedback.scoreLabel}</span>
                   </span>
-                  <span className="font-study text-[10px] text-[#93c5fd]">
+                  <span className="font-study text-xs text-[#9db4e8]">
                     {sentenceFeedback.source === 'gemini'
                       ? 'Gemini API'
                       : 'Guia Local'}
@@ -611,8 +614,8 @@ export default function AiTutorDrawer({
                 </div>
 
                 {/* Corrected Version */}
-                <div className="pixel-panel-deep border-[#4caf50] p-3">
-                  <p className="font-pixelUi text-[10px] text-[#86efac] mb-1">
+                <div className="pixel-panel-deep border-[#4dbf42] p-3">
+                  <p className="font-pixelUi text-[11px] text-[#9bf06b] mb-1">
                     Versão Corrigida
                   </p>
                   <div className="flex items-center justify-between gap-2">
@@ -629,14 +632,14 @@ export default function AiTutorDrawer({
                       className="pixel-btn pixel-btn-green w-8 h-8 shrink-0"
                       title="Ouvir frase corrigida"
                     >
-                      <PixelSpeaker size={14} />
+                      <PixelSpeaker size={15} />
                     </button>
                   </div>
                 </div>
 
                 {/* Natural Version */}
-                <div className="pixel-panel-deep border-[#38bdf8] p-3">
-                  <p className="font-pixelUi text-[10px] text-[#7dd3fc] mb-1">
+                <div className="pixel-panel-deep border-[#4cb8f0] p-3">
+                  <p className="font-pixelUi text-[11px] text-[#b5ebff] mb-1">
                     Versão Mais Natural (Nativo)
                   </p>
                   <div className="flex items-center justify-between gap-2">
@@ -653,28 +656,28 @@ export default function AiTutorDrawer({
                       className="pixel-btn pixel-btn-blue w-8 h-8 shrink-0"
                       title="Ouvir versão natural"
                     >
-                      <PixelSpeaker size={14} />
+                      <PixelSpeaker size={15} />
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-pixelUi text-[10px] text-[#f4c542]">
+                  <p className="font-pixelUi text-[11px] text-[#ffe04d]">
                     Explicação dos ajustes:
                   </p>
-                  <p className="font-study text-xs text-[#e2e8f0] leading-relaxed">
+                  <p className="font-study text-xs sm:text-sm text-[#e4ecff] leading-relaxed">
                     {sentenceFeedback.explanation}
                   </p>
                 </div>
 
                 {sentenceFeedback.tips && sentenceFeedback.tips.length > 0 && (
-                  <div className="pt-2 border-t border-[#283b7a] space-y-1.5">
+                  <div className="pt-2 border-t-2 border-[#18275c] space-y-2">
                     {sentenceFeedback.tips.map((tip, i) => (
                       <p
                         key={i}
-                        className="font-study text-xs text-[#fde68a] flex items-start gap-1.5"
+                        className="font-study text-xs sm:text-sm text-[#fff4d4] flex items-start gap-2"
                       >
-                        <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#f4c542]" />
+                        <PixelBulb size={16} className="mt-0.5" />
                         <span>{tip}</span>
                       </p>
                     ))}
