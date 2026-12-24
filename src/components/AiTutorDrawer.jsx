@@ -8,18 +8,14 @@ import {
 } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
 import {
-  PixelGuideNPC,
-  PixelSpeaker,
-  PixelGear,
-  PixelScroll,
-  PixelClose,
-  PixelSend,
-  PixelCheck,
-  PixelAlert,
-  PixelBulb,
-  PixelTrash,
-  PixelXpStar,
-} from './PixelIcons';
+  TmSpeaker,
+  TmGear,
+  TmClose,
+  TmSend,
+  TmCheck,
+  TmAlert,
+  TmTrash,
+} from './TextmodeIcons';
 
 function renderFormattedText(text) {
   if (!text) return null;
@@ -35,10 +31,7 @@ function renderFormattedText(text) {
         {parts.map((part, pIdx) => {
           if (part.startsWith('**') && part.endsWith('**')) {
             return (
-              <strong
-                key={pIdx}
-                className="font-extrabold text-[#0A0A0A] dark:text-[#FFC421]"
-              >
+              <strong key={pIdx} className="font-bold tm-ink">
                 {part.slice(2, -2)}
               </strong>
             );
@@ -47,7 +40,7 @@ function renderFormattedText(text) {
             return (
               <code
                 key={pIdx}
-                className="px-1.5 py-0.5 bg-[#0A0A0A] text-[#FFC421] dark:text-[#86EFAC] border border-[#5A5A56] font-mono font-bold text-[12px]"
+                className="px-1.5 py-0.5 bg-[#0A0A0A] text-[#F2F2EC] border border-[#5A5A56] font-mono font-semibold text-[12px]"
               >
                 {part.slice(1, -1)}
               </code>
@@ -76,7 +69,7 @@ export default function AiTutorDrawer({
       id: 'welcome',
       role: 'assistant',
       source: 'local',
-      text: 'Saudações, aventureiro! Eu sou o **NPC Guia** do **RFluent**, seu Tutor de IA contextual.\n\nAcompanho o bioma, o nível CEFR e o exercício em que você está. Peça **+3 exemplos com áudio**, tire qualquer dúvida ou clique em **Pratique sua frase** para eu revisar seu inglês!',
+      text: 'Olá — sou o **Tutor IA** do **RFluent**.\n\nAcompanho sua trilha, o nível CEFR e o módulo ativo. Peça **+3 exemplos com áudio**, tire dúvidas objetivas ou use **Revisar Frase** para receber correção e versão natural em inglês.',
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -233,12 +226,14 @@ export default function AiTutorDrawer({
   const contextLabel = context?.unit
     ? `${context.trackShortName || context.trackName} // ${
         context.unit.cefr || context.unit.level
-      } // #${context.unit.unitNumber}: ${context.unit.title}${
+      } // MOD.${String(context.unit.unitNumber).padStart(2, '0')}: ${
+        context.unit.title
+      }${
         context.stage === 'practice' && context.exerciseIndex
           ? ` // EX.${context.exerciseIndex}/${context.exerciseTotal}`
           : ''
       }`
-    : `${context?.trackName || 'RFluent'} // MAPA DE BIOMAS`;
+    : `${context?.trackName || 'RFLUENT'} // DIRETÓRIO CEFR`;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -249,37 +244,28 @@ export default function AiTutorDrawer({
         aria-hidden="true"
       />
 
-      {/* Drawer Shell (1px Architectural Rail) */}
+      {/* Drawer Shell */}
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="NPC Guia — Tutor de IA Contextual"
-        className="relative z-10 w-full sm:w-[480px] h-full bg-[var(--rf-canvas)] border-l border-rule-strong flex flex-col animate-slide-up"
+        aria-label="Tutor IA Contextual"
+        className="relative z-10 w-full sm:w-[480px] h-full bg-[var(--tm-bg)] border-l border-rule-strong flex flex-col animate-slide-up"
       >
-        {/* Header */}
+        {/* Architectural Header */}
         <div className="px-5 pt-4 pb-4 bg-[#0A0A0A] border-b border-[#5A5A56] text-[#F2F2EC]">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 border border-[#FFC421] bg-[#0A0F29] flex items-center justify-center shrink-0">
-                <PixelGuideNPC size={36} />
-              </div>
-              <div>
-                <h2 className="font-display text-lg font-extrabold text-[#F2F2EC] leading-tight">
-                  NPC Guia // Tutor IA
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="tm-live-dot" aria-hidden="true" />
+                <h2 className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#F2F2EC]">
+                  TUTOR_IA // CONSOLE
                 </h2>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span
-                    className={`w-2 h-2 ${
-                      hasApiKey ? 'bg-[#22C55E]' : 'bg-[#EF4960]'
-                    }`}
-                  />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#9A9A95]">
-                    {hasApiKey
-                      ? `Gemini (${settings?.geminiModel || 'flash'})`
-                      : 'Modo Local Inteligente'}
-                  </span>
-                </div>
               </div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9A9A95]">
+                {hasApiKey
+                  ? `GEMINI API (${settings?.geminiModel || 'flash'})`
+                  : 'MOTOR LOCAL INTELIGENTE'}
+              </p>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -290,23 +276,22 @@ export default function AiTutorDrawer({
                 title="Configurar Gemini API Key"
                 aria-label="Configurar Gemini API Key"
               >
-                <PixelGear size={15} />
+                <TmGear size={14} />
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="w-9 h-9 border border-[#5A5A56] text-[#F2F2EC] flex items-center justify-center hover:bg-[#B11226] hover:border-[#EF4960] transition-colors duration-120 cursor-pointer"
-                aria-label="Fechar NPC Guia"
+                aria-label="Fechar Tutor IA"
               >
-                <PixelClose size={14} />
+                <TmClose size={14} />
               </button>
             </div>
           </div>
 
           {/* Live Context Ribbon */}
-          <div className="mt-3 px-3 py-1.5 bg-[#101010] border border-[#5A5A56] flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#FFC421]">
-            <PixelScroll size={14} />
-            <span className="truncate">{contextLabel}</span>
+          <div className="mt-3 px-3 py-1.5 bg-[#101010] border border-[#292927] font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8D8D2] truncate">
+            CTX: {contextLabel}
           </div>
 
           {/* Mode Tabs */}
@@ -320,7 +305,7 @@ export default function AiTutorDrawer({
                   : 'bg-transparent text-[#D8D8D2] hover:bg-[#171717]'
               }`}
             >
-              01 / Diálogo
+              01 / Chat &amp; Exemplos
             </button>
             <button
               type="button"
@@ -331,7 +316,7 @@ export default function AiTutorDrawer({
                   : 'bg-transparent text-[#D8D8D2] hover:bg-[#171717]'
               }`}
             >
-              02 / Praticar Frase
+              02 / Revisar Frase
             </button>
           </div>
         </div>
@@ -340,7 +325,7 @@ export default function AiTutorDrawer({
         {activeTab === 'chat' ? (
           <>
             {/* Quick Action Strip */}
-            <div className="px-4 py-2.5 border-b border-rule-subtle bg-[var(--rf-card-sub)] flex items-center gap-2 overflow-x-auto shrink-0">
+            <div className="px-4 py-2.5 border-b border-rule-subtle bg-[var(--tm-raised)] flex items-center gap-2 overflow-x-auto shrink-0">
               <button
                 type="button"
                 disabled={loadingChat}
@@ -382,11 +367,11 @@ export default function AiTutorDrawer({
                 <button
                   type="button"
                   onClick={() => setMessages((prev) => prev.slice(0, 1))}
-                  className="shrink-0 p-1.5 ink-soft hover:ink-crimson ml-auto cursor-pointer"
-                  title="Limpar diálogo"
-                  aria-label="Limpar diálogo"
+                  className="shrink-0 p-1.5 tm-soft hover:tm-crimson ml-auto cursor-pointer"
+                  title="Limpar conversa"
+                  aria-label="Limpar conversa"
                 >
-                  <PixelTrash size={14} />
+                  <TmTrash size={14} />
                 </button>
               )}
             </div>
@@ -400,13 +385,13 @@ export default function AiTutorDrawer({
                     msg.role === 'user' ? 'items-end' : 'items-start'
                   }`}
                 >
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft mb-1">
-                    {msg.role === 'user' ? 'VOCÊ' : 'NPC_GUIA'}
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft mb-1">
+                    {msg.role === 'user' ? 'VOCÊ' : 'TUTOR_IA'}
                   </span>
                   <div
                     className={`max-w-[94%] p-3.5 font-study text-sm space-y-1.5 ${
                       msg.role === 'user'
-                        ? 'bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)] border border-rule-strong'
+                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border border-rule-strong'
                         : 'tm-panel'
                     }`}
                   >
@@ -414,7 +399,7 @@ export default function AiTutorDrawer({
                       <p className="leading-relaxed">{msg.text}</p>
                     ) : (
                       <>
-                        <div className="space-y-1 ink-body">
+                        <div className="space-y-1 tm-body">
                           {renderFormattedText(msg.text)}
                         </div>
 
@@ -426,7 +411,7 @@ export default function AiTutorDrawer({
                                 className="tm-subpanel p-3 space-y-1"
                               >
                                 <div className="flex items-start justify-between gap-2">
-                                  <p className="font-bold ink-main text-sm leading-snug">
+                                  <p className="font-bold tm-ink text-sm leading-snug">
                                     {ex.en}
                                   </p>
                                   <button
@@ -439,15 +424,15 @@ export default function AiTutorDrawer({
                                     className="tm-btn-solid w-8 h-8 shrink-0"
                                     title="Ouvir pronúncia (en-US)"
                                   >
-                                    <PixelSpeaker size={13} />
+                                    <TmSpeaker size={13} />
                                   </button>
                                 </div>
-                                <p className="text-xs sm:text-sm ink-muted">
+                                <p className="text-xs sm:text-sm tm-muted">
                                   {ex.pt}
                                 </p>
                                 {ex.note && (
-                                  <p className="font-mono text-[11px] font-semibold text-[#B46900] dark:text-[#FFC421]">
-                                    ▸ {ex.note}
+                                  <p className="font-mono text-[11px] tm-soft">
+                                    // {ex.note}
                                   </p>
                                 )}
                               </div>
@@ -456,16 +441,16 @@ export default function AiTutorDrawer({
                         )}
 
                         {msg.source && (
-                          <div className="pt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider ink-soft">
+                          <div className="pt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider tm-soft">
                             <span>
                               {msg.source === 'gemini'
-                                ? '★ GEMINI API'
-                                : '⚡ GUIA LOCAL'}
+                                ? '● GEMINI API'
+                                : '● MOTOR LOCAL'}
                             </span>
                             {msg.fallbackReason && (
                               <span
                                 title={msg.fallbackReason}
-                                className="text-[#B46900] dark:text-[#FFC421]"
+                                className="tm-crimson"
                               >
                                 (fallback automático)
                               </span>
@@ -479,9 +464,9 @@ export default function AiTutorDrawer({
               ))}
 
               {loadingChat && (
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider ink-muted">
-                  <PixelXpStar size={15} className="animate-pixel-bob" />
-                  <span>Consultando os pergaminhos...</span>
+                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider tm-muted">
+                  <span className="tm-live-dot" aria-hidden="true" />
+                  <span>PROCESSANDO RESPOSTA...</span>
                 </div>
               )}
 
@@ -494,13 +479,13 @@ export default function AiTutorDrawer({
                 e.preventDefault();
                 handleSendQuestion();
               }}
-              className="p-3.5 border-t border-rule bg-[var(--rf-card)] flex items-center gap-2"
+              className="p-3.5 border-t border-rule bg-[var(--tm-surface)] flex items-center gap-2"
             >
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Pergunte ao NPC Guia..."
+                placeholder="Digite sua dúvida em português ou inglês..."
                 className="flex-1 px-3.5 py-2.5 tm-input font-study text-sm"
               />
               <button
@@ -509,29 +494,29 @@ export default function AiTutorDrawer({
                 className="tm-btn-solid w-11 h-11 shrink-0"
                 aria-label="Enviar pergunta"
               >
-                <PixelSend size={14} />
+                <TmSend size={14} />
               </button>
             </form>
           </>
         ) : (
-          /* TAB 2: PRATIQUE SUA FRASE */
+          /* TAB 2: REVISAR FRASE */
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             <div className="tm-callout p-4 space-y-2.5">
-              <h3 className="font-display text-base font-extrabold ink-main">
-                Forje sua própria frase em inglês
+              <h3 className="font-display text-base font-extrabold tm-ink uppercase">
+                Laboratório de Escrita
               </h3>
-              <p className="font-study text-sm ink-muted leading-relaxed">
+              <p className="font-study text-sm tm-muted leading-relaxed">
                 {context?.unit
                   ? `Escreva uma frase usando "${context.unit.title}" (${
                       context.unit.cefr || context.unit.level
-                    }). O NPC Guia corrige, explica em português e mostra como um nativo falaria.`
-                  : 'Escreva qualquer frase em inglês para receber correção e sugestão natural com áudio!'}
+                    }). Receba correção direta, explicação em português e versão natural.`
+                  : 'Escreva qualquer frase em inglês para receber correção, explicação e pronúncia en-US.'}
               </p>
 
               {context?.unit?.targetTerms?.length > 0 && (
                 <div className="pt-1">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft mb-2">
-                    Clique para inserir:
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft mb-2">
+                    Inserir termo-alvo:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {context.unit.targetTerms.slice(0, 7).map((term) => (
@@ -543,7 +528,7 @@ export default function AiTutorDrawer({
                             prev.trim() ? `${prev.trim()} ${term} ` : `${term} `
                           )
                         }
-                        className="word-tile px-2.5 py-1 text-xs"
+                        className="tm-word-tile px-2.5 py-1 text-xs"
                       >
                         + {term}
                       </button>
@@ -559,7 +544,7 @@ export default function AiTutorDrawer({
                 value={userSentence}
                 onChange={(e) => setUserSentence(e.target.value)}
                 placeholder="Ex.: I need of help to turn off it..."
-                className="w-full p-3.5 tm-input font-study text-sm resize-none"
+                className="w-full p-3.5 tm-input font-mono text-sm resize-none"
               />
 
               <div className="flex items-center justify-between gap-2">
@@ -569,23 +554,18 @@ export default function AiTutorDrawer({
                     setUserSentence('');
                     setSentenceFeedback(null);
                   }}
-                  className="font-mono text-xs font-bold uppercase tracking-wider ink-soft hover:ink-main cursor-pointer"
+                  className="font-mono text-xs font-bold uppercase tracking-wider tm-soft hover:tm-ink cursor-pointer"
                 >
-                  Limpar
+                  [Limpar]
                 </button>
                 <button
                   type="submit"
                   disabled={!userSentence.trim() || loadingSentence}
                   className="tm-btn-solid px-4 py-2.5 text-xs"
                 >
-                  {loadingSentence ? (
-                    <>
-                      <PixelXpStar size={14} className="animate-pixel-bob" />
-                      <span>Analisando...</span>
-                    </>
-                  ) : (
-                    <span>Corrigir Frase →</span>
-                  )}
+                  <span>
+                    {loadingSentence ? 'Analisando...' : 'Corrigir Frase →'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -597,22 +577,20 @@ export default function AiTutorDrawer({
                     className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 ${
                       sentenceFeedback.verdict === 'excellent'
                         ? 'bg-[#16A34A] text-[#0A0A0A]'
-                        : sentenceFeedback.verdict === 'good'
-                        ? 'bg-[#3B82F6] text-white'
-                        : 'bg-[#FFC421] text-[#0A0A0A]'
+                        : 'bg-[#B11226] text-[#F2F2EC]'
                     }`}
                   >
                     {sentenceFeedback.verdict === 'excellent' ? (
-                      <PixelCheck size={12} />
+                      <TmCheck size={12} />
                     ) : (
-                      <PixelAlert size={12} />
+                      <TmAlert size={12} />
                     )}
                     <span>{sentenceFeedback.scoreLabel}</span>
                   </span>
-                  <span className="font-mono text-[10px] uppercase ink-soft">
+                  <span className="font-mono text-[10px] uppercase tm-soft">
                     {sentenceFeedback.source === 'gemini'
                       ? 'Gemini API'
-                      : 'Guia Local'}
+                      : 'Motor Local'}
                   </span>
                 </div>
 
@@ -622,7 +600,7 @@ export default function AiTutorDrawer({
                     Versão Corrigida
                   </p>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-study font-bold text-sm ink-main">
+                    <p className="font-study font-bold text-sm tm-ink">
                       {sentenceFeedback.corrected}
                     </p>
                     <button
@@ -635,18 +613,18 @@ export default function AiTutorDrawer({
                       className="tm-btn-emerald w-8 h-8 shrink-0"
                       title="Ouvir frase corrigida"
                     >
-                      <PixelSpeaker size={13} />
+                      <TmSpeaker size={13} />
                     </button>
                   </div>
                 </div>
 
                 {/* Natural */}
-                <div className="border border-[#3B82F6] bg-[#DBEAFE] dark:bg-[#111E36] p-3">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1E3A8A] dark:text-[#93C5FD] mb-1">
+                <div className="border border-rule-strong bg-[var(--tm-raised)] p-3">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider tm-muted mb-1">
                     Versão Mais Natural (Nativo)
                   </p>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-study font-bold text-sm ink-main">
+                    <p className="font-study font-bold text-sm tm-ink">
                       {sentenceFeedback.naturalVersion}
                     </p>
                     <button
@@ -659,29 +637,29 @@ export default function AiTutorDrawer({
                       className="tm-btn-solid w-8 h-8 shrink-0"
                       title="Ouvir versão natural"
                     >
-                      <PixelSpeaker size={13} />
+                      <TmSpeaker size={13} />
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft">
-                    Explicação dos ajustes
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider tm-soft">
+                    Análise dos ajustes
                   </p>
-                  <p className="font-study text-sm ink-body leading-relaxed">
+                  <p className="font-study text-sm tm-body leading-relaxed">
                     {sentenceFeedback.explanation}
                   </p>
                 </div>
 
                 {sentenceFeedback.tips && sentenceFeedback.tips.length > 0 && (
-                  <div className="pt-2 border-t border-rule-subtle space-y-2">
+                  <div className="pt-2 border-t border-rule-subtle space-y-1.5">
                     {sentenceFeedback.tips.map((tip, i) => (
                       <p
                         key={i}
-                        className="font-study text-xs sm:text-sm ink-muted flex items-start gap-2"
+                        className="font-study text-xs sm:text-sm tm-muted"
                       >
-                        <PixelBulb size={15} className="mt-0.5 shrink-0" />
-                        <span>{tip}</span>
+                        <span className="font-mono tm-crimson mr-1.5">—</span>
+                        {tip}
                       </p>
                     ))}
                   </div>

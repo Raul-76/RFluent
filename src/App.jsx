@@ -15,7 +15,7 @@ import LearningPath from './components/LearningPath';
 import LessonView from './components/LessonView';
 import AiTutorDrawer from './components/AiTutorDrawer';
 import SettingsModal from './components/SettingsModal';
-import { PixelGuideNPC, RFluentLogo } from './components/PixelIcons';
+import { RFluentWordmark } from './components/TextmodeIcons';
 
 export default function App() {
   const [appState, setAppState] = useState(() => loadAppState());
@@ -47,14 +47,6 @@ export default function App() {
 
   const activeTrack = TRACKS_MAP[appState.activeTrack] || TRACKS[0];
   const selectedBiome = appState.selectedBiome?.[activeTrack.id] || 'A1';
-
-  const visualBiome = useMemo(() => {
-    if (activeLesson?.unit?.cefr) return activeLesson.unit.cefr;
-    if (activeTrack.hasCefrBiomes && selectedBiome !== 'ALL') {
-      return selectedBiome;
-    }
-    return 'A1';
-  }, [activeLesson, activeTrack.hasCefrBiomes, selectedBiome]);
 
   const hasApiKey = Boolean(getEffectiveApiKey(appState.settings.geminiApiKey));
 
@@ -261,16 +253,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-textmode-canvas tm-ambient-stage flex flex-col">
-      {/* Subtle Ambient Lava-Field Glow Layer (disabled under prefers-reduced-motion) */}
-      <div className="tm-ambient-glow" aria-hidden="true">
-        <div className="tm-glow-orb tm-glow-orb-crimson -top-32 right-[-6rem] w-[420px] h-[420px]" />
-        <div
-          className="tm-glow-orb tm-glow-orb-indigo bottom-10 left-[-8rem] w-[460px] h-[460px]"
-          style={{ animationDelay: '-10s' }}
-        />
-      </div>
-
+    <div className="min-h-screen bg-[var(--tm-bg)] text-[var(--tm-ink)] flex flex-col">
       {/* Mobile Flat 1px Bottom Rail */}
       <Sidebar
         activeTrack={activeTrack.id}
@@ -290,7 +273,6 @@ export default function App() {
         streak={appState.streak}
         heartsEnabled={appState.heartsEnabled}
         hearts={appState.hearts}
-        maxHearts={appState.maxHearts}
         onToggleHearts={handleToggleHearts}
         theme={appState.settings.theme}
         onToggleTheme={() =>
@@ -308,7 +290,7 @@ export default function App() {
         onOpenAiTutor={() => openAiTutor('chat')}
       />
 
-      <main className="relative z-10 flex-1">
+      <main className="flex-1">
         {activeLesson ? (
           <LessonView
             track={activeTrack}
@@ -335,7 +317,6 @@ export default function App() {
           <LearningPath
             track={activeTrack}
             selectedBiome={selectedBiome}
-            visualBiome={visualBiome}
             theme={appState.settings.theme}
             onSelectBiome={handleSelectBiome}
             progress={appState.progress}
@@ -346,35 +327,36 @@ export default function App() {
             heartsEnabled={appState.heartsEnabled}
             onToggleHearts={handleToggleHearts}
             hasApiKey={hasApiKey}
+            settings={appState.settings}
           />
         )}
       </main>
 
-      {/* Architectural Ledger Footer (1px Grid + Dashed Column Headings) */}
+      {/* Editorial Ledger Footer with Dashed Column Headings & Monumental Mark */}
       {!activeLesson && (
-        <footer className="relative z-10 mt-6 border-t border-rule bg-[var(--rf-canvas)] pb-20 lg:pb-0">
-          <div className="max-w-6xl mx-auto px-3 sm:px-6 py-10">
+        <footer className="border-t border-rule bg-[var(--tm-bg)] pb-20 lg:pb-0">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
             <div className="tm-matrix grid-cols-1 md:grid-cols-12">
-              {/* Brand Ledger Cell */}
-              <div className="md:col-span-5 tm-matrix-cell p-5 sm:p-6 flex flex-col justify-between gap-4">
-                <div className="space-y-3">
-                  <RFluentLogo size="sm" />
-                  <p className="font-study text-xs sm:text-sm ink-muted leading-relaxed max-w-sm">
-                    Plataforma interativa de inglês CEFR A1–B2 com console 16-bit, pronúncia nativa en-US e Tutor IA contextual.
+              {/* Brand Statement */}
+              <div className="md:col-span-5 tm-cell p-6 flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <RFluentWordmark />
+                  <p className="font-study text-sm tm-muted leading-relaxed max-w-sm">
+                    Estúdio interativo de fluência em inglês baseado no padrão CEFR (A1–B2), síntese de pronúncia en-US e análise contextual com IA.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
+                <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] tm-soft">
                   <span className="tm-live-dot" aria-hidden="true" />
                   <span>
                     {hasApiKey
-                      ? 'GEMINI API CONECTADA • SAVE LOCAL'
-                      : 'MODO LOCAL ATIVO • ZERO CADASTRO'}
+                      ? 'GEMINI API CONECTADA // SAVE LOCAL'
+                      : 'MOTOR LOCAL ATIVO // PRIVACIDADE TOTAL'}
                   </span>
                 </div>
               </div>
 
-              {/* Tracks Ledger Cell */}
-              <div className="md:col-span-3 tm-matrix-cell p-5 sm:p-6">
+              {/* Track Index */}
+              <div className="md:col-span-3 tm-cell p-6">
                 <h4 className="tm-dashed-heading">Trilhas CEFR</h4>
                 <ul className="space-y-1">
                   {TRACKS.map((t) => (
@@ -382,7 +364,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleSelectTrack(t.id)}
-                        className="w-full py-1.5 px-2 -mx-2 flex items-center justify-between font-mono text-xs uppercase tracking-wider ink-body hover:bg-[var(--rf-invert-bg)] hover:text-[var(--rf-invert-ink)] transition-colors duration-120 cursor-pointer"
+                        className="w-full py-2 px-2 -mx-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] tm-body hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
                       >
                         <span>
                           0{t.slotNumber} / {t.shortName}
@@ -394,61 +376,71 @@ export default function App() {
                 </ul>
               </div>
 
-              {/* Sources & System Cell */}
-              <div className="md:col-span-4 tm-matrix-cell p-5 sm:p-6 flex flex-col justify-between gap-4">
+              {/* Sources & System */}
+              <div className="md:col-span-4 tm-cell p-6 flex flex-col justify-between gap-5">
                 <div>
-                  <h4 className="tm-dashed-heading">Fontes & Sistema</h4>
-                  <p className="font-study text-xs ink-muted leading-relaxed">
-                    Baseado em Oxford 3000™ / 5000™, Cambridge English Vocabulary Profile (EVP) e PHaVE List.
-                  </p>
+                  <h4 className="tm-dashed-heading">Corpora & Sistema</h4>
+                  <ul className="space-y-1.5 font-mono text-[11px] tm-muted">
+                    <li>— Oxford 3000™ &amp; Oxford 5000™</li>
+                    <li>— Cambridge English Vocabulary Profile</li>
+                    <li>— PHaVE List (Garnier &amp; Schmitt)</li>
+                  </ul>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(true)}
-                    className="tm-btn px-3.5 py-2 text-[11px]"
+                    className="tm-btn px-4 py-2 text-[11px]"
                   >
-                    <span>Configurar API / Save</span>
+                    <span>Configurações / API</span>
                     <span aria-hidden="true">↗</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] ink-soft">
-              <span>RFLUENT // 16-BIT ENGLISH LEARNING SYSTEM</span>
-              <span>CEFR A1 — A2 — B1 — B2</span>
+            {/* Monumental Subtle Footer Signature */}
+            <div className="pt-4 border-t border-rule-subtle flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <p
+                className="font-mono text-4xl sm:text-6xl font-bold tracking-[0.18em] leading-none opacity-15 select-none"
+                aria-hidden="true"
+              >
+                RFLUENT
+              </p>
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] tm-soft flex flex-wrap gap-x-5 gap-y-1">
+                <span>TEXTMODE ENGLISH STUDIO</span>
+                <span>CEFR A1 · A2 · B1 · B2</span>
+                <span>EN-US AUDIO</span>
+              </div>
             </div>
           </div>
         </footer>
       )}
 
-      {/* Floating Sharp Textmode NPC Guia Button (visible in practice or quick access) */}
-      {!aiOpen && (
+      {/* Floating Sharp Tutor IA Quick Trigger (only inside active lesson views) */}
+      {activeLesson && !aiOpen && (
         <button
           type="button"
           onClick={() => openAiTutor('chat')}
-          aria-label="Falar com o NPC Guia (Tutor de IA)"
-          title="Falar com o NPC Guia (Tutor de IA)"
-          className={`fixed right-4 sm:right-6 z-30 tm-btn-solid px-3 py-2 text-xs ${
+          aria-label="Abrir Tutor IA"
+          title="Abrir Tutor IA Contextual"
+          className={`fixed right-4 sm:right-6 z-30 tm-btn-solid px-4 py-2.5 text-xs ${
             liveLessonMeta.stage === 'practice'
               ? 'bottom-36 lg:bottom-24'
               : 'bottom-20 lg:bottom-6'
           }`}
         >
-          <span className="w-6 h-6 border border-current bg-[#141D47] flex items-center justify-center overflow-hidden">
-            <PixelGuideNPC size={24} />
-          </span>
-          <span className="hidden sm:inline">NPC Guia</span>
           <span
             className={`w-1.5 h-1.5 ${
               hasApiKey ? 'bg-[#22C55E]' : 'bg-[#EF4960]'
             }`}
           />
+          <span>Tutor IA</span>
+          <span aria-hidden="true">↗</span>
         </button>
       )}
 
-      {/* NPC Guia Contextual AI Drawer */}
+      {/* Contextual AI Tutor Drawer */}
       <AiTutorDrawer
         isOpen={aiOpen}
         initialTab={aiTab}

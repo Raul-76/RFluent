@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { speakEnglish } from '../../utils/speech';
-import { PixelSpeaker } from '../PixelIcons';
+import { TmSpeaker } from '../TextmodeIcons';
 
 export default function MultipleChoice({
   exercise,
@@ -39,8 +39,8 @@ export default function MultipleChoice({
                       ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
                       : 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
                     : selectedOption
-                    ? 'bg-[#FFC421] text-[#0A0A0A] border-[#FFC421]'
-                    : 'bg-transparent ink-soft border-dashed border-rule'
+                    ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-rule-strong'
+                    : 'bg-transparent tm-soft border-dashed border-rule'
                 }`}
               >
                 {selectedOption || '______'}
@@ -55,10 +55,10 @@ export default function MultipleChoice({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <span className="tm-chip px-2.5 py-1 ink-muted">
+        <span className="tm-chip px-2.5 py-1 tm-muted">
           [01] Múltipla Escolha
         </span>
-        <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
+        <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
           {exercise.prompt}
         </h3>
       </div>
@@ -75,10 +75,10 @@ export default function MultipleChoice({
               title="Ouvir frase em inglês"
               aria-label="Ouvir frase em inglês"
             >
-              <PixelSpeaker size={18} />
+              <TmSpeaker size={16} />
             </button>
           )}
-          <p className="font-study text-base sm:text-lg font-bold ink-main leading-relaxed">
+          <p className="font-study text-base sm:text-lg font-bold tm-ink leading-relaxed">
             {renderSentence(exercise.sentence)}
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function MultipleChoice({
               slotStyle =
                 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake';
             } else {
-              slotStyle = 'tm-subpanel ink-soft opacity-50';
+              slotStyle = 'tm-subpanel tm-soft opacity-45';
             }
           } else if (isSelected) {
             slotStyle = 'tm-slot tm-slot-active';
@@ -120,7 +120,7 @@ export default function MultipleChoice({
                     ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
                     : isChecked && isSelected && !isCorrectOption
                     ? 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
-                    : 'bg-[var(--rf-card-sub)] ink-main'
+                    : 'bg-[var(--tm-raised)] tm-ink'
                 }`}
               >
                 {idx + 1}

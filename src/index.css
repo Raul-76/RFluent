@@ -3,181 +3,133 @@
 @tailwind utilities;
 
 /* ============================================================================
- * RFLUENT DESIGN SYSTEM — "SWISS TEXTMODE × EMBEDDED 16-BIT CONSOLE"
- * 100% Autoral • Dark-First Obsidian (#0A0A0A) & Bone Paper (#F2F2EC)
- * Preserved 16-Bit Hero Console Stage + Sharp 1px Architectural Grids
+ * RFLUENT // TEXTMODE ENGLISH STUDIO
+ * 100% Original Swiss Brutalist Textmode Design System
+ * Zero Box-Shadows • Sharp 0px Geometry • 1px Shared Rules • Binary Polarity
  * ========================================================================== */
 
 :root {
-  /* Light Mode — Bone Paper Inversion */
-  --rf-canvas: #F2F2EC;
-  --rf-canvas-alt: #E9E9E1;
-  --rf-card: #FFFFFF;
-  --rf-card-sub: #ECECE4;
-  --rf-card-hover: #E5E5DC;
+  /* Light Polarity — Bone Paper Primary, Obsidian Inverted Bands */
+  --tm-bg: #F2F2EC;
+  --tm-surface: #FFFFFF;
+  --tm-raised: #E8E8DF;
+  --tm-hover: #E0E0D6;
 
-  --rf-ink: #0A0A0A;
-  --rf-ink-body: #262624;
-  --rf-ink-muted: #5A5A56;
-  --rf-ink-soft: #6F6F69;
+  --tm-ink: #0A0A0A;
+  --tm-body: #272724;
+  --tm-muted: #5A5A56;
+  --tm-soft: #70706A;
 
-  --rf-rule-strong: #0A0A0A;
-  --rf-rule: #5A5A56;
-  --rf-rule-subtle: #D0D0C6;
+  --tm-rule-strong: #0A0A0A;
+  --tm-rule: #5A5A56;
+  --tm-rule-subtle: #CECEC4;
 
-  --rf-invert-bg: #0A0A0A;
-  --rf-invert-ink: #F2F2EC;
-  --rf-invert-muted: #B8B8B0;
+  /* Inverted Band Polarity */
+  --tm-inv-bg: #0A0A0A;
+  --tm-inv-surface: #121211;
+  --tm-inv-ink: #F2F2EC;
+  --tm-inv-body: #D8D8D2;
+  --tm-inv-muted: #9A9A95;
+  --tm-inv-rule: #5A5A56;
+  --tm-inv-rule-subtle: #292927;
 
-  --rf-crimson: #B11226;
-  --rf-crimson-text: #B11226;
-  --rf-gold: #FFC421;
-  --rf-emerald: #15803D;
+  /* Surgical Crimson Signal & Semantic Feedback */
+  --tm-crimson: #B11226;
+  --tm-crimson-text: #B11226;
+  --tm-success: #15803D;
 
-  /* Preserved Embedded 16-Bit Console Screen Tokens */
-  --rf-console-bg: #050814;
-  --rf-console-ring: #2D3F80;
-  --rf-console-lift: #141D47;
-  --rf-console-text: #F5F7FF;
-  --rf-console-muted: #9EB1DE;
-
-  --rf-input-bg: #FFFFFF;
-  --rf-input-border: #0A0A0A;
-  --rf-input-text: #0A0A0A;
-  --rf-input-placeholder: #73736D;
-
-  --rf-dot-matrix: rgba(10, 10, 10, 0.08);
+  --tm-input-bg: #FFFFFF;
+  --tm-input-border: #0A0A0A;
+  --tm-input-text: #0A0A0A;
+  --tm-input-placeholder: #73736D;
 }
 
 .dark {
-  /* Dark Mode — Obsidian Monochrome (Default) */
-  --rf-canvas: #0A0A0A;
-  --rf-canvas-alt: #101010;
-  --rf-card: #101010;
-  --rf-card-sub: #171717;
-  --rf-card-hover: #1C1C1B;
+  /* Dark Polarity (Default) — Obsidian Primary, Bone Paper Inverted Bands */
+  --tm-bg: #0A0A0A;
+  --tm-surface: #101010;
+  --tm-raised: #171717;
+  --tm-hover: #1E1E1D;
 
-  --rf-ink: #F2F2EC;
-  --rf-ink-body: #D8D8D2;
-  --rf-ink-muted: #9A9A95;
-  --rf-ink-soft: #787872;
+  --tm-ink: #F2F2EC;
+  --tm-body: #D8D8D2;
+  --tm-muted: #9A9A95;
+  --tm-soft: #70706A;
 
-  --rf-rule-strong: #F2F2EC;
-  --rf-rule: #5A5A56;
-  --rf-rule-subtle: #292927;
+  --tm-rule-strong: #F2F2EC;
+  --tm-rule: #5A5A56;
+  --tm-rule-subtle: #292927;
 
-  --rf-invert-bg: #F2F2EC;
-  --rf-invert-ink: #0A0A0A;
-  --rf-invert-muted: #42423E;
+  /* Inverted Band Polarity (Bone Paper) */
+  --tm-inv-bg: #F2F2EC;
+  --tm-inv-surface: #E8E8DF;
+  --tm-inv-ink: #0A0A0A;
+  --tm-inv-body: #2B2B28;
+  --tm-inv-muted: #5A5A56;
+  --tm-inv-rule: #5A5A56;
+  --tm-inv-rule-subtle: #C9C9BF;
 
-  --rf-crimson: #B11226;
-  --rf-crimson-text: #EF4960;
-  --rf-gold: #FFC421;
-  --rf-emerald: #22C55E;
+  /* Surgical Crimson Signal & Semantic Feedback */
+  --tm-crimson: #B11226;
+  --tm-crimson-text: #EF4960;
+  --tm-success: #22C55E;
 
-  /* Preserved Embedded 16-Bit Console Screen Tokens */
-  --rf-console-bg: #050814;
-  --rf-console-ring: #2D3F80;
-  --rf-console-lift: #0E1638;
-  --rf-console-text: #F5F7FF;
-  --rf-console-muted: #9EB1DE;
-
-  --rf-input-bg: #0A0A0A;
-  --rf-input-border: #5A5A56;
-  --rf-input-text: #F2F2EC;
-  --rf-input-placeholder: #6E6E68;
-
-  --rf-dot-matrix: rgba(242, 242, 236, 0.06);
+  --tm-input-bg: #0A0A0A;
+  --tm-input-border: #5A5A56;
+  --tm-input-text: #F2F2EC;
+  --tm-input-placeholder: #6E6E68;
 }
 
 @layer base {
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
-    background-color: var(--rf-canvas);
-    color: var(--rf-ink);
+    background-color: var(--tm-bg);
+    color: var(--tm-ink);
   }
 
   body {
     overflow-x: hidden;
     text-rendering: optimizeLegibility;
-    background-color: var(--rf-canvas);
-    color: var(--rf-ink);
-  }
-
-  img,
-  svg.pixel-art {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+    background-color: var(--tm-bg);
+    color: var(--tm-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--rf-rule-strong);
+    outline: 2px solid var(--tm-rule-strong);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   /* ==========================================================================
-   * 1. ARCHITECTURAL TEXTMODE CANVAS & SUBTLE AMBIENT LAVA GLOW
+   * 1. AMBIENT CRIMSON LAVA ORBS (Pure CSS, Zero Shadows, Reduced-Motion Safe)
    * ======================================================================== */
-  .bg-textmode-canvas {
-    position: relative;
-    background-color: var(--rf-canvas);
-    color: var(--rf-ink);
-    background-image: radial-gradient(var(--rf-dot-matrix) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .tm-ambient-stage {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .tm-ambient-glow {
+  .tm-lava-orb {
     pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-  }
-
-  .tm-glow-orb {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(88px);
-    opacity: 0.22;
-    animation: tm-drift 24s ease-in-out infinite;
+    filter: blur(76px);
+    animation: tm-drift 22s ease-in-out infinite;
   }
 
-  .dark .tm-glow-orb-crimson {
-    background: radial-gradient(circle, #B11226 0%, transparent 70%);
+  .tm-lava-dark {
+    background: radial-gradient(circle, rgba(177, 18, 38, 0.42) 0%, rgba(177, 18, 38, 0.12) 45%, transparent 72%);
     mix-blend-mode: screen;
   }
 
-  .tm-glow-orb-crimson {
-    background: radial-gradient(circle, rgba(177, 18, 38, 0.28) 0%, transparent 72%);
-    opacity: 0.14;
-  }
-
-  .dark .tm-glow-orb-indigo {
-    background: radial-gradient(circle, #1E3A8A 0%, transparent 70%);
-    mix-blend-mode: screen;
-    opacity: 0.18;
-  }
-
-  .tm-glow-orb-indigo {
-    background: radial-gradient(circle, rgba(28, 132, 214, 0.16) 0%, transparent 72%);
-    opacity: 0.1;
+  .tm-lava-light {
+    background: radial-gradient(circle, rgba(177, 18, 38, 0.22) 0%, rgba(177, 18, 38, 0.06) 45%, transparent 72%);
+    mix-blend-mode: multiply;
   }
 
   /* ==========================================================================
-   * 2. FIXED 60PX ARCHITECTURAL HEADER RAIL (1px Rules + Polarity Flip)
+   * 2. FIXED 60PX HEADER RAIL & BINARY POLARITY CELLS
    * ======================================================================== */
   .tm-topbar {
     background-color: rgba(242, 242, 236, 0.94);
-    border-bottom: 1px solid var(--rf-rule);
-    color: var(--rf-ink);
+    border-bottom: 1px solid var(--tm-rule);
+    color: var(--tm-ink);
     backdrop-filter: blur(8px);
   }
 
@@ -186,289 +138,158 @@
   }
 
   .tm-nav-cell {
-    @apply inline-flex items-center justify-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] select-none cursor-pointer;
-    color: var(--rf-ink-muted);
+    @apply inline-flex items-center justify-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] select-none cursor-pointer;
+    color: var(--tm-muted);
     background-color: transparent;
-    border-right: 1px solid var(--rf-rule-subtle);
+    border-right: 1px solid var(--tm-rule-subtle);
     transition: background-color 120ms ease, color 120ms ease;
   }
 
-  .tm-nav-cell:hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-  }
-
+  .tm-nav-cell:hover,
   .tm-nav-cell-active {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
   }
 
   .tm-icon-cell {
     @apply inline-flex items-center justify-center cursor-pointer select-none;
-    color: var(--rf-ink);
+    color: var(--tm-ink);
     background-color: transparent;
-    border-left: 1px solid var(--rf-rule-subtle);
+    border-left: 1px solid var(--tm-rule-subtle);
     transition: background-color 120ms ease, color 120ms ease;
   }
 
   .tm-icon-cell:hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
   }
 
   /* ==========================================================================
-   * 3. PRESERVED EMBEDDED 16-BIT CONSOLE SCREEN (100% Intact Visual Identity!)
-   * ======================================================================== */
-  .console-screen {
-    position: relative;
-    background-color: var(--rf-console-bg);
-    color: var(--rf-console-text);
-    border-radius: 24px;
-    border: 3px solid #050918;
-    box-shadow:
-      0 0 0 4px var(--rf-canvas),
-      0 0 0 6.5px var(--rf-console-ring),
-      inset 0 0 0 1px rgba(145, 185, 255, 0.22);
-    overflow: hidden;
-  }
-
-  .console-screen::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 20;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      rgba(210, 230, 255, 0.03) 0px,
-      rgba(210, 230, 255, 0.03) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.4);
-  }
-
-  .console-hud-pill {
-    background-color: rgba(10, 15, 41, 0.86);
-    border: 2px solid rgba(155, 176, 224, 0.28);
-    border-radius: 10px;
-    color: #EDF2FF;
-  }
-
-  /* 3D Arcade Push-Button (Preserved for inside the 16-Bit Hero Console!) */
-  .btn-arcade {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-wider select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
-    border-radius: 12px;
-    border: 2.5px solid #050918;
-    box-shadow: 0 5px 0 var(--btn-edge, #C48208), 0 5px 0 2.5px #050918;
-    transition: transform 65ms steps(2), box-shadow 65ms steps(2), filter 65ms steps(2);
-  }
-
-  .btn-arcade:not(:disabled):hover {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
-    box-shadow: 0 6px 0 var(--btn-edge, #C48208), 0 6px 0 2.5px #050918;
-  }
-
-  .btn-arcade:not(:disabled):active {
-    transform: translateY(5px);
-    box-shadow: 0 0 0 var(--btn-edge, #C48208), 0 0 0 2.5px #050918;
-  }
-
-  .btn-gold {
-    background-color: #FFC421;
-    color: #0F172E;
-    --btn-edge: #C48208;
-  }
-  .btn-green {
-    background-color: #22A046;
-    color: #FFFFFF;
-    --btn-edge: #12632A;
-  }
-  .btn-blue {
-    background-color: #1C84D6;
-    color: #FFFFFF;
-    --btn-edge: #0E518A;
-  }
-  .btn-purple {
-    background-color: #8B3DFF;
-    color: #FFFFFF;
-    --btn-edge: #591EB3;
-  }
-  .btn-console-ghost {
-    background-color: #141D47;
-    color: #EDF2FF;
-    border-color: rgba(155, 176, 224, 0.45);
-    --btn-edge: #080D24;
-  }
-
-  /* ==========================================================================
-   * 4. SWISS TEXTMODE ARCHITECTURAL FRAMES, MATRICES & INVERSIONS (Zero Shadow)
+   * 3. ARCHITECTURAL FRAMES, MATRICES & FULL-BAND POLARITY INVERSIONS
    * ======================================================================== */
   .tm-frame {
     position: relative;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule-strong);
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule-strong);
     border-radius: 0px;
   }
 
   .tm-panel {
     position: relative;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule);
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule);
     border-radius: 0px;
   }
 
   .tm-subpanel {
-    background-color: var(--rf-card-sub);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule-subtle);
+    background-color: var(--tm-raised);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule-subtle);
     border-radius: 0px;
   }
 
   .tm-callout {
-    background-color: var(--rf-card-sub);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule);
-    border-left: 3px solid var(--rf-gold);
+    background-color: var(--tm-raised);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule);
+    border-left: 3px solid var(--tm-crimson);
     border-radius: 0px;
   }
 
-  /* Dramatic Full-Section Polarity Inversion (inspired by extension.textmode.art) */
-  .tm-inverted {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-    border: 1px solid var(--rf-rule-strong);
-    border-radius: 0px;
+  /* Full-Width Dramatic Polarity Band (#F2F2EC in Dark / #0A0A0A in Light) */
+  .tm-band-inverted {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+    border-top: 1px solid var(--tm-rule);
+    border-bottom: 1px solid var(--tm-rule);
   }
 
-  /* Shared-Border Architectural Matrix Container */
+  /* Shared-Border Architectural Matrix (Zero Double-Borders) */
   .tm-matrix {
     display: grid;
     gap: 1px;
-    background-color: var(--rf-rule);
-    border: 1px solid var(--rf-rule-strong);
+    background-color: var(--tm-rule);
+    border: 1px solid var(--tm-rule-strong);
   }
 
   .tm-matrix-subtle {
     display: grid;
     gap: 1px;
-    background-color: var(--rf-rule-subtle);
-    border: 1px solid var(--rf-rule);
+    background-color: var(--tm-rule-subtle);
+    border: 1px solid var(--tm-rule);
   }
 
-  .tm-matrix-cell {
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
+  .tm-matrix-inv {
+    display: grid;
+    gap: 1px;
+    background-color: var(--tm-inv-rule);
+    border: 1px solid var(--tm-inv-ink);
+  }
+
+  .tm-cell {
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
     transition: background-color 120ms ease, color 120ms ease;
   }
 
-  /* Interactive Flat Slot (Exercises, Biome Tabs, Voice Speeds) */
-  .tm-slot {
-    position: relative;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule);
-    border-radius: 0px;
-    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-  }
-
-  .tm-slot:hover:not(:disabled) {
-    background-color: var(--rf-card-hover);
-    border-color: var(--rf-rule-strong);
-  }
-
-  .tm-slot-active {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-    border-color: var(--rf-rule-strong);
-  }
-
-  .tm-slot-active:hover:not(:disabled) {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
+  .tm-cell-inv {
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+    transition: background-color 120ms ease, color 120ms ease;
   }
 
   /* ==========================================================================
-   * 5. BINARY POLARITY-FLIP BUTTONS (120ms Snap, Sharp 0px, Zero Shadow)
+   * 4. BINARY POLARITY-FLIP BUTTONS (120ms Instant Snap)
    * ======================================================================== */
   .tm-btn {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
-    border: 1px solid var(--rf-rule-strong);
+    border: 1px solid var(--tm-rule-strong);
     background-color: transparent;
-    color: var(--rf-ink);
+    color: var(--tm-ink);
     transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
   }
 
   .tm-btn:not(:disabled):hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
   }
 
   .tm-btn-solid {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
-    border: 1px solid var(--rf-rule-strong);
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
+    border: 1px solid var(--tm-rule-strong);
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
     transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
   }
 
   .tm-btn-solid:not(:disabled):hover {
     background-color: transparent;
-    color: var(--rf-ink);
+    color: var(--tm-ink);
   }
 
   .tm-btn-ghost {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-medium uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
-    border: 1px solid var(--rf-rule);
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
+    border: 1px solid var(--tm-rule);
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
     transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
   }
 
   .tm-btn-ghost:not(:disabled):hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-    border-color: var(--rf-rule-strong);
-  }
-
-  .tm-btn-gold {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
-    border-radius: 0px;
-    border: 1px solid #FFC421;
-    background-color: #FFC421;
-    color: #0A0A0A;
-    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-  }
-
-  .tm-btn-gold:not(:disabled):hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-    border-color: var(--rf-rule-strong);
-  }
-
-  .tm-btn-emerald {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
-    border-radius: 0px;
-    border: 1px solid #16A34A;
-    background-color: #16A34A;
-    color: #0A0A0A;
-    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-  }
-
-  .tm-btn-emerald:not(:disabled):hover {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-    border-color: var(--rf-rule-strong);
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+    border-color: var(--tm-rule-strong);
   }
 
   .tm-btn-crimson {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
     border: 1px solid #EF4960;
     background-color: #B11226;
@@ -481,42 +302,135 @@
     color: #0A0A0A;
   }
 
-  /* Inverted-Section Buttons (for inside .tm-inverted blocks) */
-  .tm-btn-on-invert-solid {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer;
+  .tm-btn-emerald {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
-    border: 1px solid var(--rf-invert-ink);
-    background-color: var(--rf-invert-ink);
-    color: var(--rf-invert-bg);
+    border: 1px solid #16A34A;
+    background-color: #16A34A;
+    color: #0A0A0A;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-emerald:not(:disabled):hover {
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+    border-color: var(--tm-rule-strong);
+  }
+
+  /* Buttons Inside Full-Bleed Inverted Sections */
+  .tm-btn-inv-solid {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid var(--tm-inv-ink);
+    background-color: var(--tm-inv-ink);
+    color: var(--tm-inv-bg);
     transition: background-color 120ms ease, color 120ms ease;
   }
 
-  .tm-btn-on-invert-solid:hover {
+  .tm-btn-inv-solid:not(:disabled):hover {
     background-color: transparent;
-    color: var(--rf-invert-ink);
+    color: var(--tm-inv-ink);
   }
 
-  .tm-btn-on-invert-outline {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer;
+  .tm-btn-inv-outline {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed;
     border-radius: 0px;
-    border: 1px solid var(--rf-invert-ink);
+    border: 1px solid var(--tm-inv-ink);
     background-color: transparent;
-    color: var(--rf-invert-ink);
+    color: var(--tm-inv-ink);
     transition: background-color 120ms ease, color 120ms ease;
   }
 
-  .tm-btn-on-invert-outline:hover {
-    background-color: var(--rf-invert-ink);
-    color: var(--rf-invert-bg);
+  .tm-btn-inv-outline:not(:disabled):hover {
+    background-color: var(--tm-inv-ink);
+    color: var(--tm-inv-bg);
   }
 
   /* ==========================================================================
-   * 6. BADGES, CHIPS, KEYCAPS, WORD TILES, SEGMENTED TRACK & INPUTS
+   * 5. INTERACTIVE EXERCISE SLOTS, WORD TILES, KEYCAPS & INPUTS
    * ======================================================================== */
-  .eyebrow-tag {
-    @apply inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em];
+  .tm-slot {
+    position: relative;
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule);
+    border-radius: 0px;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
   }
 
+  .tm-slot:hover:not(:disabled) {
+    background-color: var(--tm-hover);
+    border-color: var(--tm-rule-strong);
+  }
+
+  .tm-slot-active {
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+    border-color: var(--tm-rule-strong);
+  }
+
+  .tm-slot-active:hover:not(:disabled) {
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+  }
+
+  .tm-word-tile {
+    @apply relative font-mono font-semibold select-none cursor-pointer;
+    border-radius: 0px;
+    background-color: var(--tm-surface);
+    color: var(--tm-ink);
+    border: 1px solid var(--tm-rule-strong);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-word-tile:hover:not(:disabled) {
+    background-color: var(--tm-inv-bg);
+    color: var(--tm-inv-ink);
+  }
+
+  .tm-keycap {
+    @apply inline-flex items-center justify-center font-mono text-xs font-bold shrink-0;
+    border-radius: 0px;
+    border: 1px solid var(--tm-rule);
+  }
+
+  .tm-input {
+    border-radius: 0px;
+    background-color: var(--tm-input-bg);
+    border: 1px solid var(--tm-input-border);
+    color: var(--tm-input-text);
+    transition: border-color 120ms ease;
+  }
+
+  .tm-input::placeholder {
+    color: var(--tm-input-placeholder);
+  }
+
+  .tm-input:focus {
+    outline: none;
+    border-color: var(--tm-rule-strong);
+    box-shadow: inset 0 0 0 1px var(--tm-rule-strong);
+  }
+
+  .tm-input-inv {
+    border-radius: 0px;
+    background-color: transparent;
+    border: 1px solid var(--tm-inv-ink);
+    color: var(--tm-inv-ink);
+  }
+
+  .tm-input-inv::placeholder {
+    color: var(--tm-inv-muted);
+  }
+
+  .tm-input-inv:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--tm-inv-ink);
+  }
+
+  /* ==========================================================================
+   * 6. MICRO-MOTIFS & TYPOGRAPHIC HELPERS
+   * ======================================================================== */
   .tm-live-dot {
     display: inline-block;
     width: 7px;
@@ -526,118 +440,44 @@
   }
 
   .tm-chip {
-    @apply inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em];
+    @apply inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em];
     border-radius: 0px;
-    border: 1px solid var(--rf-rule);
+    border: 1px solid var(--tm-rule);
   }
 
   .tm-dashed-heading {
-    @apply font-mono text-[11px] font-bold uppercase tracking-[0.12em] pb-2 mb-3;
-    border-bottom: 1px dashed var(--rf-rule);
-    color: var(--rf-ink-muted);
+    @apply font-mono text-[11px] font-bold uppercase tracking-[0.14em] pb-2 mb-3;
+    border-bottom: 1px dashed var(--tm-rule);
+    color: var(--tm-muted);
   }
 
-  /* Segmented Progress Track (Preserved inside Hero Console + Sharp Flat outside) */
-  .seg-track {
-    background-color: var(--rf-card-sub);
-    border: 1px solid var(--rf-rule);
-    border-radius: 0px;
-    overflow: hidden;
-  }
-
-  .console-screen .seg-track {
-    background-color: #131B42;
-    border: 2px solid rgba(155, 176, 224, 0.35);
-    border-radius: 8px;
-  }
-
-  .seg-fill {
-    height: 100%;
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.18) 0px,
-      rgba(255, 255, 255, 0.18) 2px,
-      transparent 2px,
-      transparent 8px,
-      rgba(0, 0, 0, 0.22) 8px,
-      rgba(0, 0, 0, 0.22) 10px
-    );
-  }
-
-  /* Sharp Textmode Word Bank Tile */
-  .word-tile {
-    @apply relative font-mono font-bold select-none cursor-pointer;
-    border-radius: 0px;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 1px solid var(--rf-rule-strong);
-    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
-  }
-
-  .word-tile:hover:not(:disabled) {
-    background-color: var(--rf-invert-bg);
-    color: var(--rf-invert-ink);
-  }
-
-  /* Sharp Numeric Keycap */
-  .tm-keycap {
-    @apply inline-flex items-center justify-center font-mono text-xs font-bold shrink-0;
-    border-radius: 0px;
-    border: 1px solid var(--rf-rule);
-  }
-
-  /* Architectural Input */
-  .tm-input {
-    border-radius: 0px;
-    background-color: var(--rf-input-bg);
-    border: 1px solid var(--rf-input-border);
-    color: var(--rf-input-text);
-    transition: border-color 120ms ease, background-color 120ms ease;
-  }
-
-  .tm-input::placeholder {
-    color: var(--rf-input-placeholder);
-  }
-
-  .tm-input:focus {
-    outline: none;
-    border-color: var(--rf-rule-strong);
-    box-shadow: inset 0 0 0 1px var(--rf-rule-strong);
-  }
-
-  /* Semantic Text & Rule Helpers */
-  .ink-main { color: var(--rf-ink); }
-  .ink-body { color: var(--rf-ink-body); }
-  .ink-muted { color: var(--rf-ink-muted); }
-  .ink-soft { color: var(--rf-ink-soft); }
-  .ink-crimson { color: var(--rf-crimson-text); }
-  .border-rule { border-color: var(--rf-rule); }
-  .border-rule-strong { border-color: var(--rf-rule-strong); }
-  .border-rule-subtle { border-color: var(--rf-rule-subtle); }
+  .tm-ink { color: var(--tm-ink); }
+  .tm-body { color: var(--tm-body); }
+  .tm-muted { color: var(--tm-muted); }
+  .tm-soft { color: var(--tm-soft); }
+  .tm-crimson { color: var(--tm-crimson-text); }
+  .border-rule { border-color: var(--tm-rule); }
+  .border-rule-strong { border-color: var(--tm-rule-strong); }
+  .border-rule-subtle { border-color: var(--tm-rule-subtle); }
 }
 
-/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .tm-glow-orb,
-  .tm-live-dot,
-  .animate-pixel-bob,
-  .animate-twinkle,
-  .animate-torch-flicker {
+  .tm-lava-orb,
+  .tm-live-dot {
     animation: none !important;
   }
 }
 
-/* Crisp Sharp Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--rf-canvas);
+  background: var(--tm-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--rf-rule);
+  background: var(--tm-rule);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--rf-rule-strong);
+  background: var(--tm-rule-strong);
 }

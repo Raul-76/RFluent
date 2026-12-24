@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { speakEnglish } from '../../utils/speech';
 import { playClick, playCorrect, playWrong } from '../../utils/soundEffects';
-import { PixelSpeaker, PixelCheck } from '../PixelIcons';
+import { TmSpeaker, TmCheck } from '../TextmodeIcons';
 
 function seededShuffleStrings(items, seedStr) {
   let seed = 0;
@@ -130,14 +130,14 @@ export default function MatchPairs({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2">
-          <span className="tm-chip px-2.5 py-1 ink-muted">
+          <span className="tm-chip px-2.5 py-1 tm-muted">
             [04] Associar Pares
           </span>
-          <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
+          <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
             {exercise.prompt}
           </h3>
         </div>
-        <span className="tm-chip px-3 py-1.5 text-[#B46900] dark:text-[#FFC421] shrink-0 tabular-nums">
+        <span className="tm-chip px-3 py-1.5 tm-crimson shrink-0 tabular-nums">
           {matchedLefts.length}/{exercise.pairs.length}
         </span>
       </div>
@@ -145,7 +145,7 @@ export default function MatchPairs({
       <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
         {/* Left Column */}
         <div className="space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft">
             Inglês / Termo
           </p>
           {leftItems.map((left) => {
@@ -171,7 +171,7 @@ export default function MatchPairs({
               >
                 <span className="leading-snug">{left}</span>
                 {isMatched ? (
-                  <PixelCheck size={14} className="text-[#16A34A]" />
+                  <TmCheck size={14} className="text-[#16A34A]" />
                 ) : !left.includes('___') ? (
                   <span
                     role="button"
@@ -183,7 +183,7 @@ export default function MatchPairs({
                     className="p-1 opacity-75 hover:opacity-100 shrink-0"
                     title="Ouvir pronúncia"
                   >
-                    <PixelSpeaker size={14} />
+                    <TmSpeaker size={13} />
                   </span>
                 ) : null}
               </button>
@@ -193,7 +193,7 @@ export default function MatchPairs({
 
         {/* Right Column */}
         <div className="space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft">
             Português / Sentido
           </p>
           {rightItems.map((right) => {
@@ -218,9 +218,7 @@ export default function MatchPairs({
                 }`}
               >
                 <span className="leading-snug">{right}</span>
-                {isMatched && (
-                  <PixelCheck size={14} className="text-[#16A34A]" />
-                )}
+                {isMatched && <TmCheck size={14} className="text-[#16A34A]" />}
               </button>
             );
           })}
@@ -228,7 +226,7 @@ export default function MatchPairs({
       </div>
 
       {mistakes > 0 && matchedLefts.length < exercise.pairs.length && (
-        <p className="font-study text-xs sm:text-sm ink-main text-center tm-callout py-2 px-3">
+        <p className="font-study text-xs sm:text-sm tm-ink text-center tm-callout py-2 px-3">
           Dica: selecione um item da esquerda e depois o par correspondente na direita.
         </p>
       )}

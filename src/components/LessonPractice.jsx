@@ -6,21 +6,18 @@ import MatchPairs from './exercises/MatchPairs';
 import { speakEnglish } from '../utils/speech';
 import { playCorrect, playWrong } from '../utils/soundEffects';
 import {
-  PixelHeart,
-  PixelSpeaker,
-  PixelGuideNPC,
-  PixelClose,
-  PixelCheck,
-  PixelBookOpen,
-  PixelReplay,
-} from './PixelIcons';
+  TmSpeaker,
+  TmClose,
+  TmCheck,
+  TmReplay,
+} from './TextmodeIcons';
 
 const PRAISE_MESSAGES = [
-  'GOLPE CRÍTICO! ACERTOU!',
-  'EXCELLENT! MANDOU BEM!',
-  'PERFEITO! +XP GARANTIDO!',
-  'ISSO AÍ, AVENTUREIRO!',
-  'ACERTOU EM CHEIO!',
+  'CORRETO // ESTRUTURA CONFIRMADA',
+  'EXATO // +PTS REGISTRADO',
+  'PERFEITO // PROSSIGA',
+  'PRECISO // USO NATURAL',
+  'VALIDADO // EXCELENTE',
 ];
 
 function normalizeAnswer(str) {
@@ -180,7 +177,9 @@ export default function LessonPractice({
     const cleanWin = mistakes === 0;
     recordFirstAttempt(exercise.id, cleanWin);
     setPraiseText(
-      cleanWin ? 'COMBINAÇÃO PERFEITA!' : 'TODOS OS PARES ASSOCIADOS!'
+      cleanWin
+        ? 'CORRETO // ASSOCIAÇÃO PERFEITA'
+        : 'CONCLUÍDO // TODOS OS PARES VALIDADOS'
     );
     setStatus('correct');
     playCorrect(soundEnabled);
@@ -256,27 +255,27 @@ export default function LessonPractice({
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col justify-between pb-24 lg:pb-0">
-      {/* Arena Progress Bar (1px Architectural Rail) */}
-      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-5 pb-2">
-        <div className="tm-frame flex items-stretch divide-x divide-[var(--rf-rule-subtle)]">
+      {/* Silent Focus Progress Rail */}
+      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-6 pb-2">
+        <div className="tm-frame flex items-stretch divide-x divide-[var(--tm-rule-subtle)]">
           <button
             type="button"
             onClick={onExitToPath}
-            className="w-11 flex items-center justify-center shrink-0 ink-main hover:bg-[#B11226] hover:text-[#F2F2EC] transition-colors duration-120 cursor-pointer"
-            title="Voltar para o mapa"
+            className="w-11 flex items-center justify-center shrink-0 tm-ink hover:bg-[#B11226] hover:text-[#F2F2EC] transition-colors duration-120 cursor-pointer"
+            title="Voltar ao diretório"
             aria-label="Sair da prática"
           >
-            <PixelClose size={14} />
+            <TmClose size={14} />
           </button>
 
-          <div className="flex-1 px-3 sm:px-4 py-3 flex items-center gap-3">
-            <div className="flex-1 h-3 seg-track">
+          <div className="flex-1 px-4 py-3 flex items-center gap-3">
+            <div className="flex-1 h-1.5 bg-[var(--tm-rule-subtle)] overflow-hidden">
               <div
-                className={`seg-fill transition-all duration-300 ${track.accent.barClass}`}
-                style={{ width: `${Math.max(progressPct, 8)}%` }}
+                className="h-full bg-[#EF4960] transition-all duration-300"
+                style={{ width: `${Math.max(progressPct, 6)}%` }}
               />
             </div>
-            <span className="font-mono text-xs font-bold ink-main shrink-0 tabular-nums">
+            <span className="font-mono text-xs font-bold tm-ink shrink-0 tabular-nums">
               {String(currentIdx + 1).padStart(2, '0')}/
               {String(queue.length).padStart(2, '0')}
             </span>
@@ -285,10 +284,9 @@ export default function LessonPractice({
           <button
             type="button"
             onClick={onBackToGuide}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] ink-main hover:bg-[var(--rf-invert-bg)] hover:text-[var(--rf-invert-ink)] transition-colors duration-120 cursor-pointer"
-            title="Consultar o Guia desta missão"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
+            title="Consultar o Guia deste módulo"
           >
-            <PixelBookOpen size={14} />
             <span>Guia</span>
           </button>
 
@@ -297,65 +295,57 @@ export default function LessonPractice({
             onClick={onToggleHearts}
             title={
               heartsEnabled
-                ? 'Clique para desativar vidas (estudo livre ∞)'
-                : 'Modo estudo livre ∞'
+                ? 'Modo Foco ativo. Clique para Modo Livre ∞.'
+                : 'Modo Livre ∞ ativo.'
             }
-            className="px-3.5 flex items-center gap-1.5 font-mono text-xs font-bold ink-crimson hover:bg-[var(--rf-card-hover)] transition-colors duration-120 shrink-0 cursor-pointer tabular-nums"
+            className="px-3.5 flex items-center gap-1.5 font-mono text-xs font-bold hover:bg-[var(--tm-hover)] transition-colors duration-120 shrink-0 cursor-pointer tabular-nums"
           >
-            <PixelHeart
-              size={14}
-              variant={heartsEnabled ? 'full' : 'infinite'}
-            />
-            <span>{heartsEnabled ? hearts : '∞'}</span>
+            <span className="tm-crimson">●</span>
+            <span className="tm-ink">{heartsEnabled ? hearts : '∞'}</span>
           </button>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.1em] ink-muted">
-            {track.shortName} // {unit.cefr || unit.level} // UN.
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] tm-muted">
+            {track.shortName} // {unit.cefr || unit.level} // MOD.
             {String(unit.unitNumber).padStart(2, '0')}: {unit.title}
           </span>
           {currentItem.isReview && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FFC421] text-[#0A0A0A] font-mono text-[10px] font-bold uppercase tracking-wider">
-              <PixelReplay size={11} />
-              <span>Revisão de erro anterior</span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC] font-mono text-[10px] font-bold uppercase tracking-wider">
+              <TmReplay size={11} />
+              <span>Revisão</span>
             </span>
           )}
         </div>
       </div>
 
       {/* Main Exercise Frame */}
-      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col justify-center">
+      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center">
         {outOfHearts ? (
-          <div className="tm-frame p-6 sm:p-8 text-center space-y-5 animate-pop-in">
-            <div className="w-16 h-16 bg-[#0A0F29] border border-[#EF4960] mx-auto flex items-center justify-center">
-              <PixelHeart size={34} variant="empty" />
-            </div>
-            <div className="space-y-2">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] ink-crimson">
-                ALERTA // VIDAS ESGOTADAS
-              </p>
-              <h3 className="font-display text-2xl font-extrabold ink-main">
-                Seus corações acabaram!
-              </h3>
-              <p className="font-study text-sm ink-muted max-w-md mx-auto leading-relaxed">
-                Sem game over punitivo! Ative o modo estudo livre (∞ corações) ou recarregue seus {maxHearts} corações agora mesmo para concluir a missão.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="tm-frame p-6 sm:p-10 text-center space-y-5 animate-pop-in">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] tm-crimson">
+              ● LIMITE DE FOCO ATINGIDO
+            </p>
+            <h3 className="font-display text-3xl font-extrabold tm-ink uppercase tracking-tight">
+              Tentativas esgotadas neste bloco
+            </h3>
+            <p className="font-study text-sm tm-muted max-w-md mx-auto leading-relaxed">
+              Sem bloqueios artificiais: ative o Modo Livre (∞) ou recarregue suas {maxHearts} tentativas agora para concluir o módulo.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onToggleHearts}
-                className="tm-btn-gold px-5 py-3 text-xs"
+                className="tm-btn-solid px-5 py-3 text-xs"
               >
-                Ativar Estudo Livre (∞) →
+                Ativar Modo Livre (∞) →
               </button>
               <button
                 type="button"
                 onClick={onRefillHearts}
-                className="tm-btn-solid px-5 py-3 text-xs"
+                className="tm-btn px-5 py-3 text-xs"
               >
-                Recarregar {maxHearts} Corações
+                Recarregar {maxHearts} Tentativas
               </button>
             </div>
           </div>
@@ -409,18 +399,18 @@ export default function LessonPractice({
         )}
       </div>
 
-      {/* Bottom Action & Immediate Feedback Rail */}
+      {/* Bottom Action & Immediate Feedback Dock */}
       {!outOfHearts && (
         <div
           className={`sticky bottom-[56px] lg:bottom-0 z-20 border-t transition-colors ${
             status === 'correct'
-              ? 'border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D1F14] animate-slide-up'
+              ? 'border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D1E13] animate-slide-up'
               : status === 'incorrect'
-              ? 'border-[#EF4960] bg-[#FEE2E2] dark:bg-[#240B10] animate-slide-up'
-              : 'border-rule bg-[var(--rf-canvas)]'
+              ? 'border-[#EF4960] bg-[#FEE2E2] dark:bg-[#220A0F] animate-slide-up'
+              : 'border-rule bg-[var(--tm-bg)]'
           }`}
         >
-          <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
             {status === 'idle' ? (
               <div className="flex items-center justify-between gap-3">
                 <button
@@ -432,7 +422,7 @@ export default function LessonPractice({
                 </button>
 
                 {exercise.type === 'match_pairs' ? (
-                  <p className="font-mono text-xs uppercase tracking-wider ink-muted">
+                  <p className="font-mono text-[11px] uppercase tracking-wider tm-muted">
                     Associe todos os pares acima para avançar
                   </p>
                 ) : (
@@ -450,12 +440,12 @@ export default function LessonPractice({
             ) : status === 'correct' ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#16A34A] text-[#0A0A0A] flex items-center justify-center shrink-0">
-                    <PixelCheck size={20} />
+                  <div className="w-9 h-9 bg-[#16A34A] text-[#0A0A0A] flex items-center justify-center shrink-0">
+                    <TmCheck size={18} />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-[#14532D] dark:text-[#86EFAC]">
+                      <h4 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#14532D] dark:text-[#86EFAC]">
                         {praiseText}
                       </h4>
                       {exercise.audioText && (
@@ -468,7 +458,7 @@ export default function LessonPractice({
                           }
                           className="tm-btn px-2.5 py-1 text-[10px]"
                         >
-                          <PixelSpeaker size={12} />
+                          <TmSpeaker size={12} />
                           <span>Ouvir</span>
                         </button>
                       )}
@@ -491,14 +481,14 @@ export default function LessonPractice({
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-[#B11226] text-[#F2F2EC] flex items-center justify-center shrink-0">
-                    <PixelClose size={18} />
+                  <div className="w-9 h-9 bg-[#B11226] text-[#F2F2EC] flex items-center justify-center shrink-0">
+                    <TmClose size={16} />
                   </div>
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="font-mono text-xs sm:text-sm font-bold text-[#7F1D1D] dark:text-[#FCA5A5]">
-                        Resposta correta:{' '}
-                        <span className="px-2 py-0.5 bg-[#0A0A0A] text-[#FFC421] border border-[#5A5A56]">
+                        Resposta esperada:{' '}
+                        <span className="px-2 py-0.5 bg-[#0A0A0A] text-[#F2F2EC] border border-[#5A5A56]">
                           {correctDisplay}
                         </span>
                       </h4>
@@ -512,7 +502,7 @@ export default function LessonPractice({
                           }
                           className="tm-btn px-2.5 py-1 text-[10px]"
                         >
-                          <PixelSpeaker size={12} />
+                          <TmSpeaker size={12} />
                           <span>Ouvir</span>
                         </button>
                       )}
@@ -533,10 +523,9 @@ export default function LessonPractice({
                         correctAnswer: correctDisplay,
                       })
                     }
-                    className="tm-btn-gold px-4 py-2.5 text-xs"
+                    className="tm-btn-solid px-4 py-2.5 text-xs"
                   >
-                    <PixelGuideNPC size={16} />
-                    <span>Explique meu erro com IA ↗</span>
+                    <span>Explicar erro com Tutor IA ↗</span>
                   </button>
 
                   <button

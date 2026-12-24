@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { PixelHelp } from '../PixelIcons';
 
 export default function FillBlank({
   exercise,
@@ -20,25 +19,25 @@ export default function FillBlank({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <span className="tm-chip px-2.5 py-1 ink-muted">
+        <span className="tm-chip px-2.5 py-1 tm-muted">
           [02] Completar Lacuna
         </span>
-        <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
+        <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
       <div className="tm-subpanel p-5 sm:p-6 space-y-4">
         {exercise.ptHint && (
-          <p className="font-study text-sm ink-muted">
-            Tradução:{' '}
-            <span className="ink-main font-bold">
+          <p className="font-study text-sm tm-muted">
+            Referência em PT:{' '}
+            <span className="tm-ink font-bold">
               &quot;{exercise.ptHint}&quot;
             </span>
           </p>
         )}
 
-        <div className="font-study text-lg sm:text-xl font-bold ink-main leading-loose flex flex-wrap items-center gap-x-2 gap-y-2.5">
+        <div className="font-study text-lg sm:text-xl font-bold tm-ink leading-loose flex flex-wrap items-center gap-x-2 gap-y-2.5">
           {exercise.sentenceBefore && <span>{exercise.sentenceBefore}</span>}
 
           <input
@@ -70,11 +69,8 @@ export default function FillBlank({
         </div>
 
         {exercise.hint && (
-          <div className="inline-flex items-center gap-2 font-study text-sm ink-main tm-callout px-3.5 py-2">
-            <PixelHelp
-              size={14}
-              className="text-[#B46900] dark:text-[#FFC421]"
-            />
+          <div className="inline-flex items-center gap-2 font-mono text-xs tm-body tm-callout px-3.5 py-2">
+            <span className="tm-crimson font-bold">[?]</span>
             <span>Dica: {exercise.hint}</span>
           </div>
         )}

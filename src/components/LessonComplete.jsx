@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  PixelChest,
-  PixelStar,
-  PixelXpStar,
-  PixelTorch,
-  PixelGuideNPC,
-  PixelReplay,
-} from './PixelIcons';
+import { TmReplay } from './TextmodeIcons';
 
 export default function LessonComplete({
   track,
@@ -22,98 +15,101 @@ export default function LessonComplete({
   const { accuracy, stars, xpEarned } = result;
 
   return (
-    <div className="max-w-xl mx-auto px-3 sm:px-6 pt-8 pb-28 lg:pb-14 animate-pop-in space-y-6">
-      {/* Victory Console Showcase */}
-      <div className="console-screen px-6 py-8 flex flex-col items-center text-center space-y-4">
-        <div className="relative z-10 flex flex-col items-center space-y-4">
-          <div className="w-24 h-24 rounded-[16px] bg-[#141D47] border-2 border-[#FFC421] flex items-center justify-center animate-pixel-bob">
-            <PixelChest size={62} state="opened" />
-          </div>
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-28 lg:pb-16 animate-pop-in space-y-6">
+      {/* Monumental Completion Header */}
+      <div className="tm-band-inverted p-8 sm:p-10 text-center space-y-5">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] opacity-75">
+          ● {track.shortName} // {unit.cefr || unit.level} // MÓDULO CONCLUÍDO
+        </p>
 
-          <div className="inline-flex items-center gap-2 bg-[#141D47] border border-[#9BB0E0]/30 rounded-[10px] px-4 py-2">
-            {[1, 2, 3].map((n) => (
-              <PixelStar key={n} size={26} filled={n <= stars} />
-            ))}
-          </div>
+        {/* Monumental Accuracy Numeral */}
+        <div className="flex items-baseline justify-center gap-1">
+          <span className="font-mono text-7xl sm:text-8xl font-bold leading-none tabular-nums tracking-tighter">
+            {accuracy}
+          </span>
+          <span className="font-mono text-3xl font-bold text-[#B11226]">%</span>
+        </div>
 
-          <div className="space-y-1.5">
-            <span className="inline-block px-3 py-1 bg-[#FFC421] text-[#0A0A0A] font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-              {track.shortName} • {unit.cefr || unit.level} • CLEAR!
+        {/* Mastery Diamonds */}
+        <div
+          className="font-mono text-2xl tracking-[0.3em]"
+          aria-label={`Domínio ${stars} de 3`}
+        >
+          {[1, 2, 3].map((n) => (
+            <span
+              key={n}
+              className={n <= stars ? 'text-[#B11226]' : 'opacity-25'}
+            >
+              ◆
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight pt-1">
-              {accuracy >= 90
-                ? 'Desempenho Lendário!'
-                : accuracy >= 70
-                ? 'Missão Concluída!'
-                : 'Tesouro Conquistado!'}
-            </h2>
-            <p className="font-study text-sm text-[#B8C7EB]">
-              Você completou <strong className="text-white">{unit.title}</strong>{' '}
-              e salvou seu progresso!
-            </p>
-          </div>
+          ))}
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+            {accuracy >= 90
+              ? 'Domínio Excelente'
+              : accuracy >= 70
+              ? 'Módulo Consolidado'
+              : 'Prática Finalizada'}
+          </h2>
+          <p className="font-study text-sm opacity-80">
+            Progresso salvo em <strong>{unit.title}</strong>.
+          </p>
         </div>
       </div>
 
-      {/* Reward Matrix & Actions */}
-      <div className="tm-frame p-5 sm:p-6 space-y-5">
+      {/* Metrics Ledger & Next Actions */}
+      <div className="tm-frame p-6 space-y-6">
         <div className="tm-matrix-subtle grid-cols-3 text-center">
-          <div className="tm-matrix-cell p-4 space-y-1">
-            <div className="flex items-center justify-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider ink-muted">
-              <PixelXpStar size={13} />
-              <span>XP</span>
-            </div>
-            <p className="font-display text-2xl font-extrabold text-[#B46900] dark:text-[#FFC421] tabular-nums">
+          <div className="tm-cell p-4 space-y-1">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
+              PONTOS
+            </p>
+            <p className="font-mono text-2xl font-bold tm-ink tabular-nums">
               +{xpEarned}
             </p>
           </div>
 
-          <div className="tm-matrix-cell p-4 space-y-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-muted">
-              Precisão
+          <div className="tm-cell p-4 space-y-1">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
+              DOMÍNIO
             </p>
-            <p className="font-display text-2xl font-extrabold text-[#15803D] dark:text-[#86EFAC] tabular-nums">
-              {accuracy}%
+            <p className="font-mono text-2xl font-bold tm-crimson tabular-nums">
+              {stars}/3
             </p>
           </div>
 
-          <div className="tm-matrix-cell p-4 space-y-1">
-            <div className="flex items-center justify-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider ink-muted">
-              <PixelTorch size={13} lit />
-              <span>Ofensiva</span>
-            </div>
-            <p className="font-display text-2xl font-extrabold ink-crimson tabular-nums">
-              {streakCount}d
+          <div className="tm-cell p-4 space-y-1">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
+              SEQUÊNCIA
+            </p>
+            <p className="font-mono text-2xl font-bold tm-ink tabular-nums">
+              {streakCount}D
             </p>
           </div>
         </div>
 
-        {/* Bonus NPC Guia Challenge */}
+        {/* AI Writing Transfer Prompt */}
         <div className="tm-callout p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 border border-rule bg-[#0A0F29] flex items-center justify-center shrink-0">
-              <PixelGuideNPC size={36} />
-            </div>
-            <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider ink-main">
-                Desafio Bônus // NPC Guia
-              </p>
-              <p className="font-study text-xs sm:text-sm ink-muted">
-                Escreva uma frase própria usando &quot;{unit.title}&quot;!
-              </p>
-            </div>
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] tm-ink">
+              APLICAÇÃO ATIVA // TUTOR IA
+            </p>
+            <p className="font-study text-xs sm:text-sm tm-muted mt-0.5">
+              Escreva uma frase própria usando &quot;{unit.title}&quot; para fixar o conteúdo.
+            </p>
           </div>
           <button
             type="button"
             onClick={onOpenPracticeSentence}
-            className="tm-btn-gold px-3.5 py-2 text-xs shrink-0"
+            className="tm-btn px-3.5 py-2 text-xs shrink-0"
           >
-            Praticar frase ↗
+            Testar frase ↗
           </button>
         </div>
 
-        {/* Primary Actions */}
-        <div className="space-y-2.5 pt-1">
+        <div className="space-y-2.5">
           {nextUnit && (
             <button
               type="button"
@@ -121,8 +117,8 @@ export default function LessonComplete({
               className="w-full tm-btn-solid py-3.5 px-5 text-xs justify-between"
             >
               <span className="truncate">
-                Próxima: #{String(nextUnit.unitNumber).padStart(2, '0')} (
-                {nextUnit.title})
+                Próximo: [{String(nextUnit.unitNumber).padStart(2, '0')}]{' '}
+                {nextUnit.title}
               </span>
               <span aria-hidden="true">→</span>
             </button>
@@ -134,7 +130,7 @@ export default function LessonComplete({
               onClick={onRetryLesson}
               className="tm-btn-ghost py-2.5 px-4 text-xs"
             >
-              <PixelReplay size={13} />
+              <TmReplay size={13} />
               <span>Refazer</span>
             </button>
 
@@ -143,7 +139,7 @@ export default function LessonComplete({
               onClick={onGoToPath}
               className="tm-btn py-2.5 px-4 text-xs"
             >
-              Voltar ao Mapa
+              Diretório
             </button>
           </div>
         </div>

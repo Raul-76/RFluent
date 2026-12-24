@@ -2,19 +2,17 @@ import React, { useState } from 'react';
 import { getEffectiveApiKey } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
 import {
-  PixelGear,
-  PixelGuideNPC,
-  PixelHeart,
-  PixelSun,
-  PixelMoon,
-  PixelClose,
-  PixelKey,
-  PixelEye,
-  PixelSpeaker,
-  PixelSoundOff,
-  PixelTrash,
-  PixelUnlock,
-} from './PixelIcons';
+  TmGear,
+  TmSun,
+  TmMoon,
+  TmClose,
+  TmKey,
+  TmEye,
+  TmSpeaker,
+  TmSoundOff,
+  TmTrash,
+  TmUnlock,
+} from './TextmodeIcons';
 
 export default function SettingsModal({
   isOpen,
@@ -48,9 +46,9 @@ export default function SettingsModal({
         {/* Sharp Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-[#0A0A0A] border-b border-[#5A5A56] text-[#F2F2EC]">
           <div className="flex items-center gap-2.5">
-            <PixelGear size={16} className="text-[#FFC421]" />
-            <h2 className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em]">
-              Sistema // Configurações
+            <TmGear size={15} className="text-[#EF4960]" />
+            <h2 className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.14em]">
+              SISTEMA // CONFIGURAÇÕES
             </h2>
           </div>
           <button
@@ -59,7 +57,7 @@ export default function SettingsModal({
             className="w-8 h-8 border border-[#5A5A56] flex items-center justify-center text-[#F2F2EC] hover:bg-[#B11226] hover:border-[#EF4960] transition-colors duration-120 cursor-pointer"
             aria-label="Fechar configurações"
           >
-            <PixelClose size={13} />
+            <TmClose size={13} />
           </button>
         </div>
 
@@ -67,18 +65,17 @@ export default function SettingsModal({
           {/* AI Section */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-rule-subtle">
-              <h3 className="eyebrow-tag ink-main">
-                <PixelGuideNPC size={18} />
-                <span>01 / NPC Guia (Gemini API)</span>
+              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-ink">
+                01 / Tutor IA (Gemini API)
               </h3>
               <span
                 className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 ${
                   effectiveKey
                     ? 'bg-[#16A34A] text-[#0A0A0A]'
-                    : 'bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)]'
+                    : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
                 }`}
               >
-                {effectiveKey ? 'Gemini Ativa' : 'Modo Local'}
+                {effectiveKey ? 'Gemini Ativa' : 'Motor Local'}
               </span>
             </div>
 
@@ -86,13 +83,13 @@ export default function SettingsModal({
               <div>
                 <label
                   htmlFor="gemini-key-input"
-                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] ink-muted mb-1.5"
+                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] tm-muted mb-1.5"
                 >
                   Chave da API Gemini (opcional)
                 </label>
                 <div className="relative flex items-center">
-                  <span className="ink-soft absolute left-3 pointer-events-none flex items-center">
-                    <PixelKey size={14} />
+                  <span className="tm-soft absolute left-3 pointer-events-none flex items-center">
+                    <TmKey size={13} />
                   </span>
                   <input
                     id="gemini-key-input"
@@ -111,25 +108,23 @@ export default function SettingsModal({
                   <button
                     type="button"
                     onClick={() => setShowKey((v) => !v)}
-                    className="absolute right-2.5 p-1 ink-soft hover:ink-main cursor-pointer"
+                    className="absolute right-2.5 p-1 tm-soft hover:tm-ink cursor-pointer"
                     aria-label={showKey ? 'Ocultar chave' : 'Mostrar chave'}
                   >
-                    <PixelEye size={14} closed={showKey} />
+                    <TmEye size={14} closed={showKey} />
                   </button>
                 </div>
-                <p className="font-study text-xs ink-muted mt-2 leading-relaxed">
-                  Salva apenas no seu navegador (
-                  <code className="font-mono font-bold ink-main">
-                    localStorage
-                  </code>
-                  ). Sem chave, o NPC Guia funciona imediatamente no modo local inteligente.
+                <p className="font-study text-xs tm-muted mt-2 leading-relaxed">
+                  Armazenada localmente no navegador (
+                  <code className="font-mono font-bold tm-ink">localStorage</code>
+                  ). Sem chave, o Tutor IA opera imediatamente no motor local inteligente.
                 </p>
               </div>
 
               <div>
                 <label
                   htmlFor="gemini-model-select"
-                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] ink-muted mb-1.5"
+                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] tm-muted mb-1.5"
                 >
                   Modelo Gemini
                 </label>
@@ -155,51 +150,42 @@ export default function SettingsModal({
 
           {/* Study & Visual Settings */}
           <section className="space-y-3">
-            <h3 className="eyebrow-tag ink-muted pb-2 border-b border-rule-subtle w-full">
-              <span>02 / Jogo, Áudio & Aparência</span>
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-muted pb-2 border-b border-rule-subtle">
+              02 / Estudo, Áudio &amp; Polaridade
             </h3>
 
-            <div className="divide-y divide-[var(--rf-rule-subtle)] border border-rule-subtle">
-              {/* Toggle Hearts */}
-              <div className="p-3.5 bg-[var(--rf-card-sub)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <PixelHeart
-                    size={18}
-                    variant={heartsEnabled ? 'full' : 'infinite'}
-                  />
-                  <div>
-                    <p className="font-display text-sm font-bold ink-main">
-                      Sistema de Vidas
-                    </p>
-                    <p className="font-study text-xs ink-muted">
-                      Desative para estudar sem limite de erros
-                    </p>
-                  </div>
+            <div className="divide-y divide-[var(--tm-rule-subtle)] border border-rule-subtle">
+              {/* Focus Mode */}
+              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-display text-sm font-bold tm-ink">
+                    Modo Foco (5 tentativas)
+                  </p>
+                  <p className="font-study text-xs tm-muted">
+                    Desative para praticar sem limite de erros (∞)
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={onToggleHearts}
                   className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    heartsEnabled ? 'tm-btn-emerald' : 'tm-btn-gold'
+                    heartsEnabled ? 'tm-btn-solid' : 'tm-btn-crimson'
                   }`}
                 >
-                  {heartsEnabled ? 'ON (5 ♥)' : 'OFF (∞)'}
+                  {heartsEnabled ? 'ON (5)' : 'LIVRE ∞'}
                 </button>
               </div>
 
-              {/* Toggle Unlock All */}
-              <div className="p-3.5 bg-[var(--rf-card-sub)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <PixelUnlock
-                    size={18}
-                    className="text-[#3B82F6] dark:text-[#93C5FD]"
-                  />
+              {/* Unlock All */}
+              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <TmUnlock size={15} className="tm-muted shrink-0" />
                   <div>
-                    <p className="font-display text-sm font-bold ink-main">
-                      Destrancar Todos os Baús
+                    <p className="font-display text-sm font-bold tm-ink">
+                      Liberar Todos os Módulos
                     </p>
-                    <p className="font-study text-xs ink-muted">
-                      Acesse qualquer missão sem pré-requisitos
+                    <p className="font-study text-xs tm-muted">
+                      Acesse qualquer unidade sem pré-requisito
                     </p>
                   </div>
                 </div>
@@ -215,22 +201,19 @@ export default function SettingsModal({
               </div>
 
               {/* Sound Effects */}
-              <div className="p-3.5 bg-[var(--rf-card-sub)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
                   {settings.soundEnabled ? (
-                    <PixelSpeaker
-                      size={18}
-                      className="text-[#16A34A] dark:text-[#86EFAC]"
-                    />
+                    <TmSpeaker size={15} className="tm-ink shrink-0" />
                   ) : (
-                    <PixelSoundOff size={18} className="ink-soft" />
+                    <TmSoundOff size={15} className="tm-soft shrink-0" />
                   )}
                   <div>
-                    <p className="font-display text-sm font-bold ink-main">
-                      Efeitos Sonoros 16-bit
+                    <p className="font-display text-sm font-bold tm-ink">
+                      Feedback Sonoro
                     </p>
-                    <p className="font-study text-xs ink-muted">
-                      Sons ao acertar, errar e abrir baús
+                    <p className="font-study text-xs tm-muted">
+                      Tons discretos ao validar respostas
                     </p>
                   </div>
                 </div>
@@ -240,7 +223,7 @@ export default function SettingsModal({
                     onUpdateSettings({ soundEnabled: !settings.soundEnabled })
                   }
                   className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    settings.soundEnabled ? 'tm-btn-emerald' : 'tm-btn-ghost'
+                    settings.soundEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
                   }`}
                 >
                   {settings.soundEnabled ? 'ON' : 'OFF'}
@@ -248,31 +231,31 @@ export default function SettingsModal({
               </div>
 
               {/* Speech Rate */}
-              <div className="p-3.5 bg-[var(--rf-card-sub)] space-y-2.5">
+              <div className="p-3.5 bg-[var(--tm-raised)] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <p className="font-display text-sm font-bold ink-main">
+                  <p className="font-display text-sm font-bold tm-ink">
                     Velocidade de Voz (en-US)
                   </p>
                   <button
                     type="button"
                     onClick={() =>
                       speakEnglish(
-                        'Welcome adventurer! Ready to master English?',
+                        'Welcome to RFluent. Ready to sharpen your English?',
                         {
                           rate: settings.speechRate || 0.95,
                         }
                       )
                     }
-                    className="font-mono text-[11px] font-bold uppercase tracking-wider ink-main underline cursor-pointer"
+                    className="font-mono text-[11px] font-bold uppercase tracking-wider tm-ink underline cursor-pointer"
                   >
                     Testar voz ↗
                   </button>
                 </div>
-                <div className="grid grid-cols-3 border border-rule divide-x divide-[var(--rf-rule)]">
+                <div className="grid grid-cols-3 border border-rule divide-x divide-[var(--tm-rule)]">
                   {[
-                    { label: '0.8x Lenta', value: 0.8 },
-                    { label: '0.95x Normal', value: 0.95 },
-                    { label: '1.08x Nativa', value: 1.08 },
+                    { label: '0.8× Lenta', value: 0.8 },
+                    { label: '0.95× Normal', value: 0.95 },
+                    { label: '1.08× Nativa', value: 1.08 },
                   ].map((opt) => (
                     <button
                       key={opt.value}
@@ -282,8 +265,8 @@ export default function SettingsModal({
                       }
                       className={`py-2 px-2 text-[11px] font-mono font-bold transition-colors duration-120 cursor-pointer ${
                         settings.speechRate === opt.value
-                          ? 'bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)]'
-                          : 'bg-[var(--rf-card)] ink-muted hover:ink-main'
+                          ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
+                          : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
                       }`}
                     >
                       {opt.label}
@@ -292,27 +275,27 @@ export default function SettingsModal({
                 </div>
               </div>
 
-              {/* Light (Bone Paper) / Dark (Obsidian) Theme */}
-              <div className="p-3.5 bg-[var(--rf-card-sub)] flex items-center justify-between gap-3">
+              {/* Polarity Switch */}
+              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-display text-sm font-bold ink-main">
-                    Polaridade do Site
+                  <p className="font-display text-sm font-bold tm-ink">
+                    Polaridade Visual
                   </p>
-                  <p className="font-study text-xs ink-muted">
-                    Obsidian Escuro (#0A0A0A) ou Papel Claro (#F2F2EC)
+                  <p className="font-study text-xs tm-muted">
+                    Obsidian (#0A0A0A) ou Bone Paper (#F2F2EC)
                   </p>
                 </div>
-                <div className="inline-flex border border-rule divide-x divide-[var(--rf-rule)] shrink-0">
+                <div className="inline-flex border border-rule divide-x divide-[var(--tm-rule)] shrink-0">
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ theme: 'light' })}
                     className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
                       settings.theme === 'light'
-                        ? 'bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)]'
-                        : 'bg-[var(--rf-card)] ink-muted hover:ink-main'
+                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
+                        : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
                     }`}
                   >
-                    <PixelSun size={14} />
+                    <TmSun size={13} />
                     <span>Claro</span>
                   </button>
                   <button
@@ -320,11 +303,11 @@ export default function SettingsModal({
                     onClick={() => onUpdateSettings({ theme: 'dark' })}
                     className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
                       settings.theme === 'dark'
-                        ? 'bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)]'
-                        : 'bg-[var(--rf-card)] ink-muted hover:ink-main'
+                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
+                        : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
                     }`}
                   >
-                    <PixelMoon size={14} />
+                    <TmMoon size={13} />
                     <span>Escuro</span>
                   </button>
                 </div>
@@ -334,17 +317,17 @@ export default function SettingsModal({
 
           {/* Reset Section */}
           <section className="pt-2 space-y-3">
-            <h3 className="eyebrow-tag ink-crimson pb-2 border-b border-rule-subtle w-full">
-              <PixelTrash size={14} />
-              <span>03 / Gerenciar Save (localStorage)</span>
+            <h3 className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-crimson pb-2 border-b border-rule-subtle w-full">
+              <TmTrash size={13} />
+              <span>03 / Gerenciar Dados Locais</span>
             </h3>
 
             {confirmReset ? (
-              <div className="border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#240B10] p-4 space-y-3">
+              <div className="border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#220A0F] p-4 space-y-3">
                 <p className="font-study text-sm text-[#7F1D1D] dark:text-[#FEE2E2] font-semibold">
                   {confirmReset === 'track'
-                    ? `Tem certeza que deseja zerar o progresso da trilha "${activeTrackName}"?`
-                    : 'Tem certeza que deseja zerar todo o save (XP, ofensiva e baús)?'}
+                    ? `Confirmar limpeza do progresso na trilha "${activeTrackName}"?`
+                    : 'Confirmar limpeza de todo o progresso salvo (pontos, sequência e módulos)?'}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -381,7 +364,7 @@ export default function SettingsModal({
                   onClick={() => setConfirmReset('all')}
                   className="tm-btn-crimson py-2 px-3.5 text-xs"
                 >
-                  Zerar todo o save
+                  Zerar tudo
                 </button>
               </div>
             )}
