@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { PixelHelp } from '../PixelIcons';
+import { HelpCircle } from 'lucide-react';
 
 export default function FillBlank({
   exercise,
@@ -20,23 +20,25 @@ export default function FillBlank({
   return (
     <div className="space-y-5">
       <div>
-        <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#a8551d] text-[#fff4d4] mb-2.5">
+        <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#b8860b] text-[#fef9c3] mb-2.5">
           Completar Lacuna
         </span>
-        <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
+        <h3 className="font-retro text-xl sm:text-2xl font-bold text-white pixel-shadow-sm leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
-      <div className="rpg-inset p-5 sm:p-6 space-y-4">
+      <div className="pixel-panel p-5 sm:p-6 space-y-4">
         {exercise.ptHint && (
-          <p className="font-study text-xs sm:text-sm rpg-muted">
+          <p className="font-study text-xs sm:text-sm text-[#bfdbfe]">
             Tradução:{' '}
-            <span className="rpg-text font-bold">"{exercise.ptHint}"</span>
+            <span className="text-[#f8fafc] font-bold">
+              "{exercise.ptHint}"
+            </span>
           </p>
         )}
 
-        <div className="font-study text-lg sm:text-xl font-bold rpg-text leading-loose flex flex-wrap items-center gap-x-2 gap-y-2.5">
+        <div className="font-study text-lg sm:text-xl font-bold text-white leading-loose flex flex-wrap items-center gap-x-2 gap-y-2.5">
           {exercise.sentenceBefore && <span>{exercise.sentenceBefore}</span>}
 
           <input
@@ -55,12 +57,12 @@ export default function FillBlank({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck="false"
-            className={`min-w-[155px] max-w-[270px] flex-1 sm:flex-none px-3.5 py-1.5 border-[3px] text-center font-mono font-bold text-base sm:text-lg focus:outline-none ${
+            className={`min-w-[150px] max-w-[260px] flex-1 sm:flex-none px-3.5 py-1.5 border-[3px] text-center font-retro font-bold text-lg sm:text-xl focus:outline-none ${
               isChecked
                 ? isCorrect
-                  ? 'border-[#4dbf42] bg-[#196b2b] text-[#e7ffe4]'
-                  : 'border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake'
-                : 'pixel-input border-[#c97e0e] dark:border-[#ffc421]'
+                  ? 'border-[#4caf50] bg-[#1a4720] text-[#bbf7d0]'
+                  : 'border-[#e53935] bg-[#52181d] text-[#fecaca] animate-shake'
+                : 'border-[#f4c542] bg-[#0e1530] text-[#f4c542] placeholder-[#64748b] focus:bg-[#141f47]'
             }`}
           />
 
@@ -68,8 +70,8 @@ export default function FillBlank({
         </div>
 
         {exercise.hint && (
-          <div className="inline-flex items-center gap-2 font-study text-xs sm:text-sm rpg-text rpg-callout px-3 py-2">
-            <PixelHelp size={15} className="rpg-title" />
+          <div className="inline-flex items-center gap-2 font-study text-xs text-[#fde68a] pixel-panel-deep px-3 py-2">
+            <HelpCircle className="w-4 h-4 text-[#f4c542] shrink-0" />
             <span>Dica: {exercise.hint}</span>
           </div>
         )}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X, KeyRound, Eye, EyeOff, Volume2, Trash2, Unlock } from 'lucide-react';
 import { getEffectiveApiKey } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
 import {
@@ -7,13 +8,6 @@ import {
   PixelHeart,
   PixelSun,
   PixelMoon,
-  PixelClose,
-  PixelKey,
-  PixelEye,
-  PixelSpeaker,
-  PixelSoundOff,
-  PixelTrash,
-  PixelUnlock,
 } from './PixelIcons';
 
 export default function SettingsModal({
@@ -39,27 +33,27 @@ export default function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0604]/85 animate-pop-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070b1a]/80 backdrop-blur-[2px] animate-pop-in"
       role="dialog"
       aria-modal="true"
       aria-label="Configurações"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rpg-board">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto pixel-panel text-[#f8fafc]">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 rpg-guild-bar">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-[#141d42] border-b-[3px] border-[#0a0f24]">
           <div className="flex items-center gap-2.5">
-            <PixelGear size={20} className="text-[#ffc421]" />
-            <h2 className="font-pixel text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+            <PixelGear size={20} className="text-[#f4c542]" />
+            <h2 className="font-pixel text-xs sm:text-sm text-[#f4c542] pixel-shadow-sm">
               CONFIGURAÇÕES
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rpg-nav-tab flex items-center justify-center text-[#fff6e0]"
+            className="w-8 h-8 pixel-slot flex items-center justify-center text-[#f8fafc]"
             aria-label="Fechar configurações"
           >
-            <PixelClose size={15} />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -67,33 +61,31 @@ export default function SettingsModal({
           {/* AI Section */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-pixelUi text-xs rpg-title flex items-center gap-2">
-                <PixelGuideNPC size={22} />
+              <h3 className="font-pixelUi text-xs text-[#f4c542] flex items-center gap-2">
+                <PixelGuideNPC size={20} />
                 <span>NPC GUIA (GEMINI API)</span>
               </h3>
               <span
-                className={`pixel-badge px-2 py-0.5 text-[10px] ${
+                className={`pixel-badge px-2 py-0.5 text-[9px] ${
                   effectiveKey
-                    ? 'bg-[#196b2b] text-[#e7ffe4]'
-                    : 'bg-[#5a228c] text-[#f6e3ff]'
+                    ? 'bg-[#2e7d32] text-white'
+                    : 'bg-[#6b21a8] text-white'
                 }`}
               >
                 {effectiveKey ? 'Gemini Ativa' : 'Modo Local'}
               </span>
             </div>
 
-            <div className="rpg-inset p-4 space-y-3">
+            <div className="pixel-panel-deep p-4 space-y-3">
               <div>
                 <label
                   htmlFor="gemini-key-input"
-                  className="block font-pixelUi text-[11px] rpg-text mb-1.5"
+                  className="block font-pixelUi text-[10px] text-[#dbeafe] mb-1.5"
                 >
                   Chave da API Gemini (opcional)
                 </label>
                 <div className="relative flex items-center">
-                  <span className="rpg-soft absolute left-3 pointer-events-none flex items-center">
-                    <PixelKey size={16} />
-                  </span>
+                  <KeyRound className="w-4 h-4 text-[#94a3b8] absolute left-3 pointer-events-none" />
                   <input
                     id="gemini-key-input"
                     type={showKey ? 'text' : 'password'}
@@ -106,30 +98,30 @@ export default function SettingsModal({
                         ? 'Usando VITE_GEMINI_API_KEY do .env'
                         : 'Cole sua Gemini API Key (AIza...)'
                     }
-                    className="w-full pl-9 pr-10 py-2.5 pixel-input text-xs font-mono"
+                    className="w-full pl-9 pr-10 py-2.5 bg-[#0e1530] border-2 border-[#3d56a6] text-xs font-study text-white placeholder-[#64748b] focus:outline-none focus:border-[#f4c542]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey((v) => !v)}
-                    className="absolute right-2.5 p-1 rpg-soft hover:opacity-100"
+                    className="absolute right-2.5 p-1 text-[#94a3b8] hover:text-white"
                     aria-label={showKey ? 'Ocultar chave' : 'Mostrar chave'}
                   >
-                    <PixelEye size={16} closed={showKey} />
+                    {showKey ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
-                <p className="font-study text-xs rpg-muted mt-2 leading-relaxed">
-                  Salva apenas no seu navegador (
-                  <code className="font-mono font-bold rpg-title">
-                    localStorage
-                  </code>
-                  ). Sem chave, o NPC Guia funciona imediatamente no modo local inteligente.
+                <p className="font-study text-[11px] text-[#bfdbfe] mt-2 leading-relaxed">
+                  Salva apenas no seu navegador (<code>localStorage</code>). Sem chave, o NPC Guia funciona imediatamente no modo local inteligente.
                 </p>
               </div>
 
               <div>
                 <label
                   htmlFor="gemini-model-select"
-                  className="block font-pixelUi text-[11px] rpg-text mb-1.5"
+                  className="block font-pixelUi text-[10px] text-[#dbeafe] mb-1.5"
                 >
                   Modelo Gemini
                 </label>
@@ -139,7 +131,7 @@ export default function SettingsModal({
                   onChange={(e) =>
                     onUpdateSettings({ geminiModel: e.target.value })
                   }
-                  className="w-full px-3 py-2 pixel-input text-xs font-mono"
+                  className="w-full px-3 py-2 bg-[#0e1530] border-2 border-[#3d56a6] text-xs font-study text-white focus:outline-none focus:border-[#f4c542]"
                 >
                   <option value="gemini-2.5-flash">
                     gemini-2.5-flash (Recomendado)
@@ -155,22 +147,22 @@ export default function SettingsModal({
 
           {/* Study & Visual Settings */}
           <section className="space-y-2.5">
-            <h3 className="font-pixelUi text-xs rpg-title">
+            <h3 className="font-pixelUi text-xs text-[#f4c542]">
               JOGO, ÁUDIO & BIOMA
             </h3>
 
             {/* Toggle Hearts */}
-            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+            <div className="pixel-panel-deep p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <PixelHeart
                   size={20}
                   variant={heartsEnabled ? 'full' : 'infinite'}
                 />
                 <div>
-                  <p className="font-pixelUi text-xs rpg-text">
+                  <p className="font-pixelUi text-xs text-white">
                     Sistema de Vidas
                   </p>
-                  <p className="font-study text-xs rpg-muted">
+                  <p className="font-study text-[11px] text-[#bfdbfe]">
                     Desative para estudar sem limite de erros
                   </p>
                 </div>
@@ -178,7 +170,7 @@ export default function SettingsModal({
               <button
                 type="button"
                 onClick={onToggleHearts}
-                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
+                className={`pixel-btn px-3 py-1.5 text-[10px] ${
                   heartsEnabled ? 'pixel-btn-green' : 'pixel-btn-gold'
                 }`}
               >
@@ -187,17 +179,14 @@ export default function SettingsModal({
             </div>
 
             {/* Toggle Unlock All */}
-            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+            <div className="pixel-panel-deep p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <PixelUnlock
-                  size={20}
-                  className="text-[#1f87cc] dark:text-[#4cb8f0]"
-                />
+                <Unlock className="w-5 h-5 text-[#38bdf8] shrink-0" />
                 <div>
-                  <p className="font-pixelUi text-xs rpg-text">
+                  <p className="font-pixelUi text-xs text-white">
                     Destrancar Todos os Baús
                   </p>
-                  <p className="font-study text-xs rpg-muted">
+                  <p className="font-study text-[11px] text-[#bfdbfe]">
                     Acesse qualquer missão sem pré-requisitos
                   </p>
                 </div>
@@ -205,8 +194,8 @@ export default function SettingsModal({
               <button
                 type="button"
                 onClick={onToggleUnlockAll}
-                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
-                  unlockAll ? 'pixel-btn-blue' : 'pixel-btn-wood'
+                className={`pixel-btn px-3 py-1.5 text-[10px] ${
+                  unlockAll ? 'pixel-btn-blue' : 'pixel-btn-slate'
                 }`}
               >
                 {unlockAll ? 'ON' : 'OFF'}
@@ -214,21 +203,14 @@ export default function SettingsModal({
             </div>
 
             {/* Sound Effects */}
-            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+            <div className="pixel-panel-deep p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                {settings.soundEnabled ? (
-                  <PixelSpeaker
-                    size={20}
-                    className="text-[#2a9636] dark:text-[#9bf06b]"
-                  />
-                ) : (
-                  <PixelSoundOff size={20} className="rpg-soft" />
-                )}
+                <Volume2 className="w-5 h-5 text-[#86efac] shrink-0" />
                 <div>
-                  <p className="font-pixelUi text-xs rpg-text">
+                  <p className="font-pixelUi text-xs text-white">
                     Efeitos Sonoros 16-bit
                   </p>
-                  <p className="font-study text-xs rpg-muted">
+                  <p className="font-study text-[11px] text-[#bfdbfe]">
                     Sons ao acertar, errar e abrir baús
                   </p>
                 </div>
@@ -238,8 +220,8 @@ export default function SettingsModal({
                 onClick={() =>
                   onUpdateSettings({ soundEnabled: !settings.soundEnabled })
                 }
-                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
-                  settings.soundEnabled ? 'pixel-btn-green' : 'pixel-btn-wood'
+                className={`pixel-btn px-3 py-1.5 text-[10px] ${
+                  settings.soundEnabled ? 'pixel-btn-green' : 'pixel-btn-slate'
                 }`}
               >
                 {settings.soundEnabled ? 'ON' : 'OFF'}
@@ -247,22 +229,19 @@ export default function SettingsModal({
             </div>
 
             {/* Speech Rate */}
-            <div className="rpg-inset p-3.5 space-y-2.5">
+            <div className="pixel-panel-deep p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="font-pixelUi text-xs rpg-text">
+                <p className="font-pixelUi text-xs text-white">
                   Velocidade de Voz (en-US)
                 </p>
                 <button
                   type="button"
                   onClick={() =>
-                    speakEnglish(
-                      'Welcome adventurer! Ready to master English?',
-                      {
-                        rate: settings.speechRate || 0.95,
-                      }
-                    )
+                    speakEnglish('Welcome adventurer! Ready to master English?', {
+                      rate: settings.speechRate || 0.95,
+                    })
                   }
-                  className="font-pixelUi text-[11px] rpg-title underline"
+                  className="font-pixelUi text-[10px] text-[#f4c542] underline"
                 >
                   Testar voz
                 </button>
@@ -277,10 +256,10 @@ export default function SettingsModal({
                     key={opt.value}
                     type="button"
                     onClick={() => onUpdateSettings({ speechRate: opt.value })}
-                    className={`py-2 px-2 text-[11px] font-pixelUi ${
+                    className={`py-2 px-2 text-[10px] font-pixelUi ${
                       settings.speechRate === opt.value
-                        ? 'rpg-slot rpg-slot-active rpg-title'
-                        : 'rpg-slot rpg-text'
+                        ? 'pixel-slot pixel-slot-active text-[#f4c542]'
+                        : 'pixel-slot text-[#e2e8f0]'
                     }`}
                   >
                     {opt.label}
@@ -289,32 +268,34 @@ export default function SettingsModal({
               </div>
             </div>
 
-            {/* Day (Parchment) / Night (Midnight) World Theme */}
-            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
-              <p className="font-pixelUi text-xs rpg-text">Horário do Mundo</p>
+            {/* Day / Night Sky Theme */}
+            <div className="pixel-panel-deep p-3.5 flex items-center justify-between gap-3">
+              <p className="font-pixelUi text-xs text-white">
+                Horário do Mundo
+              </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onUpdateSettings({ theme: 'light' })}
-                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-pixelUi ${
+                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[10px] font-pixelUi ${
                     settings.theme === 'light'
-                      ? 'rpg-slot rpg-slot-active rpg-title'
-                      : 'rpg-slot rpg-text'
+                      ? 'pixel-slot pixel-slot-active text-[#f4c542]'
+                      : 'pixel-slot text-[#cbd5e1]'
                   }`}
                 >
-                  <PixelSun size={16} />
+                  <PixelSun size={15} />
                   <span>Dia</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onUpdateSettings({ theme: 'dark' })}
-                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-pixelUi ${
+                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[10px] font-pixelUi ${
                     settings.theme === 'dark'
-                      ? 'rpg-slot rpg-slot-active rpg-title'
-                      : 'rpg-slot rpg-text'
+                      ? 'pixel-slot pixel-slot-active text-[#f4c542]'
+                      : 'pixel-slot text-[#cbd5e1]'
                   }`}
                 >
-                  <PixelMoon size={16} />
+                  <PixelMoon size={15} />
                   <span>Noite</span>
                 </button>
               </div>
@@ -322,15 +303,15 @@ export default function SettingsModal({
           </section>
 
           {/* Reset Section */}
-          <section className="pt-3 border-t-2 rpg-divider space-y-2.5">
-            <h3 className="font-pixelUi text-xs text-[#b81d2c] dark:text-[#ffb5b5] flex items-center gap-1.5">
-              <PixelTrash size={15} />
+          <section className="pt-3 border-t-[2px] border-[#0a0f24] space-y-2.5">
+            <h3 className="font-pixelUi text-[11px] text-[#ff8a80] flex items-center gap-1.5">
+              <Trash2 className="w-3.5 h-3.5" />
               <span>Gerenciar Save (localStorage)</span>
             </h3>
 
             {confirmReset ? (
-              <div className="rpg-inset border-[#c72838] p-3.5 space-y-2.5">
-                <p className="font-study text-xs sm:text-sm text-[#851828] dark:text-[#ffe2e2] font-semibold">
+              <div className="pixel-panel-deep border-[#e53935] p-3.5 space-y-2.5">
+                <p className="font-study text-xs text-[#fecaca]">
                   {confirmReset === 'track'
                     ? `Tem certeza que deseja zerar o progresso da trilha "${activeTrackName}"?`
                     : 'Tem certeza que deseja zerar todo o save (XP, ofensiva e baús)?'}
@@ -343,14 +324,14 @@ export default function SettingsModal({
                       else onResetAllProgress();
                       setConfirmReset(null);
                     }}
-                    className="pixel-btn pixel-btn-red py-1.5 px-3 text-[11px]"
+                    className="pixel-btn pixel-btn-red py-1.5 px-3 text-[10px]"
                   >
                     Sim, zerar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(null)}
-                    className="pixel-btn pixel-btn-slate py-1.5 px-3 text-[11px]"
+                    className="pixel-btn pixel-btn-slate py-1.5 px-3 text-[10px]"
                   >
                     Cancelar
                   </button>
@@ -361,14 +342,14 @@ export default function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setConfirmReset('track')}
-                  className="pixel-btn pixel-btn-wood py-2 px-3 text-[11px]"
+                  className="pixel-btn pixel-btn-slate py-2 px-3 text-[10px] text-[#fca5a5]"
                 >
                   Zerar trilha atual
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset('all')}
-                  className="pixel-btn pixel-btn-red py-2 px-3 text-[11px]"
+                  className="pixel-btn pixel-btn-red py-2 px-3 text-[10px]"
                 >
                   Zerar todo o save
                 </button>

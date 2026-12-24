@@ -36,11 +36,11 @@ export default function MultipleChoice({
                 className={`inline-block mx-1.5 px-3 py-0.5 border-2 font-retro font-bold ${
                   isChecked
                     ? selectedOption === exercise.answer
-                      ? 'bg-[#196b2b] text-[#e7ffe4] border-[#4dbf42]'
-                      : 'bg-[#851828] text-[#ffe2e2] border-[#f25252]'
+                      ? 'bg-[#1b4d22] text-[#bbf7d0] border-[#4caf50]'
+                      : 'bg-[#4f161b] text-[#fecaca] border-[#e53935]'
                     : selectedOption
-                    ? 'bg-[#ffc421] text-[#1a0c05] border-[#1a0c05]'
-                    : 'bg-[#fff8e6] dark:bg-[#080f2e] rpg-soft border-[#8c4518] dark:border-[#4764b8]'
+                    ? 'bg-[#283b7a] text-[#f4c542] border-[#f4c542]'
+                    : 'bg-[#0e1530] text-[#94a3b8] border-[#4a66ba]'
                 }`}
               >
                 {selectedOption || '______'}
@@ -55,16 +55,16 @@ export default function MultipleChoice({
   return (
     <div className="space-y-5">
       <div>
-        <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#125894] text-[#e0f6ff] mb-2.5">
+        <span className="pixel-badge px-2.5 py-1 text-[10px] bg-[#0369a1] text-[#e0f2fe] mb-2.5">
           Múltipla Escolha
         </span>
-        <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
+        <h3 className="font-retro text-xl sm:text-2xl font-bold text-white pixel-shadow-sm leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
       {exercise.sentence && (
-        <div className="rpg-inset p-4 sm:p-5 flex items-center gap-3.5">
+        <div className="pixel-panel p-4 sm:p-5 flex items-center gap-3.5">
           {exercise.promptAudio && (
             <button
               type="button"
@@ -78,7 +78,7 @@ export default function MultipleChoice({
               <PixelSpeaker size={20} />
             </button>
           )}
-          <p className="font-study text-base sm:text-lg font-bold rpg-text leading-relaxed">
+          <p className="font-study text-base sm:text-lg font-bold text-[#f8fafc] leading-relaxed">
             {renderSentence(exercise.sentence)}
           </p>
         </div>
@@ -89,19 +89,19 @@ export default function MultipleChoice({
           const isSelected = selectedOption === option;
           const isCorrectOption = option === exercise.answer;
 
-          let slotStyle = 'rpg-slot rpg-text';
+          let slotStyle = 'pixel-slot text-[#f8fafc]';
           if (isChecked) {
             if (isCorrectOption) {
               slotStyle =
-                'rpg-slot border-[#4dbf42] bg-[#196b2b] text-[#e7ffe4]';
+                'pixel-slot border-[#4caf50] bg-[#1e4f25] text-[#dcfce7]';
             } else if (isSelected && !isCorrectOption) {
               slotStyle =
-                'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake';
+                'pixel-slot border-[#e53935] bg-[#591a1f] text-[#fecaca] animate-shake';
             } else {
-              slotStyle = 'rpg-inset rpg-soft opacity-60';
+              slotStyle = 'pixel-panel-deep text-[#64748b] opacity-65';
             }
           } else if (isSelected) {
-            slotStyle = 'rpg-slot rpg-slot-active rpg-title';
+            slotStyle = 'pixel-slot pixel-slot-active text-[#f4c542]';
           }
 
           return (
@@ -113,14 +113,12 @@ export default function MultipleChoice({
               className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
-                className={`w-8 h-8 pixel-keycap flex items-center justify-center font-pixelUi text-xs font-bold shrink-0 ${
+                className={`w-7 h-7 border-2 flex items-center justify-center font-pixel text-[10px] shrink-0 ${
                   isSelected && !isChecked
-                    ? 'bg-[#ffc421] text-[#1a0c05]'
+                    ? 'border-[#0a0f24] bg-[#f4c542] text-[#0a0f24]'
                     : isChecked && isCorrectOption
-                    ? 'bg-[#2a9636] text-white'
-                    : isChecked && isSelected && !isCorrectOption
-                    ? 'bg-[#c72838] text-white'
-                    : 'bg-[#3b1c0c] dark:bg-[#0b143b] text-[#fff4d4]'
+                    ? 'border-[#0a0f24] bg-[#4caf50] text-white'
+                    : 'border-[#0a0f24] bg-[#111938] text-[#cbd5e1]'
                 }`}
               >
                 {idx + 1}
