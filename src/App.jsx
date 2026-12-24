@@ -7,6 +7,15 @@ import {
   loadAppState,
   saveAppState,
 } from './utils/storage';
+import {
+  calculateComboBonusXp,
+  calculateRank,
+  evaluateNewBadges,
+  getBestRank,
+  getPlayerLevelInfo,
+  isBossUnit,
+} from './utils/gameProgress';
+import { playClick } from './utils/soundEffects';
 import { getEffectiveApiKey } from './utils/aiTutor';
 import { stopSpeaking } from './utils/speech';
 import Sidebar from './components/Sidebar';
@@ -32,6 +41,8 @@ export default function App() {
   const [aiPendingAction, setAiPendingAction] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const soundEnabled = appState.settings.soundEnabled;
+
   useEffect(() => {
     saveAppState(appState);
   }, [appState]);
@@ -47,8 +58,12 @@ export default function App() {
 
   const activeTrack = TRACKS_MAP[appState.activeTrack] || TRACKS[0];
   const selectedBiome = appState.selectedBiome?.[activeTrack.id] || 'A1';
-
   const hasApiKey = Boolean(getEffectiveApiKey(appState.settings.geminiApiKey));
+
+  const levelInfo = useMemo(
+    () => getPlayerLevelInfo(appState.xp),
+    [appState.xp]
+  );
 
   const aiContext = useMemo(
     () => ({
@@ -64,49 +79,62 @@ export default function App() {
     [activeTrack, activeLesson, liveLessonMeta]
   );
 
-  const handleSelectTrack = useCallback((trackId) => {
-    stopSpeaking();
-    setActiveLesson(null);
-    setLiveLessonMeta({
-      stage: 'path',
-      exercise: null,
-      index: null,
-      total: null,
-    });
-    setAppState((prev) => ({
-      ...prev,
-      activeTrack: trackId,
-    }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleSelectTrack = useCallback(
+    (trackId) => {
+      playClick(soundEnabled);
+      stopSpeaking();
+      setActiveLesson(null);
+      setLiveLessonMeta({
+        stage: 'path',
+        exercise: null,
+        index: null,
+        total: null,
+      });
+      setAppState((prev) => ({
+        ...prev,
+        activeTrack: trackId,
+      }));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [soundEnabled]
+  );
 
-  const handleSelectBiome = useCallback((trackId, biomeId) => {
-    setAppState((prev) => ({
-      ...prev,
-      selectedBiome: {
-        ...(prev.selectedBiome || {}),
-        [trackId]: biomeId,
-      },
-    }));
-  }, []);
+  const handleSelectBiome = useCallback(
+    (trackId, biomeId) => {
+      playClick(soundEnabled);
+      setAppState((prev) => ({
+        ...prev,
+        selectedBiome: {
+          ...(prev.selectedBiome || {}),
+          [trackId]: biomeId,
+        },
+      }));
+    },
+    [soundEnabled]
+  );
 
-  const handleStartUnit = useCallback((unit, initialStage = 'guide') => {
-    stopSpeaking();
-    setAppState((prev) => ({
-      ...prev,
-      hearts: prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
-    }));
-    setActiveLesson({ unit, initialStage });
-    setLiveLessonMeta({
-      stage: initialStage,
-      exercise: null,
-      index: null,
-      total: null,
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleStartUnit = useCallback(
+    (unit, initialStage = 'guide') => {
+      playClick(soundEnabled);
+      stopSpeaking();
+      setAppState((prev) => ({
+        ...prev,
+        hearts: prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
+      }));
+      setActiveLesson({ unit, initialStage });
+      setLiveLessonMeta({
+        stage: initialStage,
+        exercise: null,
+        index: null,
+        total: null,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [soundEnabled]
+  );
 
   const handleExitToPath = useCallback(() => {
+    playClick(soundEnabled);
     stopSpeaking();
     setActiveLesson(null);
     setLiveLessonMeta({
@@ -116,16 +144,17 @@ export default function App() {
       total: null,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [soundEnabled]);
 
   const handleToggleHearts = useCallback(() => {
+    playClick(soundEnabled);
     setAppState((prev) => ({
       ...prev,
       heartsEnabled: !prev.heartsEnabled,
       hearts:
         !prev.heartsEnabled && prev.hearts <= 0 ? prev.maxHearts : prev.hearts,
     }));
-  }, []);
+  }, [soundEnabled]);
 
   const handleLoseHeart = useCallback(() => {
     setAppState((prev) => ({
@@ -135,18 +164,20 @@ export default function App() {
   }, []);
 
   const handleRefillHearts = useCallback(() => {
+    playClick(soundEnabled);
     setAppState((prev) => ({
       ...prev,
       hearts: prev.maxHearts,
     }));
-  }, []);
+  }, [soundEnabled]);
 
   const handleToggleUnlockAll = useCallback(() => {
+    playClick(soundEnabled);
     setAppState((prev) => ({
       ...prev,
       unlockAll: !prev.unlockAll,
     }));
-  }, []);
+  }, [soundEnabled]);
 
   const handleUpdateSettings = useCallback((patch) => {
     setAppState((prev) => ({
@@ -159,15 +190,34 @@ export default function App() {
   }, []);
 
   const handleRecordUnitComplete = useCallback(
-    ({ trackId, unit, accuracy }) => {
+    ({ trackId, unit, accuracy, maxCombo = 0 }) => {
+      const trackObj = TRACKS_MAP[trackId] || activeTrack;
+      const boss = isBossUnit(trackObj, unit);
       const stars = calculateStars(accuracy);
-      const alreadyCompleted = Boolean(
-        appState.progress[trackId]?.[unit.id]?.completed
-      );
+      const rank = calculateRank(accuracy);
+      const existingRecord = appState.progress[trackId]?.[unit.id];
+      const alreadyCompleted = Boolean(existingRecord?.completed);
+
+      const bossBonus = boss && !alreadyCompleted ? 15 : 0;
+      const baseXp =
+        (alreadyCompleted ? Math.round(unit.xpReward * 0.5) : unit.xpReward) +
+        bossBonus;
       const accuracyBonus = accuracy >= 90 ? 10 : 0;
-      const computedXp = alreadyCompleted
-        ? Math.round(unit.xpReward * 0.5) + accuracyBonus
-        : unit.xpReward + accuracyBonus;
+      const comboBonus = calculateComboBonusXp(maxCombo);
+      const xpEarned = baseXp + accuracyBonus + comboBonus;
+
+      const previousLevel = getPlayerLevelInfo(appState.xp);
+      const nextLevel = getPlayerLevelInfo(appState.xp + xpEarned);
+      const leveledUp = nextLevel.level > previousLevel.level;
+
+      const { allBadges, newlyUnlocked } = evaluateNewBadges({
+        existingBadges: appState.badges || [],
+        accuracy,
+        rank,
+        maxCombo,
+        isBoss: boss,
+        newLevel: nextLevel.level,
+      });
 
       setAppState((prev) => {
         const existing = prev.progress[trackId]?.[unit.id];
@@ -175,7 +225,9 @@ export default function App() {
 
         return {
           ...prev,
-          xp: prev.xp + computedXp,
+          xp: prev.xp + xpEarned,
+          bestCombo: Math.max(prev.bestCombo || 0, maxCombo),
+          badges: allBadges,
           hearts: prev.maxHearts,
           streak: {
             count: nextStreak.count,
@@ -188,7 +240,9 @@ export default function App() {
               [unit.id]: {
                 completed: true,
                 stars: Math.max(existing?.stars || 0, stars),
+                bestRank: getBestRank(existing?.bestRank, rank),
                 bestAccuracy: Math.max(existing?.bestAccuracy || 0, accuracy),
+                bestCombo: Math.max(existing?.bestCombo || 0, maxCombo),
                 attempts: (existing?.attempts || 0) + 1,
                 lastCompletedAt: new Date().toISOString(),
               },
@@ -200,10 +254,20 @@ export default function App() {
       return {
         accuracy,
         stars,
-        xpEarned: computedXp,
+        rank,
+        baseXp,
+        accuracyBonus,
+        comboBonus,
+        xpEarned,
+        maxCombo,
+        isBoss: boss,
+        previousLevel,
+        nextLevel,
+        leveledUp,
+        newlyUnlockedBadges: newlyUnlocked,
       };
     },
-    [appState.progress]
+    [activeTrack, appState.badges, appState.progress, appState.xp]
   );
 
   const handleResetTrackProgress = useCallback(() => {
@@ -229,10 +293,14 @@ export default function App() {
     });
   }, []);
 
-  const openAiTutor = useCallback((tab = 'chat') => {
-    setAiTab(tab);
-    setAiOpen(true);
-  }, []);
+  const openAiTutor = useCallback(
+    (tab = 'chat') => {
+      playClick(soundEnabled);
+      setAiTab(tab);
+      setAiOpen(true);
+    },
+    [soundEnabled]
+  );
 
   const handleExplainMistakeWithAI = useCallback((payload) => {
     setAiTab('chat');
@@ -254,39 +322,47 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[var(--tm-bg)] text-[var(--tm-ink)] flex flex-col">
-      {/* Mobile Flat 1px Bottom Rail */}
+      {/* Mobile Flat 1px Bottom HUD Rail */}
       <Sidebar
         activeTrack={activeTrack.id}
         onSelectTrack={handleSelectTrack}
         progress={appState.progress}
         onOpenAiTutor={() => openAiTutor('chat')}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => {
+          playClick(soundEnabled);
+          setSettingsOpen(true);
+        }}
       />
 
-      {/* Fixed 60px Architectural Header Rail */}
+      {/* Fixed 60px Game HUD Header Rail */}
       <TopBar
         track={activeTrack}
         progress={appState.progress}
         onSelectTrack={handleSelectTrack}
         onLogoClick={handleExitToPath}
-        xp={appState.xp}
+        levelInfo={levelInfo}
         streak={appState.streak}
         heartsEnabled={appState.heartsEnabled}
         hearts={appState.hearts}
+        maxHearts={appState.maxHearts}
         onToggleHearts={handleToggleHearts}
         theme={appState.settings.theme}
-        onToggleTheme={() =>
+        onToggleTheme={() => {
+          playClick(soundEnabled);
           handleUpdateSettings({
             theme: appState.settings.theme === 'dark' ? 'light' : 'dark',
-          })
-        }
-        soundEnabled={appState.settings.soundEnabled}
+          });
+        }}
+        soundEnabled={soundEnabled}
         onToggleSound={() =>
           handleUpdateSettings({
-            soundEnabled: !appState.settings.soundEnabled,
+            soundEnabled: !soundEnabled,
           })
         }
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => {
+          playClick(soundEnabled);
+          setSettingsOpen(true);
+        }}
         onOpenAiTutor={() => openAiTutor('chat')}
       />
 
@@ -300,7 +376,7 @@ export default function App() {
             hearts={appState.hearts}
             maxHearts={appState.maxHearts}
             streakCount={appState.streak.count}
-            soundEnabled={appState.settings.soundEnabled}
+            soundEnabled={soundEnabled}
             speechRate={appState.settings.speechRate}
             onLoseHeart={handleLoseHeart}
             onToggleHearts={handleToggleHearts}
@@ -320,6 +396,9 @@ export default function App() {
             theme={appState.settings.theme}
             onSelectBiome={handleSelectBiome}
             progress={appState.progress}
+            levelInfo={levelInfo}
+            badges={appState.badges || []}
+            bestCombo={appState.bestCombo || 0}
             unlockAll={appState.unlockAll}
             onToggleUnlockAll={handleToggleUnlockAll}
             onStartUnit={handleStartUnit}
@@ -332,7 +411,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Editorial Ledger Footer with Dashed Column Headings & Monumental Mark */}
+      {/* Editorial Ledger Footer */}
       {!activeLesson && (
         <footer className="border-t border-rule bg-[var(--tm-bg)] pb-20 lg:pb-0">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
@@ -342,22 +421,21 @@ export default function App() {
                 <div className="space-y-4">
                   <RFluentWordmark />
                   <p className="font-study text-sm tm-muted leading-relaxed max-w-sm">
-                    Estúdio interativo de fluência em inglês baseado no padrão CEFR (A1–B2), síntese de pronúncia en-US e análise contextual com IA.
+                    Estúdio interativo de fluência em inglês baseado no padrão CEFR (A1–B2), progressão gamificada tática, síntese en-US e Tutor IA.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] tm-soft">
                   <span className="tm-live-dot" aria-hidden="true" />
                   <span>
-                    {hasApiKey
-                      ? 'GEMINI API CONECTADA // SAVE LOCAL'
-                      : 'MOTOR LOCAL ATIVO // PRIVACIDADE TOTAL'}
+                    LV {levelInfo.levelFormatted} {levelInfo.title} //{' '}
+                    {hasApiKey ? 'GEMINI API' : 'MOTOR LOCAL'}
                   </span>
                 </div>
               </div>
 
               {/* Track Index */}
               <div className="md:col-span-3 tm-cell p-6">
-                <h4 className="tm-dashed-heading">Trilhas CEFR</h4>
+                <h4 className="tm-dashed-heading">Campanhas CEFR</h4>
                 <ul className="space-y-1">
                   {TRACKS.map((t) => (
                     <li key={t.id}>
@@ -367,7 +445,8 @@ export default function App() {
                         className="w-full py-2 px-2 -mx-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] tm-body hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
                       >
                         <span>
-                          0{t.slotNumber} / {t.shortName}
+                          {t.id === activeTrack.id ? '▶ ' : ''}0{t.slotNumber} /{' '}
+                          {t.shortName}
                         </span>
                         <span aria-hidden="true">↗</span>
                       </button>
@@ -379,7 +458,7 @@ export default function App() {
               {/* Sources & System */}
               <div className="md:col-span-4 tm-cell p-6 flex flex-col justify-between gap-5">
                 <div>
-                  <h4 className="tm-dashed-heading">Corpora & Sistema</h4>
+                  <h4 className="tm-dashed-heading">Corpora &amp; Sistema</h4>
                   <ul className="space-y-1.5 font-mono text-[11px] tm-muted">
                     <li>— Oxford 3000™ &amp; Oxford 5000™</li>
                     <li>— Cambridge English Vocabulary Profile</li>
@@ -389,7 +468,10 @@ export default function App() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setSettingsOpen(true)}
+                    onClick={() => {
+                      playClick(soundEnabled);
+                      setSettingsOpen(true);
+                    }}
                     className="tm-btn px-4 py-2 text-[11px]"
                   >
                     <span>Configurações / API</span>
@@ -399,7 +481,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Monumental Subtle Footer Signature */}
             <div className="pt-4 border-t border-rule-subtle flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <p
                 className="font-mono text-4xl sm:text-6xl font-bold tracking-[0.18em] leading-none opacity-15 select-none"
@@ -408,16 +489,16 @@ export default function App() {
                 RFLUENT
               </p>
               <div className="font-mono text-[10px] uppercase tracking-[0.14em] tm-soft flex flex-wrap gap-x-5 gap-y-1">
-                <span>TEXTMODE ENGLISH STUDIO</span>
+                <span>TEXTMODE TACTICAL HUD</span>
                 <span>CEFR A1 · A2 · B1 · B2</span>
-                <span>EN-US AUDIO</span>
+                <span>WEB AUDIO + EN-US</span>
               </div>
             </div>
           </div>
         </footer>
       )}
 
-      {/* Floating Sharp Tutor IA Quick Trigger (only inside active lesson views) */}
+      {/* Floating Tutor IA Quick Trigger (inside active lesson views) */}
       {activeLesson && !aiOpen && (
         <button
           type="button"
@@ -435,12 +516,12 @@ export default function App() {
               hasApiKey ? 'bg-[#22C55E]' : 'bg-[#EF4960]'
             }`}
           />
-          <span>Tutor IA</span>
+          <span>▶ Tutor IA</span>
           <span aria-hidden="true">↗</span>
         </button>
       )}
 
-      {/* Contextual AI Tutor Drawer */}
+      {/* Contextual RPG-Style AI Tutor Drawer */}
       <AiTutorDrawer
         isOpen={aiOpen}
         initialTab={aiTab}
@@ -453,6 +534,7 @@ export default function App() {
         }}
         context={aiContext}
         settings={appState.settings}
+        onUpdateSettings={handleUpdateSettings}
       />
 
       {/* Settings Modal */}
@@ -468,6 +550,9 @@ export default function App() {
         onResetTrackProgress={handleResetTrackProgress}
         onResetAllProgress={handleResetAllProgress}
         activeTrackName={activeTrack.name}
+        levelInfo={levelInfo}
+        bestCombo={appState.bestCombo || 0}
+        badgesCount={(appState.badges || []).length}
       />
     </div>
   );

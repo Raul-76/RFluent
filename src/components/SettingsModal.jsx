@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { getEffectiveApiKey } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
+import { BADGE_CATALOG } from '../utils/gameProgress';
+import { playClick } from '../utils/soundEffects';
 import {
   TmGear,
   TmSun,
@@ -26,6 +28,9 @@ export default function SettingsModal({
   onResetTrackProgress,
   onResetAllProgress,
   activeTrackName,
+  levelInfo,
+  bestCombo = 0,
+  badgesCount = 0,
 }) {
   const [showKey, setShowKey] = useState(false);
   const [confirmReset, setConfirmReset] = useState(null);
@@ -34,6 +39,8 @@ export default function SettingsModal({
 
   const hasEnvKey = Boolean((import.meta.env?.VITE_GEMINI_API_KEY || '').trim());
   const effectiveKey = getEffectiveApiKey(settings.geminiApiKey);
+  const soundEnabled = settings.soundEnabled ?? true;
+  const typewriterEnabled = settings.typewriterEnabled ?? true;
 
   return (
     <div
@@ -62,6 +69,45 @@ export default function SettingsModal({
         </div>
 
         <div className="p-5 sm:p-6 space-y-6">
+          {/* Compact Player Profile Status Banner */}
+          {levelInfo && (
+            <div className="tm-matrix-subtle grid-cols-3 text-center">
+              <div className="tm-cell p-3">
+                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
+                  PATENTE
+                </p>
+                <p className="font-mono text-sm font-bold tm-crimson mt-0.5">
+                  LV {levelInfo.levelFormatted}
+                </p>
+                <p className="font-mono text-[9px] uppercase tm-ink truncate">
+                  {levelInfo.title}
+                </p>
+              </div>
+              <div className="tm-cell p-3">
+                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
+                  MAX COMBO
+                </p>
+                <p className="font-mono text-sm font-bold tm-ink mt-0.5 tabular-nums">
+                  ×{bestCombo}
+                </p>
+                <p className="font-mono text-[9px] uppercase tm-soft">
+                  {levelInfo.totalXp} XP
+                </p>
+              </div>
+              <div className="tm-cell p-3">
+                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
+                  SELOS
+                </p>
+                <p className="font-mono text-sm font-bold tm-ink mt-0.5 tabular-nums">
+                  {badgesCount}/{BADGE_CATALOG.length}
+                </p>
+                <p className="font-mono text-[9px] uppercase tm-soft">
+                  CONQUISTAS
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* AI Section */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-rule-subtle">
@@ -148,18 +194,18 @@ export default function SettingsModal({
             </div>
           </section>
 
-          {/* Study & Visual Settings */}
+          {/* Study, Game Feel & Audio Settings */}
           <section className="space-y-3">
             <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-muted pb-2 border-b border-rule-subtle">
-              02 / Estudo, Áudio &amp; Polaridade
+              02 / Jogo, Áudio &amp; Polaridade
             </h3>
 
             <div className="divide-y divide-[var(--tm-rule-subtle)] border border-rule-subtle">
-              {/* Focus Mode */}
+              {/* Adventure Mode / Hearts */}
               <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
                 <div>
                   <p className="font-display text-sm font-bold tm-ink">
-                    Modo Foco (5 tentativas)
+                    Modo Aventura (5 corações)
                   </p>
                   <p className="font-study text-xs tm-muted">
                     Desative para praticar sem limite de erros (∞)
@@ -172,7 +218,7 @@ export default function SettingsModal({
                     heartsEnabled ? 'tm-btn-solid' : 'tm-btn-crimson'
                   }`}
                 >
-                  {heartsEnabled ? 'ON (5)' : 'LIVRE ∞'}
+                  {heartsEnabled ? 'ON (5 ♥)' : 'LIVRE ∞'}
                 </button>
               </div>
 
@@ -182,10 +228,10 @@ export default function SettingsModal({
                   <TmUnlock size={15} className="tm-muted shrink-0" />
                   <div>
                     <p className="font-display text-sm font-bold tm-ink">
-                      Liberar Todos os Módulos
+                      Liberar Todas as Fases
                     </p>
                     <p className="font-study text-xs tm-muted">
-                      Acesse qualquer unidade sem pré-requisito
+                      Acesse qualquer missão ou Boss sem pré-requisito
                     </p>
                   </div>
                 </div>
@@ -200,33 +246,57 @@ export default function SettingsModal({
                 </button>
               </div>
 
-              {/* Sound Effects */}
+              {/* Retro Web Audio SFX */}
               <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  {settings.soundEnabled ? (
+                  {soundEnabled ? (
                     <TmSpeaker size={15} className="tm-ink shrink-0" />
                   ) : (
                     <TmSoundOff size={15} className="tm-soft shrink-0" />
                   )}
                   <div>
                     <p className="font-display text-sm font-bold tm-ink">
-                      Feedback Sonoro
+                      Efeitos Sonoros Retrô (Web Audio)
                     </p>
                     <p className="font-study text-xs tm-muted">
-                      Tons discretos ao validar respostas
+                      Cliques, combos, erro, vitória e level up
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
-                    onUpdateSettings({ soundEnabled: !settings.soundEnabled })
+                    onUpdateSettings({ soundEnabled: !soundEnabled })
                   }
                   className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    settings.soundEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
+                    soundEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
                   }`}
                 >
-                  {settings.soundEnabled ? 'ON' : 'OFF'}
+                  {soundEnabled ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              {/* RPG Typewriter Toggle */}
+              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-display text-sm font-bold tm-ink">
+                    Digitação RPG no Tutor IA
+                  </p>
+                  <p className="font-study text-xs tm-muted">
+                    Efeito rápido de digitação nas caixas de diálogo
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClick(soundEnabled);
+                    onUpdateSettings({ typewriterEnabled: !typewriterEnabled });
+                  }}
+                  className={`px-3 py-1.5 text-[11px] shrink-0 ${
+                    typewriterEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
+                  }`}
+                >
+                  {typewriterEnabled ? 'ON' : 'OFF'}
                 </button>
               </div>
 
@@ -240,7 +310,7 @@ export default function SettingsModal({
                     type="button"
                     onClick={() =>
                       speakEnglish(
-                        'Welcome to RFluent. Ready to sharpen your English?',
+                        'Welcome to RFluent. Ready to level up your English?',
                         {
                           rate: settings.speechRate || 0.95,
                         }
@@ -260,9 +330,10 @@ export default function SettingsModal({
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() =>
-                        onUpdateSettings({ speechRate: opt.value })
-                      }
+                      onClick={() => {
+                        playClick(soundEnabled);
+                        onUpdateSettings({ speechRate: opt.value });
+                      }}
                       className={`py-2 px-2 text-[11px] font-mono font-bold transition-colors duration-120 cursor-pointer ${
                         settings.speechRate === opt.value
                           ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
@@ -288,7 +359,10 @@ export default function SettingsModal({
                 <div className="inline-flex border border-rule divide-x divide-[var(--tm-rule)] shrink-0">
                   <button
                     type="button"
-                    onClick={() => onUpdateSettings({ theme: 'light' })}
+                    onClick={() => {
+                      playClick(soundEnabled);
+                      onUpdateSettings({ theme: 'light' });
+                    }}
                     className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
                       settings.theme === 'light'
                         ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
@@ -300,7 +374,10 @@ export default function SettingsModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onUpdateSettings({ theme: 'dark' })}
+                    onClick={() => {
+                      playClick(soundEnabled);
+                      onUpdateSettings({ theme: 'dark' });
+                    }}
                     className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
                       settings.theme === 'dark'
                         ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
@@ -319,7 +396,7 @@ export default function SettingsModal({
           <section className="pt-2 space-y-3">
             <h3 className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-crimson pb-2 border-b border-rule-subtle w-full">
               <TmTrash size={13} />
-              <span>03 / Gerenciar Dados Locais</span>
+              <span>03 / Gerenciar Save Local</span>
             </h3>
 
             {confirmReset ? (
@@ -327,7 +404,7 @@ export default function SettingsModal({
                 <p className="font-study text-sm text-[#7F1D1D] dark:text-[#FEE2E2] font-semibold">
                   {confirmReset === 'track'
                     ? `Confirmar limpeza do progresso na trilha "${activeTrackName}"?`
-                    : 'Confirmar limpeza de todo o progresso salvo (pontos, sequência e módulos)?'}
+                    : 'Confirmar limpeza de todo o save (nível, XP, combos, selos e fases)?'}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -364,7 +441,7 @@ export default function SettingsModal({
                   onClick={() => setConfirmReset('all')}
                   className="tm-btn-crimson py-2 px-3.5 text-xs"
                 >
-                  Zerar tudo
+                  Zerar todo o save
                 </button>
               </div>
             )}

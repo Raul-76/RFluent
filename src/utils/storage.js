@@ -22,6 +22,8 @@ export function getInitialState() {
   return {
     activeTrack: 'grammar',
     xp: 0,
+    bestCombo: 0,
+    badges: [],
     streak: {
       count: 0,
       lastStudyDate: null,
@@ -42,6 +44,7 @@ export function getInitialState() {
     settings: {
       theme: 'dark',
       soundEnabled: true,
+      typewriterEnabled: true,
       speechRate: 0.95,
       geminiApiKey: '',
       geminiModel: import.meta.env?.VITE_GEMINI_MODEL || 'gemini-2.5-flash',
@@ -69,6 +72,8 @@ export function loadAppState() {
     const merged = {
       ...fallback,
       ...parsed,
+      bestCombo: Number(parsed.bestCombo || 0),
+      badges: Array.isArray(parsed.badges) ? parsed.badges : [],
       streak: {
         ...fallback.streak,
         ...(parsed.streak || {}),

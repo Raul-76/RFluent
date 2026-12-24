@@ -3,6 +3,7 @@ import { TRACKS } from '../data/tracks';
 import { getTodayISO } from '../utils/storage';
 import {
   RFluentWordmark,
+  TmHeart,
   TmSpeaker,
   TmSoundOff,
   TmSun,
@@ -15,10 +16,11 @@ export default function TopBar({
   progress,
   onSelectTrack,
   onLogoClick,
-  xp,
+  levelInfo,
   streak,
   heartsEnabled,
   hearts,
+  maxHearts,
   onToggleHearts,
   theme,
   onToggleTheme,
@@ -32,13 +34,13 @@ export default function TopBar({
   return (
     <header className="sticky top-0 z-40 h-[60px] w-full tm-topbar">
       <div className="max-w-7xl mx-auto h-full flex items-stretch justify-between">
-        {/* Left: Pure Typographic RFLUENT Wordmark + Version Live Tag */}
+        {/* Left: Wordmark + Compact Player LV HUD Pill */}
         <div className="flex items-stretch border-r border-rule-subtle shrink-0">
           <button
             type="button"
             onClick={onLogoClick}
-            className="px-3 sm:px-5 flex items-center gap-3 cursor-pointer hover:bg-[var(--tm-hover)] transition-colors duration-120"
-            title="RFLUENT — Voltar ao Início"
+            className="px-3 sm:px-4 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--tm-hover)] transition-colors duration-120"
+            title="RFLUENT — Voltar ao Mapa de Fases"
           >
             <span className="sm:hidden">
               <RFluentWordmark compact />
@@ -46,14 +48,34 @@ export default function TopBar({
             <span className="hidden sm:inline-flex">
               <RFluentWordmark />
             </span>
-            <span className="hidden xl:inline-flex items-center gap-1.5 pl-3 border-l border-rule-subtle font-mono text-[10px] font-semibold uppercase tracking-[0.14em] tm-muted">
-              <span className="tm-live-dot" aria-hidden="true" />
-              <span>V3.0</span>
-            </span>
           </button>
+
+          {/* Player LV + Live XP Bar HUD (Desktop xl+) */}
+          <div
+            title={`Nível ${levelInfo.level} (${levelInfo.title}) — ${levelInfo.currentLevelXp}/${levelInfo.nextLevelXp} XP para LV ${levelInfo.level + 1}`}
+            className="hidden xl:flex flex-col justify-center px-3.5 border-l border-rule-subtle min-w-[144px] select-none"
+          >
+            <div className="flex items-baseline justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
+              <span className="tm-crimson">LV {levelInfo.levelFormatted}</span>
+              <span className="tm-muted truncate max-w-[82px]">
+                {levelInfo.title}
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="flex-1 h-[4px] bg-[var(--tm-rule-subtle)] overflow-hidden">
+                <div
+                  className="h-full bg-[#EF4960] transition-all duration-300"
+                  style={{ width: `${Math.max(levelInfo.pct, levelInfo.totalXp > 0 ? 6 : 0)}%` }}
+                />
+              </div>
+              <span className="font-mono text-[9px] tm-soft tabular-nums">
+                {levelInfo.totalXp}XP
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Center (Desktop lg+): Full-Height 1px Track Navigation Cells */}
+        {/* Center (Desktop lg+): Retro Game Menu Track Cells with ▶ Cursor */}
         <nav
           aria-label="Trilhas de aprendizado"
           className="hidden lg:flex items-stretch flex-1 min-w-0"
@@ -68,13 +90,19 @@ export default function TopBar({
                 key={t.id}
                 type="button"
                 onClick={() => onSelectTrack(t.id)}
-                className={`px-4 xl:px-5 tm-nav-cell ${
+                className={`px-3.5 xl:px-4 tm-nav-cell ${
                   isActive ? 'tm-nav-cell-active' : ''
                 }`}
               >
-                <span className="opacity-60 text-[10px] tabular-nums">
-                  [0{t.slotNumber}]
-                </span>
+                {isActive ? (
+                  <span className="tm-cursor text-[#EF4960]" aria-hidden="true">
+                    ▶
+                  </span>
+                ) : (
+                  <span className="opacity-55 text-[10px] tabular-nums">
+                    0{t.slotNumber}
+                  </span>
+                )}
                 <span className="whitespace-nowrap">{t.shortName}</span>
                 <span
                   className={`px-1.5 py-0.5 text-[10px] tabular-nums border ${
@@ -90,26 +118,39 @@ export default function TopBar({
           })}
         </nav>
 
-        {/* Mobile/Tablet Active Track Indicator */}
+        {/* Mobile/Tablet Active Track + Player LV Readout */}
         <div className="lg:hidden min-w-0 flex-1 px-3 flex flex-col justify-center">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] tm-ink truncate leading-tight">
-            0{track.slotNumber} / {track.shortName}
-          </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.1em] tm-muted truncate">
-            {track.badge}
-          </p>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[10px] font-bold tm-crimson shrink-0">
+              LV {levelInfo.levelFormatted}
+            </span>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.06em] tm-ink truncate leading-tight">
+              {track.shortName}
+            </p>
+          </div>
+          <div className="mt-1 flex items-center gap-2">
+            <div className="w-16 h-[3px] bg-[var(--tm-rule-subtle)] overflow-hidden">
+              <div
+                className="h-full bg-[#EF4960] transition-all duration-300"
+                style={{ width: `${Math.max(levelInfo.pct, levelInfo.totalXp > 0 ? 8 : 0)}%` }}
+              />
+            </div>
+            <span className="font-mono text-[9px] uppercase tm-muted tabular-nums">
+              {levelInfo.totalXp} XP
+            </span>
+          </div>
         </div>
 
-        {/* Right: Minimalist Monospace Telemetry + Flush Inverted CTA */}
+        {/* Right: Tactical Game HUD Telemetry + Flush Inverted CTA */}
         <div className="flex items-stretch shrink-0">
           {/* Streak Counter */}
           <div
             title={
               studiedToday
                 ? `Sequência ativa: ${streak.count} dia(s) seguido(s).`
-                : 'Complete 1 módulo hoje para iniciar sua sequência.'
+                : 'Complete 1 missão hoje para acender sua sequência.'
             }
-            className="hidden sm:flex items-center gap-1.5 px-3 border-l border-rule-subtle font-mono text-[11px] uppercase tracking-wider tm-muted tabular-nums"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 xl:px-3 border-l border-rule-subtle font-mono text-[11px] uppercase tracking-wider tm-muted tabular-nums"
           >
             <span
               className={`w-1.5 h-1.5 ${
@@ -119,52 +160,63 @@ export default function TopBar({
               }`}
               aria-hidden="true"
             />
-            <span>SEQ</span>
             <strong className="tm-ink font-bold">{streak?.count || 0}D</strong>
           </div>
 
-          {/* Points Counter */}
-          <div
-            title="Pontos acumulados no RFluent"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 border-l border-rule-subtle font-mono text-[11px] uppercase tracking-wider tm-muted tabular-nums"
-          >
-            <strong className="tm-ink font-bold">{xp}</strong>
-            <span className="hidden xl:inline text-[10px]">PTS</span>
-          </div>
-
-          {/* Focus Mode / Unlimited Toggle */}
+          {/* Hearts / Adventure Mode Toggle */}
           <button
             type="button"
             onClick={onToggleHearts}
             title={
               heartsEnabled
-                ? 'Modo Foco ativo (5 tentativas). Clique para Modo Livre ∞.'
-                : 'Modo Livre ∞ ativo. Clique para reativar Modo Foco.'
+                ? `Modo Aventura: ${hearts}/${maxHearts} corações. Clique para Modo Livre ∞.`
+                : 'Modo Livre ∞ ativo. Clique para reativar corações.'
             }
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 border-l border-rule-subtle font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[var(--tm-hover)] transition-colors duration-120 cursor-pointer tabular-nums"
+            className="flex items-center gap-1 px-2.5 xl:px-3 border-l border-rule-subtle font-mono text-[11px] font-bold uppercase hover:bg-[var(--tm-hover)] transition-colors duration-120 cursor-pointer tabular-nums"
           >
-            <span className="tm-crimson">●</span>
-            <span className="tm-ink">{heartsEnabled ? hearts : '∞'}</span>
+            {heartsEnabled ? (
+              <>
+                <div className="hidden 2xl:flex items-center gap-0.5 tm-crimson">
+                  {Array.from({ length: maxHearts }).map((_, idx) => (
+                    <TmHeart
+                      key={idx}
+                      size={12}
+                      state={idx < hearts ? 'full' : 'empty'}
+                    />
+                  ))}
+                </div>
+                <div className="flex 2xl:hidden items-center gap-1 tm-crimson">
+                  <TmHeart size={13} state="full" />
+                  <span className="tm-ink">{hearts}</span>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-1 tm-crimson">
+                <TmHeart size={14} state="infinite" />
+              </div>
+            )}
           </button>
 
-          {/* Audio Feedback Toggle */}
+          {/* Retro SFX Mute / Unmute Toggle */}
           <button
             type="button"
             onClick={onToggleSound}
-            aria-label={soundEnabled ? 'Silenciar efeitos' : 'Ativar efeitos'}
+            aria-label={soundEnabled ? 'Silenciar efeitos sonoros' : 'Ativar efeitos sonoros'}
             title={
-              soundEnabled ? 'Sons de interface ativos' : 'Sons silenciados'
+              soundEnabled
+                ? 'SFX retrô ligados (Web Audio API) — clique para silenciar'
+                : 'SFX silenciados — clique para ativar'
             }
             className="hidden sm:inline-flex w-11 tm-icon-cell"
           >
             {soundEnabled ? (
               <TmSpeaker size={15} />
             ) : (
-              <TmSoundOff size={15} className="opacity-45" />
+              <TmSoundOff size={15} className="opacity-40" />
             )}
           </button>
 
-          {/* Polarity Toggle (Obsidian Dark ↔ Bone Paper Light) */}
+          {/* Polarity Toggle */}
           <button
             type="button"
             onClick={onToggleTheme}
@@ -194,13 +246,13 @@ export default function TopBar({
             <TmGear size={15} />
           </button>
 
-          {/* Flush Far-Right Inverted CTA (extension.textmode.art signature) */}
+          {/* Flush Far-Right Inverted Action Cell */}
           {onOpenAiTutor && (
             <button
               type="button"
               onClick={onOpenAiTutor}
-              className="hidden md:inline-flex items-center gap-2 px-5 bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-l border-rule-strong font-mono text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#B11226] hover:text-[#F2F2EC] hover:border-[#EF4960] transition-colors duration-120 cursor-pointer"
-              title="Abrir Tutor IA Contextual"
+              className="hidden md:inline-flex items-center gap-2 px-4 xl:px-5 bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-l border-rule-strong font-mono text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#B11226] hover:text-[#F2F2EC] hover:border-[#EF4960] transition-colors duration-120 cursor-pointer"
+              title="Abrir Tutor IA (Caixa de Diálogo)"
             >
               <span>Tutor IA</span>
               <span aria-hidden="true">↗</span>

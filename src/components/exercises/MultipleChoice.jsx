@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { speakEnglish } from '../../utils/speech';
+import { playSelect } from '../../utils/soundEffects';
 import { TmSpeaker } from '../TextmodeIcons';
 
 export default function MultipleChoice({
@@ -8,19 +9,26 @@ export default function MultipleChoice({
   onSelect,
   isChecked,
   speechRate,
+  soundEnabled = true,
 }) {
+  const chooseOption = (opt) => {
+    playSelect(soundEnabled);
+    onSelect(opt);
+  };
+
   useEffect(() => {
-    if (isChecked) return;
+    if (isChecked) return undefined;
     const handleKey = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < exercise.options.length) {
+        playSelect(soundEnabled);
         onSelect(exercise.options[idx]);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [exercise.options, isChecked, onSelect]);
+  }, [exercise.options, isChecked, onSelect, soundEnabled]);
 
   const renderSentence = (text) => {
     if (!text) return null;
@@ -56,7 +64,7 @@ export default function MultipleChoice({
     <div className="space-y-6">
       <div className="space-y-2">
         <span className="tm-chip px-2.5 py-1 tm-muted">
-          [01] Múltipla Escolha
+          [01] Múltipla Escolha // Teclas 1–4
         </span>
         <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
           {exercise.prompt}
@@ -109,7 +117,7 @@ export default function MultipleChoice({
               key={option}
               type="button"
               disabled={isChecked}
-              onClick={() => onSelect(option)}
+              onClick={() => chooseOption(option)}
               className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
@@ -123,7 +131,7 @@ export default function MultipleChoice({
                     : 'bg-[var(--tm-raised)] tm-ink'
                 }`}
               >
-                {idx + 1}
+                {isSelected && !isChecked ? '▶' : idx + 1}
               </span>
               <span className="font-study text-sm sm:text-base font-bold leading-snug">
                 {option}

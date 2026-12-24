@@ -7,6 +7,7 @@ import {
   getEffectiveApiKey,
 } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
+import { playClick } from '../utils/soundEffects';
 import {
   TmSpeaker,
   TmGear,
@@ -15,6 +16,7 @@ import {
   TmCheck,
   TmAlert,
   TmTrash,
+  TmTutorPortrait,
 } from './TextmodeIcons';
 
 function renderFormattedText(text) {
@@ -53,6 +55,72 @@ function renderFormattedText(text) {
   });
 }
 
+/**
+ * Fast, non-blocking RPG typewriter text renderer.
+ * Reveals chunks briskly (~16ms per 5 chars) and lets the user click
+ * anywhere on the message to instantly complete it.
+ */
+function RpgDialogueText({ text, enabled, animate }) {
+  const fullText = String(text || '');
+  const shouldAnimate = Boolean(enabled && animate && fullText.length > 0);
+  const [visibleLen, setVisibleLen] = useState(() =>
+    shouldAnimate ? Math.min(10, fullText.length) : fullText.length
+  );
+
+  useEffect(() => {
+    if (!shouldAnimate) {
+      setVisibleLen(fullText.length);
+      return undefined;
+    }
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setVisibleLen(fullText.length);
+      return undefined;
+    }
+
+    setVisibleLen(Math.min(8, fullText.length));
+    const step = Math.max(4, Math.ceil(fullText.length / 42));
+    const timer = window.setInterval(() => {
+      setVisibleLen((prev) => {
+        const next = prev + step;
+        if (next >= fullText.length) {
+          window.clearInterval(timer);
+          return fullText.length;
+        }
+        return next;
+      });
+    }, 16);
+
+    return () => window.clearInterval(timer);
+  }, [fullText, shouldAnimate]);
+
+  const isTyping = visibleLen < fullText.length;
+  const shown = isTyping ? fullText.slice(0, visibleLen) : fullText;
+
+  return (
+    <div
+      onClick={() => {
+        if (isTyping) setVisibleLen(fullText.length);
+      }}
+      className={isTyping ? 'cursor-pointer' : ''}
+      title={isTyping ? 'Clique para mostrar tudo imediatamente' : undefined}
+    >
+      <div className="space-y-1 tm-body">{renderFormattedText(shown)}</div>
+      {isTyping && (
+        <span
+          className="inline-block ml-1 font-mono text-xs tm-crimson animate-tm-pulse"
+          aria-hidden="true"
+        >
+          ▌
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function AiTutorDrawer({
   isOpen,
   initialTab = 'chat',
@@ -62,6 +130,7 @@ export default function AiTutorDrawer({
   onOpenSettings,
   context,
   settings,
+  onUpdateSettings,
 }) {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [messages, setMessages] = useState([
@@ -69,7 +138,8 @@ export default function AiTutorDrawer({
       id: 'welcome',
       role: 'assistant',
       source: 'local',
-      text: 'Olá — sou o **Tutor IA** do **RFluent**.\n\nAcompanho sua trilha, o nível CEFR e o módulo ativo. Peça **+3 exemplos com áudio**, tire dúvidas objetivas ou use **Revisar Frase** para receber correção e versão natural em inglês.',
+      animate: false,
+      text: 'Transmissão aberta — sou o **Tutor IA** do **RFluent**.\n\nAcompanho sua fase, o nível CEFR e os erros em tempo real. Peça **+3 exemplos com áudio**, tire qualquer dúvida ou abra **Revisar Frase** para testar seu inglês.',
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -82,6 +152,8 @@ export default function AiTutorDrawer({
 
   const chatBottomRef = useRef(null);
   const hasApiKey = Boolean(getEffectiveApiKey(settings?.geminiApiKey));
+  const soundEnabled = settings?.soundEnabled ?? true;
+  const typewriterEnabled = settings?.typewriterEnabled ?? true;
 
   useEffect(() => {
     if (isOpen && initialTab) {
@@ -103,6 +175,7 @@ export default function AiTutorDrawer({
   };
 
   const handleMoreExamples = async () => {
+    playClick(soundEnabled);
     setActiveTab('chat');
     setLoadingChat(true);
     const topicLabel = context?.unit?.title || context?.trackName || 'inglês';
@@ -125,6 +198,7 @@ export default function AiTutorDrawer({
         fallbackReason: result.fallbackReason,
         text: result.intro,
         examples: result.examples,
+        animate: true,
       });
     } finally {
       setLoadingChat(false);
@@ -153,6 +227,7 @@ export default function AiTutorDrawer({
         source: result.source,
         fallbackReason: result.fallbackReason,
         text: result.text,
+        animate: true,
       });
     } finally {
       setLoadingChat(false);
@@ -179,6 +254,7 @@ export default function AiTutorDrawer({
     const q = (customText ?? chatInput).trim();
     if (!q || loadingChat) return;
 
+    playClick(soundEnabled);
     setChatInput('');
     setActiveTab('chat');
     appendMessage({ role: 'user', text: q });
@@ -198,6 +274,7 @@ export default function AiTutorDrawer({
         fallbackReason: result.fallbackReason,
         text: result.text,
         examples: result.examples,
+        animate: true,
       });
     } finally {
       setLoadingChat(false);
@@ -207,6 +284,7 @@ export default function AiTutorDrawer({
   const handleEvaluateSentence = async (e) => {
     e.preventDefault();
     if (!userSentence.trim() || loadingSentence) return;
+    playClick(soundEnabled);
     setLoadingSentence(true);
     try {
       const result = await evaluateUserSentence({
@@ -226,14 +304,18 @@ export default function AiTutorDrawer({
   const contextLabel = context?.unit
     ? `${context.trackShortName || context.trackName} // ${
         context.unit.cefr || context.unit.level
-      } // MOD.${String(context.unit.unitNumber).padStart(2, '0')}: ${
+      } // FASE ${String(context.unit.unitNumber).padStart(2, '0')}: ${
         context.unit.title
       }${
         context.stage === 'practice' && context.exerciseIndex
           ? ` // EX.${context.exerciseIndex}/${context.exerciseTotal}`
           : ''
       }`
-    : `${context?.trackName || 'RFLUENT'} // DIRETÓRIO CEFR`;
+    : `${context?.trackName || 'RFLUENT'} // MAPA DE FASES`;
+
+  const lastAssistantId = [...messages]
+    .reverse()
+    .find((m) => m.role === 'assistant')?.id;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -244,28 +326,35 @@ export default function AiTutorDrawer({
         aria-hidden="true"
       />
 
-      {/* Drawer Shell */}
+      {/* RPG Dialogue Drawer Shell */}
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Tutor IA Contextual"
-        className="relative z-10 w-full sm:w-[480px] h-full bg-[var(--tm-bg)] border-l border-rule-strong flex flex-col animate-slide-up"
+        aria-label="Tutor IA — Caixa de Diálogo"
+        className="relative z-10 w-full sm:w-[490px] h-full bg-[var(--tm-bg)] border-l border-rule-strong flex flex-col animate-slide-up"
       >
-        {/* Architectural Header */}
+        {/* RPG Character Header with Animated Geometric Portrait */}
         <div className="px-5 pt-4 pb-4 bg-[#0A0A0A] border-b border-[#5A5A56] text-[#F2F2EC]">
           <div className="flex items-center justify-between gap-2">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                <span className="tm-live-dot" aria-hidden="true" />
-                <h2 className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#F2F2EC]">
-                  TUTOR_IA // CONSOLE
-                </h2>
+            <div className="flex items-center gap-3">
+              <TmTutorPortrait active={loadingChat || loadingSentence} size={42} />
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="tm-cursor text-[#EF4960]" aria-hidden="true">
+                    ▶
+                  </span>
+                  <h2 className="font-mono text-sm font-bold uppercase tracking-[0.14em] text-[#F2F2EC]">
+                    TUTOR_IA // TRANSMISSÃO
+                  </h2>
+                </div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9A9A95]">
+                  {loadingChat || loadingSentence
+                    ? 'ANALISANDO RESPOSTA...'
+                    : hasApiKey
+                    ? `GEMINI API (${settings?.geminiModel || 'flash'})`
+                    : 'MOTOR LOCAL INTELIGENTE'}
+                </p>
               </div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9A9A95]">
-                {hasApiKey
-                  ? `GEMINI API (${settings?.geminiModel || 'flash'})`
-                  : 'MOTOR LOCAL INTELIGENTE'}
-              </p>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -290,38 +379,57 @@ export default function AiTutorDrawer({
           </div>
 
           {/* Live Context Ribbon */}
-          <div className="mt-3 px-3 py-1.5 bg-[#101010] border border-[#292927] font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8D8D2] truncate">
-            CTX: {contextLabel}
+          <div className="mt-3 px-3 py-1.5 bg-[#101010] border border-[#292927] flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#D8D8D2]">
+            <span className="truncate">CTX: {contextLabel}</span>
+            {onUpdateSettings && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClick(soundEnabled);
+                  onUpdateSettings({ typewriterEnabled: !typewriterEnabled });
+                }}
+                className="shrink-0 px-1.5 py-0.5 border border-[#5A5A56] text-[9px] text-[#9A9A95] hover:text-[#F2F2EC] hover:border-[#F2F2EC] cursor-pointer"
+                title="Alternar efeito de digitação RPG"
+              >
+                DIG:{typewriterEnabled ? 'ON' : 'OFF'}
+              </button>
+            )}
           </div>
 
           {/* Mode Tabs */}
           <div className="mt-3 grid grid-cols-2 border border-[#F2F2EC] divide-x divide-[#5A5A56]">
             <button
               type="button"
-              onClick={() => setActiveTab('chat')}
+              onClick={() => {
+                playClick(soundEnabled);
+                setActiveTab('chat');
+              }}
               className={`py-2 px-3 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-120 cursor-pointer ${
                 activeTab === 'chat'
                   ? 'bg-[#F2F2EC] text-[#0A0A0A]'
                   : 'bg-transparent text-[#D8D8D2] hover:bg-[#171717]'
               }`}
             >
-              01 / Chat &amp; Exemplos
+              {activeTab === 'chat' ? '▶ ' : ''}01 / Diálogo
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('practice')}
+              onClick={() => {
+                playClick(soundEnabled);
+                setActiveTab('practice');
+              }}
               className={`py-2 px-3 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-120 cursor-pointer ${
                 activeTab === 'practice'
                   ? 'bg-[#F2F2EC] text-[#0A0A0A]'
                   : 'bg-transparent text-[#D8D8D2] hover:bg-[#171717]'
               }`}
             >
-              02 / Revisar Frase
+              {activeTab === 'practice' ? '▶ ' : ''}02 / Revisar Frase
             </button>
           </div>
         </div>
 
-        {/* TAB 1: DIALOGUE */}
+        {/* TAB 1: RPG DIALOGUE STREAM */}
         {activeTab === 'chat' ? (
           <>
             {/* Quick Action Strip */}
@@ -366,7 +474,10 @@ export default function AiTutorDrawer({
               {messages.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setMessages((prev) => prev.slice(0, 1))}
+                  onClick={() => {
+                    playClick(soundEnabled);
+                    setMessages((prev) => prev.slice(0, 1));
+                  }}
                   className="shrink-0 p-1.5 tm-soft hover:tm-crimson ml-auto cursor-pointer"
                   title="Limpar conversa"
                   aria-label="Limpar conversa"
@@ -376,97 +487,107 @@ export default function AiTutorDrawer({
               )}
             </div>
 
-            {/* Dialogue History */}
+            {/* Dialogue Boxes */}
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${
-                    msg.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft mb-1">
-                    {msg.role === 'user' ? 'VOCÊ' : 'TUTOR_IA'}
-                  </span>
+              {messages.map((msg) => {
+                const isLatestAssistant =
+                  msg.role === 'assistant' && msg.id === lastAssistantId;
+                return (
                   <div
-                    className={`max-w-[94%] p-3.5 font-study text-sm space-y-1.5 ${
-                      msg.role === 'user'
-                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border border-rule-strong'
-                        : 'tm-panel'
+                    key={msg.id}
+                    className={`flex flex-col ${
+                      msg.role === 'user' ? 'items-end' : 'items-start'
                     }`}
                   >
-                    {msg.role === 'user' ? (
-                      <p className="leading-relaxed">{msg.text}</p>
-                    ) : (
-                      <>
-                        <div className="space-y-1 tm-body">
-                          {renderFormattedText(msg.text)}
-                        </div>
+                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft mb-1">
+                      <span>
+                        {msg.role === 'user' ? '▶ JOGADOR' : '◈ TUTOR_IA'}
+                      </span>
+                    </div>
 
-                        {msg.examples && msg.examples.length > 0 && (
-                          <div className="pt-2 space-y-2">
-                            {msg.examples.map((ex, i) => (
-                              <div
-                                key={i}
-                                className="tm-subpanel p-3 space-y-1"
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <p className="font-bold tm-ink text-sm leading-snug">
-                                    {ex.en}
+                    <div
+                      className={`max-w-[95%] p-4 font-study text-sm space-y-2 ${
+                        msg.role === 'user'
+                          ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border border-rule-strong'
+                          : 'tm-frame border-l-[3px] border-l-[#B11226]'
+                      }`}
+                    >
+                      {msg.role === 'user' ? (
+                        <p className="leading-relaxed">{msg.text}</p>
+                      ) : (
+                        <>
+                          <RpgDialogueText
+                            text={msg.text}
+                            enabled={typewriterEnabled}
+                            animate={Boolean(msg.animate && isLatestAssistant)}
+                          />
+
+                          {msg.examples && msg.examples.length > 0 && (
+                            <div className="pt-2 space-y-2">
+                              {msg.examples.map((ex, i) => (
+                                <div
+                                  key={i}
+                                  className="tm-subpanel p-3 space-y-1"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <p className="font-bold tm-ink text-sm leading-snug">
+                                      {ex.en}
+                                    </p>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        speakEnglish(ex.en, {
+                                          rate: settings?.speechRate || 0.95,
+                                        })
+                                      }
+                                      className="tm-btn-solid w-8 h-8 shrink-0"
+                                      title="Ouvir pronúncia (en-US)"
+                                    >
+                                      <TmSpeaker size={13} />
+                                    </button>
+                                  </div>
+                                  <p className="text-xs sm:text-sm tm-muted">
+                                    {ex.pt}
                                   </p>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      speakEnglish(ex.en, {
-                                        rate: settings?.speechRate || 0.95,
-                                      })
-                                    }
-                                    className="tm-btn-solid w-8 h-8 shrink-0"
-                                    title="Ouvir pronúncia (en-US)"
-                                  >
-                                    <TmSpeaker size={13} />
-                                  </button>
+                                  {ex.note && (
+                                    <p className="font-mono text-[11px] tm-soft">
+                                      // {ex.note}
+                                    </p>
+                                  )}
                                 </div>
-                                <p className="text-xs sm:text-sm tm-muted">
-                                  {ex.pt}
-                                </p>
-                                {ex.note && (
-                                  <p className="font-mono text-[11px] tm-soft">
-                                    // {ex.note}
-                                  </p>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                              ))}
+                            </div>
+                          )}
 
-                        {msg.source && (
-                          <div className="pt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider tm-soft">
-                            <span>
-                              {msg.source === 'gemini'
-                                ? '● GEMINI API'
-                                : '● MOTOR LOCAL'}
-                            </span>
-                            {msg.fallbackReason && (
-                              <span
-                                title={msg.fallbackReason}
-                                className="tm-crimson"
-                              >
-                                (fallback automático)
+                          {msg.source && (
+                            <div className="pt-2 border-t border-rule-subtle flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider tm-soft">
+                              <span>
+                                {msg.source === 'gemini'
+                                  ? '● GEMINI API'
+                                  : '● MOTOR LOCAL'}
+                                {msg.fallbackReason ? ' (FALLBACK)' : ''}
                               </span>
-                            )}
-                          </div>
-                        )}
-                      </>
-                    )}
+                              {isLatestAssistant && (
+                                <span
+                                  className="tm-crimson animate-tm-pulse"
+                                  aria-hidden="true"
+                                >
+                                  ▼
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {loadingChat && (
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider tm-muted">
+                <div className="tm-panel p-3.5 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-wider tm-muted">
                   <span className="tm-live-dot" aria-hidden="true" />
-                  <span>PROCESSANDO RESPOSTA...</span>
+                  <span>RECEBENDO TRANSMISSÃO...</span>
                 </div>
               )}
 
@@ -485,7 +606,7 @@ export default function AiTutorDrawer({
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Digite sua dúvida em português ou inglês..."
+                placeholder="Digite sua dúvida para o Tutor IA..."
                 className="flex-1 px-3.5 py-2.5 tm-input font-study text-sm"
               />
               <button
@@ -523,11 +644,12 @@ export default function AiTutorDrawer({
                       <button
                         key={term}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          playClick(soundEnabled);
                           setUserSentence((prev) =>
                             prev.trim() ? `${prev.trim()} ${term} ` : `${term} `
-                          )
-                        }
+                          );
+                        }}
                         className="tm-word-tile px-2.5 py-1 text-xs"
                       >
                         + {term}
@@ -551,6 +673,7 @@ export default function AiTutorDrawer({
                 <button
                   type="button"
                   onClick={() => {
+                    playClick(soundEnabled);
                     setUserSentence('');
                     setSentenceFeedback(null);
                   }}
@@ -564,7 +687,7 @@ export default function AiTutorDrawer({
                   className="tm-btn-solid px-4 py-2.5 text-xs"
                 >
                   <span>
-                    {loadingSentence ? 'Analisando...' : 'Corrigir Frase →'}
+                    {loadingSentence ? 'Analisando...' : '▶ Corrigir Frase →'}
                   </span>
                 </button>
               </div>

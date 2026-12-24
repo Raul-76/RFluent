@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { speakEnglish } from '../utils/speech';
+import { isBossUnit } from '../utils/gameProgress';
+import { playClick } from '../utils/soundEffects';
 import {
   TmSpeaker,
   TmAlert,
@@ -7,6 +9,7 @@ import {
   TmClose,
   TmSplit,
   TmLock,
+  TmBossEmblem,
 } from './TextmodeIcons';
 
 function escapeRegex(str) {
@@ -49,6 +52,7 @@ export default function LessonGuide({
   track,
   unit,
   speechRate,
+  soundEnabled = true,
   onBack,
   onStartPractice,
   onRequestMoreExamples,
@@ -57,8 +61,10 @@ export default function LessonGuide({
   const [speakingKey, setSpeakingKey] = useState(null);
   const { guide } = unit;
   const indexLabel = String(unit.unitNumber).padStart(2, '0');
+  const boss = isBossUnit(track, unit);
 
   const handleSpeak = (text, key, slow = false) => {
+    playClick(soundEnabled);
     speakEnglish(text, {
       slow,
       rate: speechRate,
@@ -69,7 +75,7 @@ export default function LessonGuide({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-28 lg:pb-16 animate-slide-up space-y-10">
-      {/* Top Architectural Navigation */}
+      {/* Top Game Menu Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rule">
         <button
           type="button"
@@ -77,39 +83,57 @@ export default function LessonGuide({
           className="tm-btn px-4 py-2 text-xs"
         >
           <span aria-hidden="true">←</span>
-          <span>Voltar</span>
+          <span>Mapa de Fases</span>
         </button>
 
         <div className="inline-flex border border-rule-strong divide-x divide-[var(--tm-rule)]">
-          <span className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]">
-            01 / Guia
+          <span className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] inline-flex items-center gap-1.5">
+            <span className="tm-cursor text-[#EF4960]" aria-hidden="true">
+              ▶
+            </span>
+            <span>01 / Briefing</span>
           </span>
           <button
             type="button"
-            onClick={onStartPractice}
+            onClick={() => {
+              playClick(soundEnabled);
+              onStartPractice();
+            }}
             className="px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] tm-muted hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
           >
-            02 / Prática ({unit.exercises.length}) →
+            02 / {boss ? 'Boss' : 'Prática'} ({unit.exercises.length}) →
           </button>
         </div>
       </div>
 
-      {/* Monumental Editorial Chapter Header (Pure Textmode) */}
-      <header className="tm-frame p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rule-subtle font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 tm-crimson">
-              <span className="tm-live-dot" aria-hidden="true" />
-              <span>{track.shortName}</span>
+      {/* Monumental Mission Briefing Header */}
+      <header className="tm-frame overflow-hidden">
+        {boss && (
+          <div className="px-6 py-2.5 bg-[#B11226] text-[#F2F2EC] flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
+            <span className="inline-flex items-center gap-2">
+              <TmBossEmblem size={13} />
+              <span>DESAFIO BOSS DO BLOCO // BÔNUS +15 XP</span>
             </span>
-            <span className="tm-muted">
-              {unit.cefr || unit.level} · {unit.biome}
+            <span>ALTA PRIORIDADE</span>
+          </div>
+        )}
+
+        <div className="p-6 sm:p-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rule-subtle font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 tm-crimson">
+                <span className="tm-live-dot" aria-hidden="true" />
+                <span>{track.shortName}</span>
+              </span>
+              <span className="tm-muted">
+                {unit.cefr || unit.level} · {unit.biome}
+              </span>
+            </div>
+            <span className="tm-ink tabular-nums">
+              +{unit.xpReward + (boss ? 15 : 0)} XP
             </span>
           </div>
-          <span className="tm-ink tabular-nums">+{unit.xpReward} PTS</span>
-        </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-baseline gap-4">
               <span className="font-mono text-4xl sm:text-5xl font-bold leading-none tm-crimson tabular-nums">
@@ -376,7 +400,7 @@ export default function LessonGuide({
         </section>
       )}
 
-      {/* Common Mistakes (Surgical Crimson Ledger) */}
+      {/* Common Mistakes */}
       {guide.commonMistakes && guide.commonMistakes.length > 0 && (
         <section className="border border-[#B11226] dark:border-[#EF4960] bg-[var(--tm-surface)]">
           <div className="px-5 sm:px-6 py-3.5 bg-[#B11226] text-[#F2F2EC] flex items-center gap-2.5">
@@ -421,7 +445,10 @@ export default function LessonGuide({
           </div>
           <button
             type="button"
-            onClick={onRequestMoreExamples}
+            onClick={() => {
+              playClick(soundEnabled);
+              onRequestMoreExamples();
+            }}
             className="tm-btn-solid px-4 py-2 text-xs"
           >
             <span>+3 Exemplos (IA) ↗</span>
@@ -491,7 +518,10 @@ export default function LessonGuide({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button
             type="button"
-            onClick={onOpenPracticeSentence}
+            onClick={() => {
+              playClick(soundEnabled);
+              onOpenPracticeSentence();
+            }}
             className="tm-btn-inv-outline px-4 py-3 text-xs"
           >
             <span>Testar minha frase (IA) ↗</span>
@@ -499,10 +529,16 @@ export default function LessonGuide({
 
           <button
             type="button"
-            onClick={onStartPractice}
+            onClick={() => {
+              playClick(soundEnabled);
+              onStartPractice();
+            }}
             className="tm-btn-inv-solid px-6 py-3 text-xs sm:text-sm"
           >
-            <span>Iniciar Prática Interativa →</span>
+            <span className="tm-cursor" aria-hidden="true">
+              ▶
+            </span>
+            <span>{boss ? 'Iniciar Desafio Boss →' : 'Iniciar Missão →'}</span>
           </button>
         </div>
       </div>

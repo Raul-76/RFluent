@@ -3,7 +3,7 @@ import { TRACKS } from '../data/tracks';
 import { TmGear } from './TextmodeIcons';
 
 /**
- * Flush Flat Mobile Bottom Rail (< lg) with 1px Shared Dividers.
+ * Flush Flat Mobile Bottom Game HUD Rail (< lg) with ▶ Active Cursor.
  */
 export default function Sidebar({
   activeTrack,
@@ -36,8 +36,13 @@ export default function Sidebar({
                   : 'tm-muted hover:bg-[var(--tm-hover)] hover:tm-ink'
               }`}
             >
-              <span className="text-[10px] font-bold tracking-widest opacity-75">
-                0{track.slotNumber}
+              <span className="text-[10px] font-bold tracking-widest flex items-center gap-0.5">
+                {isActive && (
+                  <span className="text-[#EF4960]" aria-hidden="true">
+                    ▶
+                  </span>
+                )}
+                <span>0{track.slotNumber}</span>
               </span>
               <span className="text-[9px] font-bold uppercase tracking-wider mt-0.5 truncate max-w-full">
                 {track.shortName === 'Phrasal Verbs'
@@ -60,7 +65,7 @@ export default function Sidebar({
           onClick={onOpenAiTutor}
           className="flex flex-col items-center justify-center py-2.5 px-1 font-mono tm-muted hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
         >
-          <span className="text-[10px] font-bold tm-crimson">●</span>
+          <span className="text-[10px] font-bold tm-crimson">◈</span>
           <span className="text-[9px] font-bold uppercase tracking-wider mt-0.5">
             IA ↗
           </span>

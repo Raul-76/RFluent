@@ -29,6 +29,97 @@ export function RFluentWordmark({ compact = false }) {
   );
 }
 
+/** Crisp 1px geometric heart icon (full / empty / infinite) for Game HUD */
+export function TmHeart({ size = 14, state = 'full', className = '' }) {
+  if (state === 'infinite') {
+    return (
+      <span
+        className={`font-mono font-bold leading-none ${className}`}
+        style={{ fontSize: `${size}px` }}
+        aria-hidden="true"
+      >
+        ∞
+      </span>
+    );
+  }
+  const filled = state === 'full';
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      className={className}
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M8 13.5L2 7.5V4.5L4.5 2.5H6.5L8 4L9.5 2.5H11.5L14 4.5V7.5L8 13.5Z" />
+    </svg>
+  );
+}
+
+/** Sharp tactical Boss crown/diamond emblem */
+export function TmBossEmblem({ size = 13, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...iconBase} aria-hidden="true">
+      <path d="M2 12.5L1.5 4.5L5.5 7.5L8 3L10.5 7.5L14.5 4.5L14 12.5H2Z" />
+    </svg>
+  );
+}
+
+/** Geometric 1px RPG Dialogue Portrait for Tutor IA */
+export function TmTutorPortrait({ active = false, size = 40 }) {
+  return (
+    <div
+      style={{ width: size, height: size }}
+      className="relative border border-[#F2F2EC] bg-[#101010] flex items-center justify-center shrink-0 select-none"
+      aria-hidden="true"
+    >
+      <svg
+        width={Math.round(size * 0.62)}
+        height={Math.round(size * 0.62)}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#F2F2EC"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      >
+        {/* Geometric terminal visor */}
+        <rect x="3" y="4" width="18" height="14" />
+        <path d="M8 21H16M12 18V21" />
+        {/* Eyes */}
+        <rect
+          x="7.5"
+          y="9"
+          width="2.5"
+          height={active ? '3.5' : '2.5'}
+          fill="#EF4960"
+          stroke="none"
+        />
+        <rect
+          x="14"
+          y="9"
+          width="2.5"
+          height={active ? '3.5' : '2.5'}
+          fill="#EF4960"
+          stroke="none"
+        />
+        {/* Voice bar */}
+        <path d={active ? 'M8.5 14.5H15.5' : 'M10 14.5H14'} stroke="#F2F2EC" />
+      </svg>
+      <span
+        className={`absolute -top-1 -right-1 w-2 h-2 bg-[#EF4960] ${
+          active ? 'animate-tm-pulse' : ''
+        }`}
+      />
+    </div>
+  );
+}
+
 export function TmSpeaker({ size = 15, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...iconBase} aria-hidden="true">

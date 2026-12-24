@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CEFR_BIOMES, CEFR_BIOMES_MAP } from '../data/tracks';
 import { speakEnglish } from '../utils/speech';
 import { evaluateUserSentence } from '../utils/aiTutor';
+import {
+  BADGE_CATALOG,
+  calculateRank,
+  isBossUnit,
+} from '../utils/gameProgress';
+import { playClick } from '../utils/soundEffects';
 import TextmodeCanvas from './TextmodeCanvas';
 import {
   TmSpeaker,
@@ -11,6 +17,8 @@ import {
   TmList,
   TmClose,
   TmCheck,
+  TmBossEmblem,
+  TmHeart,
 } from './TextmodeIcons';
 
 const EQ_FRAMES = [
@@ -63,6 +71,9 @@ export default function LearningPath({
   theme = 'dark',
   onSelectBiome,
   progress,
+  levelInfo,
+  badges = [],
+  bestCombo = 0,
   unlockAll,
   onToggleUnlockAll,
   onStartUnit,
@@ -74,18 +85,20 @@ export default function LearningPath({
 }) {
   const [lockedNoticeId, setLockedNoticeId] = useState(null);
   const [showSources, setShowSources] = useState(false);
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'ledger'
+  const [viewMode, setViewMode] = useState('grid');
 
-  // Interactive Hero Live Sentence Engine state
+  // Interactive Hero Live Sentence Engine
   const [previewIdx, setPreviewIdx] = useState(0);
   const [previewSlow, setPreviewSlow] = useState(false);
   const [isSpeakingPreview, setIsSpeakingPreview] = useState(false);
   const [eqTick, setEqTick] = useState(0);
 
-  // Interactive Inline AI Sentence Lab state (Section 04)
+  // Interactive Inline AI Sentence Lab
   const [labSentence, setLabSentence] = useState('');
   const [labLoading, setLabLoading] = useState(false);
   const [labFeedback, setLabFeedback] = useState(null);
+
+  const soundEnabled = settings?.soundEnabled ?? true;
 
   useEffect(() => {
     setPreviewIdx(0);
@@ -144,8 +157,8 @@ export default function LearningPath({
   );
   const maxMastery = track.units.length * 3;
   const activeLevelMeta = CEFR_BIOMES_MAP[activeLevelFilter] || null;
+  const ownedBadgeSet = useMemo(() => new Set(badges), [badges]);
 
-  // Pick 3 real interactive showcase sentences from the active track
   const liveSamples = useMemo(() => {
     const picked = [];
     for (let i = 0; i < track.units.length && picked.length < 3; i += 1) {
@@ -168,6 +181,7 @@ export default function LearningPath({
 
   const handlePlayPreview = () => {
     if (!activeSample) return;
+    playClick(soundEnabled);
     speakEnglish(activeSample.en, {
       slow: previewSlow,
       rate: settings?.speechRate || 0.95,
@@ -198,6 +212,7 @@ export default function LearningPath({
   const handleLabSubmit = async (e) => {
     e.preventDefault();
     if (!labSentence.trim() || labLoading) return;
+    playClick(soundEnabled);
     setLabLoading(true);
     try {
       const result = await evaluateUserSentence({
@@ -218,16 +233,18 @@ export default function LearningPath({
     }
   };
 
+  const recommendedIsBoss = recommendedUnit
+    ? isBossUnit(track, recommendedUnit)
+    : false;
+
   return (
     <div className="flex flex-col">
       {/* ====================================================================
        * 01. MONUMENTAL TEXTMODE HERO + LIVE SENTENCE ENGINE (#0A0A0A)
        * ================================================================== */}
       <section className="relative overflow-hidden border-b border-rule bg-[var(--tm-bg)]">
-        {/* Live Generative ASCII/Textmode Canvas */}
         <TextmodeCanvas theme={theme} />
 
-        {/* Ambient Blurred Crimson Lava Glow */}
         <div
           className={`tm-lava-orb ${
             theme === 'dark' ? 'tm-lava-dark' : 'tm-lava-light'
@@ -236,21 +253,20 @@ export default function LearningPath({
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20">
-          {/* Top Technical Telemetry Rule */}
+          {/* Top Game HUD Telemetry Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 sm:mb-10 border-b border-rule-subtle font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] tm-muted">
             <div className="flex items-center gap-2.5">
               <span className="tm-live-dot" aria-hidden="true" />
-              <span>
-                01 / {track.kicker}
-              </span>
+              <span>01 / {track.kicker}</span>
             </div>
             <span className="tabular-nums">
-              {track.units.length} MÓDULOS // ÁUDIO EN-US // TUTOR IA
+              LV {levelInfo.levelFormatted} {levelInfo.title} //{' '}
+              {completedCount}/{track.units.length} CLEAR
             </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
-            {/* Left: Monumental Display Headline & Primary Actions */}
+            {/* Left: Monumental Display Headline & Game Menu CTAs */}
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-baseline gap-4">
                 <span
@@ -277,14 +293,23 @@ export default function LearningPath({
                   <button
                     type="button"
                     onClick={() => onStartUnit(recommendedUnit, 'guide')}
-                    className="tm-btn-solid px-6 py-3.5 text-xs sm:text-[13px]"
+                    className={`px-6 py-3.5 text-xs sm:text-[13px] ${
+                      recommendedIsBoss ? 'tm-btn-crimson' : 'tm-btn-solid'
+                    }`}
                   >
+                    <span className="tm-cursor" aria-hidden="true">
+                      ▶
+                    </span>
                     <span>
-                      {completedCount > 0
-                        ? `Continuar Módulo ${String(
+                      {recommendedIsBoss
+                        ? `Desafio Boss ${String(
                             recommendedUnit.unitNumber
                           ).padStart(2, '0')}`
-                        : `Iniciar Módulo ${String(
+                        : completedCount > 0
+                        ? `Continuar Fase ${String(
+                            recommendedUnit.unitNumber
+                          ).padStart(2, '0')}`
+                        : `Iniciar Fase ${String(
                             recommendedUnit.unitNumber
                           ).padStart(2, '0')}`}
                     </span>
@@ -303,9 +328,10 @@ export default function LearningPath({
 
                 <a
                   href="#modulos"
+                  onClick={() => playClick(soundEnabled)}
                   className="font-mono text-xs uppercase tracking-[0.1em] tm-muted hover:tm-ink px-2 py-2 transition-colors duration-120"
                 >
-                  [↓] Ver Módulos
+                  [↓] Selecionar Fase
                 </a>
               </div>
             </div>
@@ -314,7 +340,6 @@ export default function LearningPath({
             {activeSample && (
               <div className="lg:col-span-5">
                 <div className="border border-rule-strong bg-[var(--tm-surface)]/95 backdrop-blur-sm">
-                  {/* Console Top Bar */}
                   <div className="px-4 py-2.5 border-b border-rule-subtle flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
                     <span className="inline-flex items-center gap-2 tm-muted">
                       <span className="tm-live-dot" aria-hidden="true" />
@@ -322,7 +347,10 @@ export default function LearningPath({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setPreviewSlow((v) => !v)}
+                      onClick={() => {
+                        playClick(soundEnabled);
+                        setPreviewSlow((v) => !v);
+                      }}
                       className={`px-2 py-0.5 border cursor-pointer transition-colors duration-120 ${
                         previewSlow
                           ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-rule-strong'
@@ -334,7 +362,7 @@ export default function LearningPath({
                     </button>
                   </div>
 
-                  {/* Indexed Sample Switcher */}
+                  {/* Indexed Sample Tabs with ▶ Active Cursor */}
                   <div className="grid grid-cols-3 border-b border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
                     {liveSamples.map((sample, idx) => {
                       const active = idx === previewIdx;
@@ -343,6 +371,7 @@ export default function LearningPath({
                           key={sample.unit.id}
                           type="button"
                           onClick={() => {
+                            playClick(soundEnabled);
                             setPreviewIdx(idx);
                             setIsSpeakingPreview(false);
                           }}
@@ -352,17 +381,16 @@ export default function LearningPath({
                               : 'tm-muted hover:bg-[var(--tm-hover)] hover:tm-ink'
                           }`}
                         >
-                          [0{idx + 1}] {sample.unit.cefr}
+                          {active ? '▶ ' : ''}0{idx + 1} · {sample.unit.cefr}
                         </button>
                       );
                     })}
                   </div>
 
-                  {/* Sentence Output Stage */}
                   <div className="p-5 sm:p-6 space-y-4">
                     <div className="space-y-2">
                       <p className="font-mono text-[10px] uppercase tracking-[0.12em] tm-soft">
-                        MOD.{String(activeSample.unit.unitNumber).padStart(2, '0')} //{' '}
+                        FASE {String(activeSample.unit.unitNumber).padStart(2, '0')} //{' '}
                         {activeSample.unit.title}
                       </p>
                       <p className="font-display text-xl sm:text-2xl font-bold tm-ink leading-snug">
@@ -379,7 +407,7 @@ export default function LearningPath({
                     {/* ASCII Live Speech Equalizer Strip */}
                     <div className="px-3 py-2 border border-rule-subtle bg-[var(--tm-raised)] flex items-center justify-between gap-2 font-mono text-xs">
                       <span className="text-[10px] uppercase tracking-[0.12em] tm-soft">
-                        {isSpeakingPreview ? 'REPRODUZINDO' : 'PRONTO'}
+                        {isSpeakingPreview ? 'TRANSMITINDO' : 'AGUARDANDO'}
                       </span>
                       <span
                         className={`tracking-[0.2em] select-none ${
@@ -394,7 +422,6 @@ export default function LearningPath({
                     </div>
                   </div>
 
-                  {/* Flush Bottom Actions */}
                   <div className="grid grid-cols-2 border-t border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
                     <button
                       type="button"
@@ -409,7 +436,7 @@ export default function LearningPath({
                       onClick={() => onStartUnit(activeSample.unit, 'guide')}
                       className="py-3 px-4 flex items-center justify-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
                     >
-                      <span>Abrir Módulo</span>
+                      <span>Abrir Fase</span>
                       <span aria-hidden="true">→</span>
                     </button>
                   </div>
@@ -422,10 +449,9 @@ export default function LearningPath({
 
       {/* ====================================================================
        * 02. FULL-BLEED INVERTED BAND (#F2F2EC Bone Paper):
-       *     TELEMETRY LEDGER + CEFR MASTER-DETAIL SELECTOR + SOURCES
+       *     PLAYER PROFILE HUD (LV / XP / BADGES) + CEFR SELECTOR + SOURCES
        * ================================================================== */}
       <section className="tm-band-inverted">
-        {/* Ambient Crimson Lava Glow with Multiply Blend on Bone Paper */}
         <div
           className={`tm-lava-orb ${
             theme === 'dark' ? 'tm-lava-light' : 'tm-lava-dark'
@@ -437,81 +463,142 @@ export default function LearningPath({
           <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--tm-inv-rule-subtle)]">
             <div className="space-y-1">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-70">
-                02 / TELEMETRIA &amp; ESCALA_CEFR
+                02 / PERFIL_DO_JOGADOR &amp; TELEMETRIA
               </p>
               <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                Progresso &amp; Controle de Estudo
+                Status, Nível &amp; Conquistas
               </h2>
             </div>
 
             {track.sourcesInfo && (
               <button
                 type="button"
-                onClick={() => setShowSources((v) => !v)}
+                onClick={() => {
+                  playClick(soundEnabled);
+                  setShowSources((v) => !v);
+                }}
                 className="tm-btn-inv-outline px-4 py-2 text-[11px]"
                 aria-expanded={showSources}
               >
-                <span>{showSources ? 'Ocultar Fontes [×]' : 'Fontes CEFR [?]'}</span>
+                <span>
+                  {showSources ? 'Ocultar Fontes [×]' : 'Fontes CEFR [?]'}
+                </span>
               </button>
             )}
           </div>
 
-          {/* 3-Column Inverted Architectural Telemetry Matrix */}
+          {/* 3-Column Player HUD & Campaign Telemetry Matrix */}
           <div className="tm-matrix-inv grid-cols-1 md:grid-cols-12">
-            {/* Monumental Percentage Cell */}
+            {/* Cell 1: Player Level, Rank Title & Animated XP Progress */}
             <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-65">
-                CONCLUSÃO DA TRILHA
-              </p>
-              <div className="flex items-baseline gap-2">
-                <span className="font-mono text-6xl sm:text-7xl font-bold leading-none tabular-nums tracking-tighter">
-                  {trackPct}
-                </span>
-                <span className="font-mono text-2xl font-bold text-[#B11226] dark:text-[#B11226]">
-                  %
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
+                <span className="opacity-65">PATENTE ATIVA</span>
+                <span className="px-2 py-0.5 bg-[#B11226] text-[#F2F2EC]">
+                  {levelInfo.title}
                 </span>
               </div>
-              <div className="h-1.5 w-full bg-[var(--tm-inv-rule-subtle)] overflow-hidden">
-                <div
-                  className="h-full bg-[#B11226] transition-all duration-300"
-                  style={{ width: `${Math.max(trackPct, completedCount > 0 ? 4 : 0)}%` }}
-                />
+
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-xl font-bold text-[#B11226]">
+                    LV
+                  </span>
+                  <span className="font-mono text-6xl font-bold leading-none tabular-nums tracking-tighter">
+                    {levelInfo.levelFormatted}
+                  </span>
+                </div>
+                <div className="text-right font-mono text-[11px] tabular-nums">
+                  <p className="font-bold">{levelInfo.totalXp} XP</p>
+                  <p className="opacity-60">
+                    -{levelInfo.xpToNext} p/ LV {levelInfo.level + 1}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="h-2 w-full bg-[var(--tm-inv-rule-subtle)] overflow-hidden">
+                  <div
+                    className="h-full bg-[#B11226] transition-all duration-300"
+                    style={{
+                      width: `${Math.max(
+                        levelInfo.pct,
+                        levelInfo.totalXp > 0 ? 5 : 0
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between font-mono text-[10px] opacity-65 tabular-nums">
+                  <span>
+                    XP NÍVEL: {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp}
+                  </span>
+                  <span>MAX COMBO: ×{bestCombo}</span>
+                </div>
               </div>
             </div>
 
-            {/* Modules & Mastery Metrics Cell */}
-            <div className="md:col-span-4 tm-cell-inv p-6 grid grid-cols-2 gap-4 items-center">
-              <div className="space-y-1">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] opacity-65">
-                  MÓDULOS
-                </p>
-                <p className="font-mono text-3xl font-bold tabular-nums leading-none">
-                  {String(completedCount).padStart(2, '0')}
-                  <span className="text-lg opacity-45">
-                    /{String(track.units.length).padStart(2, '0')}
-                  </span>
-                </p>
+            {/* Cell 2: Campaign Progress & Achievement Badges */}
+            <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-4">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-0.5">
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
+                    CAMPANHA
+                  </p>
+                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
+                    {trackPct}%
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
+                    FASES
+                  </p>
+                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
+                    {completedCount}/{track.units.length}
+                  </p>
+                </div>
+                <div className="space-y-0.5">
+                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
+                    DOMÍNIO ◆
+                  </p>
+                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
+                    {totalMastery}/{maxMastery}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] opacity-65">
-                  DOMÍNIO ◆
-                </p>
-                <p className="font-mono text-3xl font-bold tabular-nums leading-none">
-                  {String(totalMastery).padStart(2, '0')}
-                  <span className="text-lg opacity-45">
-                    /{String(maxMastery).padStart(2, '0')}
+
+              {/* Compact Achievement Badges Strip */}
+              <div className="pt-3 border-t border-[var(--tm-inv-rule-subtle)] space-y-2">
+                <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
+                  <span className="opacity-65">SELOS / CONQUISTAS</span>
+                  <span className="tabular-nums">
+                    {badges.length}/{BADGE_CATALOG.length}
                   </span>
-                </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {BADGE_CATALOG.map((badge) => {
+                    const unlocked = ownedBadgeSet.has(badge.id);
+                    return (
+                      <span
+                        key={badge.id}
+                        title={`${badge.name}: ${badge.description}`}
+                        className={`px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider border ${
+                          unlocked
+                            ? 'bg-[var(--tm-inv-ink)] text-[var(--tm-inv-bg)] border-[var(--tm-inv-ink)]'
+                            : 'border-[var(--tm-inv-rule-subtle)] opacity-40'
+                        }`}
+                      >
+                        {unlocked ? '✓ ' : ''}
+                        {badge.name}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
-              <p className="col-span-2 font-study text-xs opacity-75 pt-2 border-t border-[var(--tm-inv-rule-subtle)]">
-                Cada módulo salva automaticamente precisão e nível de domínio no seu navegador.
-              </p>
             </div>
 
-            {/* Quick Mode Switches Cell */}
+            {/* Cell 3: Quick Game Mode Switches */}
             <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-3">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-65">
-                MODOS DE ESTUDO (1 CLIQUE)
+                MODOS DE JOGO (1 CLIQUE)
               </p>
               <div className="space-y-2">
                 <button
@@ -521,7 +608,15 @@ export default function LearningPath({
                     heartsEnabled ? 'tm-btn-inv-outline' : 'tm-btn-inv-solid'
                   }`}
                 >
-                  <span>{heartsEnabled ? 'Foco: 5 Tentativas' : 'Estudo Livre (∞)'}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <TmHeart
+                      size={12}
+                      state={heartsEnabled ? 'full' : 'infinite'}
+                    />
+                    <span>
+                      {heartsEnabled ? 'Aventura: 5 Corações' : 'Estudo Livre (∞)'}
+                    </span>
+                  </span>
                   <span>{heartsEnabled ? '[ALTERNAR]' : '[ATIVO]'}</span>
                 </button>
 
@@ -535,7 +630,7 @@ export default function LearningPath({
                   <span className="inline-flex items-center gap-1.5">
                     {unlockAll ? <TmUnlock size={12} /> : <TmLock size={12} />}
                     <span>
-                      {unlockAll ? 'Todos Módulos Abertos' : 'Desbloqueio Sequencial'}
+                      {unlockAll ? 'Todas Fases Abertas' : 'Progressão de Fases'}
                     </span>
                   </span>
                   <span>{unlockAll ? '[ON]' : '[LIBERAR]'}</span>
@@ -565,7 +660,10 @@ export default function LearningPath({
               </p>
               <div className="tm-matrix-inv grid-cols-1 sm:grid-cols-3">
                 {track.sourcesInfo.sources.map((src, idx) => (
-                  <div key={src} className="tm-cell-inv px-4 py-3 font-mono text-xs">
+                  <div
+                    key={src}
+                    className="tm-cell-inv px-4 py-3 font-mono text-xs"
+                  >
                     <span className="opacity-55 mr-2">[0{idx + 1}]</span>
                     <span>{src}</span>
                   </div>
@@ -574,12 +672,12 @@ export default function LearningPath({
             </div>
           )}
 
-          {/* CEFR Level Filter Strip (Vocabulário & Phrasal Verbs) */}
+          {/* CEFR Stage Block Filter (Vocabulário & Phrasal Verbs) */}
           {track.hasCefrBiomes && (
             <div className="space-y-3 pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] opacity-75">
-                  FILTRAR POR FAIXA CEFR
+                  SELECIONAR SETOR CEFR
                 </p>
                 <button
                   type="button"
@@ -590,7 +688,7 @@ export default function LearningPath({
                       : 'tm-btn-inv-outline'
                   }`}
                 >
-                  [TODOS] A1–B2
+                  {activeLevelFilter === 'ALL' ? '▶ ' : ''}[TODOS] A1–B2
                 </button>
               </div>
 
@@ -619,8 +717,16 @@ export default function LearningPath({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-2xl font-bold leading-none">
-                          {level.id}
+                        <span className="font-mono text-2xl font-bold leading-none flex items-center gap-1.5">
+                          {isSelected && (
+                            <span
+                              className="tm-cursor text-[#EF4960]"
+                              aria-hidden="true"
+                            >
+                              ▶
+                            </span>
+                          )}
+                          <span>{level.id}</span>
                         </span>
                         <span className="font-mono text-[10px] uppercase tracking-[0.1em] opacity-75 tabular-nums">
                           {levelDone}/{levelUnits.length}
@@ -630,7 +736,7 @@ export default function LearningPath({
                         <p className="font-display text-lg font-extrabold uppercase tracking-tight leading-none">
                           {level.name}
                         </p>
-                        <div className="h-[3px] w-full bg-[var(--tm-inv-rule)] opacity-40">
+                        <div className="h-[3px] w-full bg-[var(--tm-inv-rule)] opacity-45">
                           <div
                             className="h-full bg-[#B11226] transition-all duration-300"
                             style={{ width: `${levelPct}%` }}
@@ -645,7 +751,7 @@ export default function LearningPath({
               {activeLevelMeta && (
                 <div className="px-4 py-3 border border-[var(--tm-inv-ink)] flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                   <span className="font-bold uppercase tracking-[0.1em]">
-                    ● {activeLevelMeta.cefrTitle} // {activeLevelMeta.name}
+                    ▶ {activeLevelMeta.cefrTitle} // {activeLevelMeta.name}
                   </span>
                   <span className="font-study text-sm opacity-80">
                     {activeLevelMeta.description}
@@ -658,7 +764,7 @@ export default function LearningPath({
       </section>
 
       {/* ====================================================================
-       * 03. ARCHITECTURAL MODULE DIRECTORY (#0A0A0A — GRID & LEDGER VIEWS)
+       * 03. MISSION / STAGE SELECTOR (#0A0A0A — PHASES, CLEAR, RANK & BOSS)
        * ================================================================== */}
       <section
         id="modulos"
@@ -667,24 +773,26 @@ export default function LearningPath({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-rule">
           <div className="space-y-1">
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] tm-muted">
-              03 / DIRETÓRIO_DE_MÓDULOS
+              03 / MAPA_DE_FASES &amp; DESAFIOS_BOSS
             </p>
             <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight uppercase tm-ink">
-              Unidades de Estudo
+              Missões da Trilha
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.1em] tm-muted tabular-nums">
               {String(visibleUnits.length).padStart(2, '0')} /{' '}
-              {String(track.units.length).padStart(2, '0')} VISÍVEIS
+              {String(track.units.length).padStart(2, '0')} FASES
             </span>
 
-            {/* Grid vs. Ledger View Switcher */}
             <div className="inline-flex border border-rule-strong divide-x divide-[var(--tm-rule)]">
               <button
                 type="button"
-                onClick={() => setViewMode('grid')}
+                onClick={() => {
+                  playClick(soundEnabled);
+                  setViewMode('grid');
+                }}
                 className={`px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors duration-120 cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
@@ -697,13 +805,16 @@ export default function LearningPath({
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode('ledger')}
+                onClick={() => {
+                  playClick(soundEnabled);
+                  setViewMode('ledger');
+                }}
                 className={`px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors duration-120 cursor-pointer ${
                   viewMode === 'ledger'
                     ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
                     : 'tm-muted hover:tm-ink'
                 }`}
-                aria-label="Visualização em lista ledger"
+                aria-label="Visualização em lista"
               >
                 <TmList size={12} />
                 <span>Lista</span>
@@ -713,7 +824,6 @@ export default function LearningPath({
         </div>
 
         {viewMode === 'grid' ? (
-          /* ARCHITECTURAL 1PX SHARED-BORDER MATRIX */
           <div className="tm-matrix grid-cols-1 md:grid-cols-2">
             {visibleUnits.map((unit) => {
               const record = trackProgress[unit.id];
@@ -721,52 +831,110 @@ export default function LearningPath({
               const unlocked = isUnitUnlocked(unit);
               const isNext =
                 unlocked && recommendedUnit?.id === unit.id && !completed;
+              const boss = isBossUnit(track, unit);
               const indexLabel = String(unit.unitNumber).padStart(2, '0');
               const stars = record?.stars || 0;
+              const bestRank =
+                record?.bestRank ||
+                (record?.bestAccuracy != null
+                  ? calculateRank(record.bestAccuracy)
+                  : null);
 
               return (
                 <article
                   key={unit.id}
                   className={`tm-cell flex flex-col justify-between ${
-                    !unlocked ? 'opacity-55' : ''
-                  }`}
+                    !unlocked ? 'opacity-50' : ''
+                  } ${isNext ? 'animate-mission-pulse' : ''}`}
                 >
-                  {/* Top Metadata Strip */}
-                  <div className="px-5 py-3 border-b border-rule-subtle bg-[var(--tm-raised)] flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
+                  {/* Top Stage Metadata Header (Special Crimson Band for BOSS!) */}
+                  <div
+                    className={`px-5 py-3 border-b flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] ${
+                      boss
+                        ? 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
+                        : 'bg-[var(--tm-raised)] border-rule-subtle'
+                    }`}
+                  >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-xs tm-ink tabular-nums">
+                      <span
+                        className={`text-xs tabular-nums ${
+                          boss ? 'text-[#F2F2EC]' : 'tm-ink'
+                        }`}
+                      >
                         [{indexLabel}]
                       </span>
-                      <span className="tm-muted">
-                        {unit.cefr || unit.level} · {unit.biome}
-                      </span>
-                      <span className="tm-soft tabular-nums">
-                        +{unit.xpReward} PTS
+
+                      {boss ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#F2F2EC]">
+                          <TmBossEmblem size={12} />
+                          <span>BOSS // DESAFIO FINAL</span>
+                        </span>
+                      ) : (
+                        <span className="tm-muted">
+                          {unit.cefr || unit.level} · {unit.biome}
+                        </span>
+                      )}
+
+                      <span
+                        className={`tabular-nums ${
+                          boss ? 'text-[#F2F2EC]/80' : 'tm-soft'
+                        }`}
+                      >
+                        +{unit.xpReward + (boss && !completed ? 15 : 0)} XP
                       </span>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 flex items-center gap-1.5">
                       {completed ? (
-                        <span className="px-2 py-0.5 bg-[#16A34A] text-[#0A0A0A]">
-                          ✓ CONCLUÍDO
-                        </span>
+                        <>
+                          {bestRank && (
+                            <span
+                              className={`px-1.5 py-0.5 font-bold ${
+                                boss
+                                  ? 'bg-[#0A0A0A] text-[#F2F2EC]'
+                                  : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
+                              }`}
+                            >
+                              RANK {bestRank}
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 bg-[#16A34A] text-[#0A0A0A]">
+                            ✓ CLEAR
+                          </span>
+                        </>
                       ) : isNext ? (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC]">
-                          <span className="w-1.5 h-1.5 bg-[#F2F2EC]" />
-                          <span>PRÓXIMO</span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 ${
+                            boss
+                              ? 'bg-[#0A0A0A] text-[#F2F2EC]'
+                              : 'bg-[#B11226] text-[#F2F2EC]'
+                          }`}
+                        >
+                          <span className="tm-cursor" aria-hidden="true">
+                            ▶
+                          </span>
+                          <span>MISSÃO ATUAL</span>
                         </span>
                       ) : !unlocked ? (
-                        <span className="inline-flex items-center gap-1 tm-soft">
+                        <span
+                          className={`inline-flex items-center gap-1 ${
+                            boss ? 'text-[#F2F2EC]/80' : 'tm-soft'
+                          }`}
+                        >
                           <TmLock size={11} />
-                          <span>BLOQUEADO</span>
+                          <span>LOCKED</span>
                         </span>
                       ) : (
-                        <span className="tm-soft">ABERTO</span>
+                        <span
+                          className={boss ? 'text-[#F2F2EC]/80' : 'tm-soft'}
+                        >
+                          ABERTA
+                        </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Module Body */}
+                  {/* Stage Body */}
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2">
                       <h3 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight tm-ink leading-snug">
@@ -778,7 +946,7 @@ export default function LearningPath({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rule-subtle font-mono text-[10px] uppercase tracking-[0.1em]">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span className="tm-soft">DOMÍNIO</span>
                         <span
                           className="tracking-widest"
@@ -788,7 +956,7 @@ export default function LearningPath({
                             <span
                               key={n}
                               className={
-                                n <= stars ? 'tm-crimson' : 'tm-soft opacity-40'
+                                n <= stars ? 'tm-crimson' : 'tm-soft opacity-35'
                               }
                             >
                               ◆
@@ -812,7 +980,7 @@ export default function LearningPath({
                     </div>
                   </div>
 
-                  {/* Flush Bottom Action Rail */}
+                  {/* Flush Bottom Action Rail with ▶ Active Cursor */}
                   {unlocked ? (
                     <div className="grid grid-cols-12 border-t border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
                       <button
@@ -820,11 +988,26 @@ export default function LearningPath({
                         onClick={() => onStartUnit(unit, 'guide')}
                         className={`col-span-7 py-3.5 px-5 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors duration-120 cursor-pointer ${
                           isNext
-                            ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] hover:bg-[#B11226] hover:text-[#F2F2EC]'
+                            ? boss
+                              ? 'bg-[#B11226] text-[#F2F2EC] hover:bg-[#EF4960] hover:text-[#0A0A0A]'
+                              : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] hover:bg-[#B11226] hover:text-[#F2F2EC]'
                             : 'bg-transparent tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)]'
                         }`}
                       >
-                        <span>{completed ? 'Revisar Guia' : 'Estudar Guia'}</span>
+                        <span className="inline-flex items-center gap-1.5">
+                          {isNext && (
+                            <span className="tm-cursor" aria-hidden="true">
+                              ▶
+                            </span>
+                          )}
+                          <span>
+                            {completed
+                              ? 'Revisar Guia'
+                              : boss
+                              ? 'Preparar Boss'
+                              : 'Estudar Guia'}
+                          </span>
+                        </span>
                         <span aria-hidden="true">→</span>
                       </button>
 
@@ -833,7 +1016,7 @@ export default function LearningPath({
                         onClick={() => onStartUnit(unit, 'practice')}
                         className="col-span-5 py-3.5 px-5 flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-[0.08em] tm-muted hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
                       >
-                        <span>Praticar</span>
+                        <span>{boss ? 'Desafiar' : 'Praticar'}</span>
                         <span aria-hidden="true">↗</span>
                       </button>
                     </div>
@@ -841,12 +1024,15 @@ export default function LearningPath({
                     <div className="px-5 py-3.5 border-t border-rule-subtle flex items-center justify-between gap-2 font-mono text-[11px] tm-soft">
                       <button
                         type="button"
-                        onClick={() => setLockedNoticeId(unit.id)}
+                        onClick={() => {
+                          playClick(soundEnabled);
+                          setLockedNoticeId(unit.id);
+                        }}
                         className="text-left truncate cursor-pointer hover:tm-ink"
                       >
                         {lockedNoticeId === unit.id
-                          ? 'Conclua o módulo anterior ou libere todos.'
-                          : 'Conclua o módulo anterior para desbloquear'}
+                          ? 'Conclua a fase anterior ou libere todas.'
+                          : 'Conclua a fase anterior para desbloquear'}
                       </button>
                       {lockedNoticeId === unit.id && (
                         <button
@@ -872,23 +1058,46 @@ export default function LearningPath({
               const unlocked = isUnitUnlocked(unit);
               const isNext =
                 unlocked && recommendedUnit?.id === unit.id && !completed;
+              const boss = isBossUnit(track, unit);
               const indexLabel = String(unit.unitNumber).padStart(2, '0');
               const stars = record?.stars || 0;
+              const bestRank =
+                record?.bestRank ||
+                (record?.bestAccuracy != null
+                  ? calculateRank(record.bestAccuracy)
+                  : null);
 
               return (
                 <div
                   key={unit.id}
                   className={`p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-120 ${
-                    unlocked ? 'hover:bg-[var(--tm-hover)]' : 'opacity-55'
-                  }`}
+                    unlocked ? 'hover:bg-[var(--tm-hover)]' : 'opacity-50'
+                  } ${boss ? 'border-l-4 border-l-[#B11226]' : ''}`}
                 >
                   <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-                    <span className="font-mono text-lg font-bold tm-ink tabular-nums shrink-0">
-                      {indexLabel}
+                    <span className="font-mono text-lg font-bold tm-ink tabular-nums shrink-0 flex items-center gap-1">
+                      {isNext && (
+                        <span
+                          className="tm-cursor text-[#EF4960]"
+                          aria-hidden="true"
+                        >
+                          ▶
+                        </span>
+                      )}
+                      <span>{indexLabel}</span>
                     </span>
-                    <span className="tm-chip px-2 py-0.5 tm-muted shrink-0">
-                      {unit.cefr}
-                    </span>
+
+                    {boss ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC] font-mono text-[10px] font-bold uppercase shrink-0">
+                        <TmBossEmblem size={11} />
+                        <span>BOSS</span>
+                      </span>
+                    ) : (
+                      <span className="tm-chip px-2 py-0.5 tm-muted shrink-0">
+                        {unit.cefr}
+                      </span>
+                    )}
+
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-base sm:text-lg font-bold tm-ink truncate">
@@ -896,12 +1105,12 @@ export default function LearningPath({
                         </h3>
                         {completed && (
                           <span className="font-mono text-[10px] font-bold text-[#15803D] dark:text-[#22C55E]">
-                            [✓]
+                            [CLEAR{bestRank ? ` · ${bestRank}` : ''}]
                           </span>
                         )}
                         {isNext && (
                           <span className="font-mono text-[10px] font-bold tm-crimson">
-                            [● PRÓXIMO]
+                            [ATUAL]
                           </span>
                         )}
                       </div>
@@ -930,7 +1139,9 @@ export default function LearningPath({
                         <button
                           type="button"
                           onClick={() => onStartUnit(unit, 'guide')}
-                          className="tm-btn-solid px-3.5 py-2 text-[11px]"
+                          className={`px-3.5 py-2 text-[11px] ${
+                            boss ? 'tm-btn-crimson' : 'tm-btn-solid'
+                          }`}
                         >
                           Guia →
                         </button>
@@ -939,13 +1150,13 @@ export default function LearningPath({
                           onClick={() => onStartUnit(unit, 'practice')}
                           className="tm-btn px-3.5 py-2 text-[11px]"
                         >
-                          Praticar ↗
+                          {boss ? 'Desafiar ↗' : 'Praticar ↗'}
                         </button>
                       </div>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tm-soft">
                         <TmLock size={11} />
-                        <span>Bloqueado</span>
+                        <span>Locked</span>
                       </span>
                     )}
                   </div>
@@ -969,7 +1180,6 @@ export default function LearningPath({
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left Manifesto Column */}
             <div className="lg:col-span-5 space-y-5">
               <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-75">
                 <span className="w-2 h-2 bg-[#B11226]" aria-hidden="true" />
@@ -993,26 +1203,25 @@ export default function LearningPath({
                   onClick={() => onOpenAiTutor('chat')}
                   className="tm-btn-inv-outline px-4 py-2.5 text-xs"
                 >
-                  <span>Abrir Chat Completo</span>
+                  <span>▶ Abrir Diálogo Tutor IA</span>
                   <span aria-hidden="true">↗</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Interactive Live Sentence Workbench */}
             <div className="lg:col-span-7 border border-[var(--tm-inv-ink)] p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--tm-inv-rule-subtle)] font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
                 <span>ENTRADA // FRASE EM INGLÊS</span>
                 <span className="opacity-65">CONTEXTO: {track.shortName}</span>
               </div>
 
-              {/* Quick Test Prompts */}
               <div className="flex flex-wrap gap-2">
                 {labSuggestions.map((sample) => (
                   <button
                     key={sample}
                     type="button"
                     onClick={() => {
+                      playClick(soundEnabled);
                       setLabSentence(sample);
                       setLabFeedback(null);
                     }}
@@ -1036,6 +1245,7 @@ export default function LearningPath({
                   <button
                     type="button"
                     onClick={() => {
+                      playClick(soundEnabled);
                       setLabSentence('');
                       setLabFeedback(null);
                     }}
@@ -1050,7 +1260,7 @@ export default function LearningPath({
                     className="tm-btn-inv-solid px-5 py-2.5 text-xs"
                   >
                     <span>
-                      {labLoading ? 'ANALISANDO...' : 'ANALISAR FRASE →'}
+                      {labLoading ? 'ANALISANDO...' : '▶ ANALISAR FRASE →'}
                     </span>
                   </button>
                 </div>
