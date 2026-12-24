@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import { getEffectiveApiKey } from '../utils/aiTutor';
 import { speakEnglish } from '../utils/speech';
-import { BADGE_CATALOG } from '../utils/gameProgress';
-import { playClick } from '../utils/soundEffects';
 import {
-  TmGear,
-  TmSun,
-  TmMoon,
-  TmClose,
-  TmKey,
-  TmEye,
-  TmSpeaker,
-  TmSoundOff,
-  TmTrash,
-  TmUnlock,
-} from './TextmodeIcons';
+  PixelGear,
+  PixelGuideNPC,
+  PixelHeart,
+  PixelSun,
+  PixelMoon,
+  PixelClose,
+  PixelKey,
+  PixelEye,
+  PixelSpeaker,
+  PixelSoundOff,
+  PixelTrash,
+  PixelUnlock,
+} from './PixelIcons';
 
 export default function SettingsModal({
   isOpen,
@@ -28,9 +28,6 @@ export default function SettingsModal({
   onResetTrackProgress,
   onResetAllProgress,
   activeTrackName,
-  levelInfo,
-  bestCombo = 0,
-  badgesCount = 0,
 }) {
   const [showKey, setShowKey] = useState(false);
   const [confirmReset, setConfirmReset] = useState(null);
@@ -39,103 +36,63 @@ export default function SettingsModal({
 
   const hasEnvKey = Boolean((import.meta.env?.VITE_GEMINI_API_KEY || '').trim());
   const effectiveKey = getEffectiveApiKey(settings.geminiApiKey);
-  const soundEnabled = settings.soundEnabled ?? true;
-  const typewriterEnabled = settings.typewriterEnabled ?? true;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-[2px] animate-pop-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0604]/85 animate-pop-in"
       role="dialog"
       aria-modal="true"
       aria-label="Configurações"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto tm-frame overflow-x-hidden">
-        {/* Sharp Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-[#0A0A0A] border-b border-[#5A5A56] text-[#F2F2EC]">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rpg-board">
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 rpg-guild-bar">
           <div className="flex items-center gap-2.5">
-            <TmGear size={15} className="text-[#EF4960]" />
-            <h2 className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.14em]">
-              SISTEMA // CONFIGURAÇÕES
+            <PixelGear size={20} className="text-[#ffc421]" />
+            <h2 className="font-pixel text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+              CONFIGURAÇÕES
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 border border-[#5A5A56] flex items-center justify-center text-[#F2F2EC] hover:bg-[#B11226] hover:border-[#EF4960] transition-colors duration-120 cursor-pointer"
+            className="w-9 h-9 rpg-nav-tab flex items-center justify-center text-[#fff6e0]"
             aria-label="Fechar configurações"
           >
-            <TmClose size={13} />
+            <PixelClose size={15} />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
-          {/* Compact Player Profile Status Banner */}
-          {levelInfo && (
-            <div className="tm-matrix-subtle grid-cols-3 text-center">
-              <div className="tm-cell p-3">
-                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
-                  PATENTE
-                </p>
-                <p className="font-mono text-sm font-bold tm-crimson mt-0.5">
-                  LV {levelInfo.levelFormatted}
-                </p>
-                <p className="font-mono text-[9px] uppercase tm-ink truncate">
-                  {levelInfo.title}
-                </p>
-              </div>
-              <div className="tm-cell p-3">
-                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
-                  MAX COMBO
-                </p>
-                <p className="font-mono text-sm font-bold tm-ink mt-0.5 tabular-nums">
-                  ×{bestCombo}
-                </p>
-                <p className="font-mono text-[9px] uppercase tm-soft">
-                  {levelInfo.totalXp} XP
-                </p>
-              </div>
-              <div className="tm-cell p-3">
-                <p className="font-mono text-[9px] uppercase tracking-wider tm-muted">
-                  SELOS
-                </p>
-                <p className="font-mono text-sm font-bold tm-ink mt-0.5 tabular-nums">
-                  {badgesCount}/{BADGE_CATALOG.length}
-                </p>
-                <p className="font-mono text-[9px] uppercase tm-soft">
-                  CONQUISTAS
-                </p>
-              </div>
-            </div>
-          )}
-
+        <div className="p-5 space-y-5">
           {/* AI Section */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-rule-subtle">
-              <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-ink">
-                01 / Tutor IA (Gemini API)
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-pixelUi text-xs rpg-title flex items-center gap-2">
+                <PixelGuideNPC size={22} />
+                <span>NPC GUIA (GEMINI API)</span>
               </h3>
               <span
-                className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 ${
+                className={`pixel-badge px-2 py-0.5 text-[10px] ${
                   effectiveKey
-                    ? 'bg-[#16A34A] text-[#0A0A0A]'
-                    : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
+                    ? 'bg-[#196b2b] text-[#e7ffe4]'
+                    : 'bg-[#5a228c] text-[#f6e3ff]'
                 }`}
               >
-                {effectiveKey ? 'Gemini Ativa' : 'Motor Local'}
+                {effectiveKey ? 'Gemini Ativa' : 'Modo Local'}
               </span>
             </div>
 
-            <div className="tm-subpanel p-4 space-y-3.5">
+            <div className="rpg-inset p-4 space-y-3">
               <div>
                 <label
                   htmlFor="gemini-key-input"
-                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] tm-muted mb-1.5"
+                  className="block font-pixelUi text-[11px] rpg-text mb-1.5"
                 >
                   Chave da API Gemini (opcional)
                 </label>
                 <div className="relative flex items-center">
-                  <span className="tm-soft absolute left-3 pointer-events-none flex items-center">
-                    <TmKey size={13} />
+                  <span className="rpg-soft absolute left-3 pointer-events-none flex items-center">
+                    <PixelKey size={16} />
                   </span>
                   <input
                     id="gemini-key-input"
@@ -149,28 +106,30 @@ export default function SettingsModal({
                         ? 'Usando VITE_GEMINI_API_KEY do .env'
                         : 'Cole sua Gemini API Key (AIza...)'
                     }
-                    className="w-full pl-9 pr-10 py-2.5 tm-input text-xs font-mono"
+                    className="w-full pl-9 pr-10 py-2.5 pixel-input text-xs font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey((v) => !v)}
-                    className="absolute right-2.5 p-1 tm-soft hover:tm-ink cursor-pointer"
+                    className="absolute right-2.5 p-1 rpg-soft hover:opacity-100"
                     aria-label={showKey ? 'Ocultar chave' : 'Mostrar chave'}
                   >
-                    <TmEye size={14} closed={showKey} />
+                    <PixelEye size={16} closed={showKey} />
                   </button>
                 </div>
-                <p className="font-study text-xs tm-muted mt-2 leading-relaxed">
-                  Armazenada localmente no navegador (
-                  <code className="font-mono font-bold tm-ink">localStorage</code>
-                  ). Sem chave, o Tutor IA opera imediatamente no motor local inteligente.
+                <p className="font-study text-xs rpg-muted mt-2 leading-relaxed">
+                  Salva apenas no seu navegador (
+                  <code className="font-mono font-bold rpg-title">
+                    localStorage
+                  </code>
+                  ). Sem chave, o NPC Guia funciona imediatamente no modo local inteligente.
                 </p>
               </div>
 
               <div>
                 <label
                   htmlFor="gemini-model-select"
-                  className="block font-mono text-[10px] font-bold uppercase tracking-[0.1em] tm-muted mb-1.5"
+                  className="block font-pixelUi text-[11px] rpg-text mb-1.5"
                 >
                   Modelo Gemini
                 </label>
@@ -180,7 +139,7 @@ export default function SettingsModal({
                   onChange={(e) =>
                     onUpdateSettings({ geminiModel: e.target.value })
                   }
-                  className="w-full px-3 py-2.5 tm-input text-xs font-mono"
+                  className="w-full px-3 py-2 pixel-input text-xs font-mono"
                 >
                   <option value="gemini-2.5-flash">
                     gemini-2.5-flash (Recomendado)
@@ -194,217 +153,187 @@ export default function SettingsModal({
             </div>
           </section>
 
-          {/* Study, Game Feel & Audio Settings */}
-          <section className="space-y-3">
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-muted pb-2 border-b border-rule-subtle">
-              02 / Jogo, Áudio &amp; Polaridade
+          {/* Study & Visual Settings */}
+          <section className="space-y-2.5">
+            <h3 className="font-pixelUi text-xs rpg-title">
+              JOGO, ÁUDIO & BIOMA
             </h3>
 
-            <div className="divide-y divide-[var(--tm-rule-subtle)] border border-rule-subtle">
-              {/* Adventure Mode / Hearts */}
-              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
+            {/* Toggle Hearts */}
+            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <PixelHeart
+                  size={20}
+                  variant={heartsEnabled ? 'full' : 'infinite'}
+                />
                 <div>
-                  <p className="font-display text-sm font-bold tm-ink">
-                    Modo Aventura (5 corações)
+                  <p className="font-pixelUi text-xs rpg-text">
+                    Sistema de Vidas
                   </p>
-                  <p className="font-study text-xs tm-muted">
-                    Desative para praticar sem limite de erros (∞)
+                  <p className="font-study text-xs rpg-muted">
+                    Desative para estudar sem limite de erros
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onToggleHearts}
-                  className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    heartsEnabled ? 'tm-btn-solid' : 'tm-btn-crimson'
-                  }`}
-                >
-                  {heartsEnabled ? 'ON (5 ♥)' : 'LIVRE ∞'}
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={onToggleHearts}
+                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
+                  heartsEnabled ? 'pixel-btn-green' : 'pixel-btn-gold'
+                }`}
+              >
+                {heartsEnabled ? 'ON (5 ♥)' : 'OFF (∞)'}
+              </button>
+            </div>
 
-              {/* Unlock All */}
-              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <TmUnlock size={15} className="tm-muted shrink-0" />
-                  <div>
-                    <p className="font-display text-sm font-bold tm-ink">
-                      Liberar Todas as Fases
-                    </p>
-                    <p className="font-study text-xs tm-muted">
-                      Acesse qualquer missão ou Boss sem pré-requisito
-                    </p>
-                  </div>
+            {/* Toggle Unlock All */}
+            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <PixelUnlock
+                  size={20}
+                  className="text-[#1f87cc] dark:text-[#4cb8f0]"
+                />
+                <div>
+                  <p className="font-pixelUi text-xs rpg-text">
+                    Destrancar Todos os Baús
+                  </p>
+                  <p className="font-study text-xs rpg-muted">
+                    Acesse qualquer missão sem pré-requisitos
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onToggleUnlockAll}
-                  className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    unlockAll ? 'tm-btn-solid' : 'tm-btn-ghost'
-                  }`}
-                >
-                  {unlockAll ? 'ON' : 'OFF'}
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={onToggleUnlockAll}
+                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
+                  unlockAll ? 'pixel-btn-blue' : 'pixel-btn-wood'
+                }`}
+              >
+                {unlockAll ? 'ON' : 'OFF'}
+              </button>
+            </div>
 
-              {/* Retro Web Audio SFX */}
-              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  {soundEnabled ? (
-                    <TmSpeaker size={15} className="tm-ink shrink-0" />
-                  ) : (
-                    <TmSoundOff size={15} className="tm-soft shrink-0" />
-                  )}
-                  <div>
-                    <p className="font-display text-sm font-bold tm-ink">
-                      Efeitos Sonoros Retrô (Web Audio)
-                    </p>
-                    <p className="font-study text-xs tm-muted">
-                      Cliques, combos, erro, vitória e level up
-                    </p>
-                  </div>
+            {/* Sound Effects */}
+            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {settings.soundEnabled ? (
+                  <PixelSpeaker
+                    size={20}
+                    className="text-[#2a9636] dark:text-[#9bf06b]"
+                  />
+                ) : (
+                  <PixelSoundOff size={20} className="rpg-soft" />
+                )}
+                <div>
+                  <p className="font-pixelUi text-xs rpg-text">
+                    Efeitos Sonoros 16-bit
+                  </p>
+                  <p className="font-study text-xs rpg-muted">
+                    Sons ao acertar, errar e abrir baús
+                  </p>
                 </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateSettings({ soundEnabled: !settings.soundEnabled })
+                }
+                className={`pixel-btn px-3 py-1.5 text-[11px] shrink-0 ${
+                  settings.soundEnabled ? 'pixel-btn-green' : 'pixel-btn-wood'
+                }`}
+              >
+                {settings.soundEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            {/* Speech Rate */}
+            <div className="rpg-inset p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="font-pixelUi text-xs rpg-text">
+                  Velocidade de Voz (en-US)
+                </p>
                 <button
                   type="button"
                   onClick={() =>
-                    onUpdateSettings({ soundEnabled: !soundEnabled })
+                    speakEnglish(
+                      'Welcome adventurer! Ready to master English?',
+                      {
+                        rate: settings.speechRate || 0.95,
+                      }
+                    )
                   }
-                  className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    soundEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
-                  }`}
+                  className="font-pixelUi text-[11px] rpg-title underline"
                 >
-                  {soundEnabled ? 'ON' : 'OFF'}
+                  Testar voz
                 </button>
               </div>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { label: '0.8x Lenta', value: 0.8 },
+                  { label: '0.95x Normal', value: 0.95 },
+                  { label: '1.08x Nativa', value: 1.08 },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => onUpdateSettings({ speechRate: opt.value })}
+                    className={`py-2 px-2 text-[11px] font-pixelUi ${
+                      settings.speechRate === opt.value
+                        ? 'rpg-slot rpg-slot-active rpg-title'
+                        : 'rpg-slot rpg-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              {/* RPG Typewriter Toggle */}
-              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-display text-sm font-bold tm-ink">
-                    Digitação RPG no Tutor IA
-                  </p>
-                  <p className="font-study text-xs tm-muted">
-                    Efeito rápido de digitação nas caixas de diálogo
-                  </p>
-                </div>
+            {/* Day (Parchment) / Night (Midnight) World Theme */}
+            <div className="rpg-inset p-3.5 flex items-center justify-between gap-3">
+              <p className="font-pixelUi text-xs rpg-text">Horário do Mundo</p>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    playClick(soundEnabled);
-                    onUpdateSettings({ typewriterEnabled: !typewriterEnabled });
-                  }}
-                  className={`px-3 py-1.5 text-[11px] shrink-0 ${
-                    typewriterEnabled ? 'tm-btn-solid' : 'tm-btn-ghost'
+                  onClick={() => onUpdateSettings({ theme: 'light' })}
+                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-pixelUi ${
+                    settings.theme === 'light'
+                      ? 'rpg-slot rpg-slot-active rpg-title'
+                      : 'rpg-slot rpg-text'
                   }`}
                 >
-                  {typewriterEnabled ? 'ON' : 'OFF'}
+                  <PixelSun size={16} />
+                  <span>Dia</span>
                 </button>
-              </div>
-
-              {/* Speech Rate */}
-              <div className="p-3.5 bg-[var(--tm-raised)] space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <p className="font-display text-sm font-bold tm-ink">
-                    Velocidade de Voz (en-US)
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakEnglish(
-                        'Welcome to RFluent. Ready to level up your English?',
-                        {
-                          rate: settings.speechRate || 0.95,
-                        }
-                      )
-                    }
-                    className="font-mono text-[11px] font-bold uppercase tracking-wider tm-ink underline cursor-pointer"
-                  >
-                    Testar voz ↗
-                  </button>
-                </div>
-                <div className="grid grid-cols-3 border border-rule divide-x divide-[var(--tm-rule)]">
-                  {[
-                    { label: '0.8× Lenta', value: 0.8 },
-                    { label: '0.95× Normal', value: 0.95 },
-                    { label: '1.08× Nativa', value: 1.08 },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => {
-                        playClick(soundEnabled);
-                        onUpdateSettings({ speechRate: opt.value });
-                      }}
-                      className={`py-2 px-2 text-[11px] font-mono font-bold transition-colors duration-120 cursor-pointer ${
-                        settings.speechRate === opt.value
-                          ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                          : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Polarity Switch */}
-              <div className="p-3.5 bg-[var(--tm-raised)] flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-display text-sm font-bold tm-ink">
-                    Polaridade Visual
-                  </p>
-                  <p className="font-study text-xs tm-muted">
-                    Obsidian (#0A0A0A) ou Bone Paper (#F2F2EC)
-                  </p>
-                </div>
-                <div className="inline-flex border border-rule divide-x divide-[var(--tm-rule)] shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playClick(soundEnabled);
-                      onUpdateSettings({ theme: 'light' });
-                    }}
-                    className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
-                      settings.theme === 'light'
-                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                        : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
-                    }`}
-                  >
-                    <TmSun size={13} />
-                    <span>Claro</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playClick(soundEnabled);
-                      onUpdateSettings({ theme: 'dark' });
-                    }}
-                    className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-mono font-bold transition-colors duration-120 cursor-pointer ${
-                      settings.theme === 'dark'
-                        ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                        : 'bg-[var(--tm-surface)] tm-muted hover:tm-ink'
-                    }`}
-                  >
-                    <TmMoon size={13} />
-                    <span>Escuro</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ theme: 'dark' })}
+                  className={`px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-pixelUi ${
+                    settings.theme === 'dark'
+                      ? 'rpg-slot rpg-slot-active rpg-title'
+                      : 'rpg-slot rpg-text'
+                  }`}
+                >
+                  <PixelMoon size={16} />
+                  <span>Noite</span>
+                </button>
               </div>
             </div>
           </section>
 
           {/* Reset Section */}
-          <section className="pt-2 space-y-3">
-            <h3 className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] tm-crimson pb-2 border-b border-rule-subtle w-full">
-              <TmTrash size={13} />
-              <span>03 / Gerenciar Save Local</span>
+          <section className="pt-3 border-t-2 rpg-divider space-y-2.5">
+            <h3 className="font-pixelUi text-xs text-[#b81d2c] dark:text-[#ffb5b5] flex items-center gap-1.5">
+              <PixelTrash size={15} />
+              <span>Gerenciar Save (localStorage)</span>
             </h3>
 
             {confirmReset ? (
-              <div className="border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#220A0F] p-4 space-y-3">
-                <p className="font-study text-sm text-[#7F1D1D] dark:text-[#FEE2E2] font-semibold">
+              <div className="rpg-inset border-[#c72838] p-3.5 space-y-2.5">
+                <p className="font-study text-xs sm:text-sm text-[#851828] dark:text-[#ffe2e2] font-semibold">
                   {confirmReset === 'track'
-                    ? `Confirmar limpeza do progresso na trilha "${activeTrackName}"?`
-                    : 'Confirmar limpeza de todo o save (nível, XP, combos, selos e fases)?'}
+                    ? `Tem certeza que deseja zerar o progresso da trilha "${activeTrackName}"?`
+                    : 'Tem certeza que deseja zerar todo o save (XP, ofensiva e baús)?'}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -414,32 +343,32 @@ export default function SettingsModal({
                       else onResetAllProgress();
                       setConfirmReset(null);
                     }}
-                    className="tm-btn-crimson py-1.5 px-3 text-xs"
+                    className="pixel-btn pixel-btn-red py-1.5 px-3 text-[11px]"
                   >
                     Sim, zerar
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(null)}
-                    className="tm-btn-ghost py-1.5 px-3 text-xs"
+                    className="pixel-btn pixel-btn-slate py-1.5 px-3 text-[11px]"
                   >
                     Cancelar
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmReset('track')}
-                  className="tm-btn-ghost py-2 px-3.5 text-xs"
+                  className="pixel-btn pixel-btn-wood py-2 px-3 text-[11px]"
                 >
                   Zerar trilha atual
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset('all')}
-                  className="tm-btn-crimson py-2 px-3.5 text-xs"
+                  className="pixel-btn pixel-btn-red py-2 px-3 text-[11px]"
                 >
                   Zerar todo o save
                 </button>

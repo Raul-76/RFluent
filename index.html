@@ -1,45 +1,28 @@
 <!doctype html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0A0A0A" />
-    <title>RFLUENT — Estúdio Textmode de Inglês (CEFR A1–B2)</title>
+    <meta name="theme-color" content="#091138" />
+    <title>RFluent — Inglês 16-Bit Gamificado (CEFR A1–B2)</title>
     <meta
       name="description"
-      content="RFluent: estúdio tipográfico e interativo para aprender inglês do A1 ao B2 com Gramática, Vocabulário CEFR, Phrasal Verbs, áudio en-US e Tutor IA."
+      content="RFluent: plataforma gamificada em Pixel Art 16-bit para aprender inglês do A1 ao B2 com Gramática, Palavras CEFR, Phrasal Verbs e Tutor de IA."
     />
-    <meta property="og:title" content="RFLUENT — Estúdio Textmode de Inglês (CEFR A1–B2)" />
+    <meta property="og:title" content="RFluent — Inglês 16-Bit Gamificado (CEFR A1–B2)" />
     <meta
       property="og:description"
-      content="Domine a estrutura real do inglês com Gramática A1–A2, Vocabulário CEFR A1–B2, Phrasal Verbs e correção interativa por IA."
+      content="Aprenda inglês em uma aventura RPG 16-bit com Gramática A1–A2, Palavras CEFR A1–B2, Phrasal Verbs e NPC Guia com IA."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Pixelify+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <script>
-      (function () {
-        try {
-          var raw = localStorage.getItem('rfluent_state_v1');
-          var theme = 'dark';
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && parsed.settings && parsed.settings.theme === 'light') {
-              theme = 'light';
-            }
-          }
-          document.documentElement.classList.toggle('dark', theme === 'dark');
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
   </head>
-  <body class="bg-[var(--tm-bg)] text-[var(--tm-ink)] antialiased selection:bg-[#EF4960] selection:text-[#0A0A0A]">
+  <body class="bg-[#091138] text-[#f4f7ff] antialiased selection:bg-[#ffc421] selection:text-[#050918]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

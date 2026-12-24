@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { speakEnglish } from '../../utils/speech';
-import { playSelect } from '../../utils/soundEffects';
-import { TmSpeaker } from '../TextmodeIcons';
+import { PixelSpeaker } from '../PixelIcons';
 
 export default function MultipleChoice({
   exercise,
@@ -9,26 +8,19 @@ export default function MultipleChoice({
   onSelect,
   isChecked,
   speechRate,
-  soundEnabled = true,
 }) {
-  const chooseOption = (opt) => {
-    playSelect(soundEnabled);
-    onSelect(opt);
-  };
-
   useEffect(() => {
-    if (isChecked) return undefined;
+    if (isChecked) return;
     const handleKey = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < exercise.options.length) {
-        playSelect(soundEnabled);
         onSelect(exercise.options[idx]);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [exercise.options, isChecked, onSelect, soundEnabled]);
+  }, [exercise.options, isChecked, onSelect]);
 
   const renderSentence = (text) => {
     if (!text) return null;
@@ -41,14 +33,14 @@ export default function MultipleChoice({
             {part}
             {i < parts.length - 1 && (
               <span
-                className={`inline-block mx-1.5 px-3 py-0.5 border font-mono font-bold ${
+                className={`inline-block mx-1.5 px-3 py-0.5 border-2 font-retro font-bold ${
                   isChecked
                     ? selectedOption === exercise.answer
-                      ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
-                      : 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
+                      ? 'bg-[#196b2b] text-[#e7ffe4] border-[#4dbf42]'
+                      : 'bg-[#851828] text-[#ffe2e2] border-[#f25252]'
                     : selectedOption
-                    ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-rule-strong'
-                    : 'bg-transparent tm-soft border-dashed border-rule'
+                    ? 'bg-[#ffc421] text-[#1a0c05] border-[#1a0c05]'
+                    : 'bg-[#fff8e6] dark:bg-[#080f2e] rpg-soft border-[#8c4518] dark:border-[#4764b8]'
                 }`}
               >
                 {selectedOption || '______'}
@@ -61,32 +53,32 @@ export default function MultipleChoice({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <span className="tm-chip px-2.5 py-1 tm-muted">
-          [01] Múltipla Escolha // Teclas 1–4
+    <div className="space-y-5">
+      <div>
+        <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#125894] text-[#e0f6ff] mb-2.5">
+          Múltipla Escolha
         </span>
-        <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
+        <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
       {exercise.sentence && (
-        <div className="tm-subpanel p-4 sm:p-5 flex items-center gap-3.5">
+        <div className="rpg-inset p-4 sm:p-5 flex items-center gap-3.5">
           {exercise.promptAudio && (
             <button
               type="button"
               onClick={() =>
                 speakEnglish(exercise.promptAudio, { rate: speechRate })
               }
-              className="tm-btn-solid w-11 h-11 shrink-0"
+              className="pixel-btn pixel-btn-blue w-11 h-11 shrink-0"
               title="Ouvir frase em inglês"
               aria-label="Ouvir frase em inglês"
             >
-              <TmSpeaker size={16} />
+              <PixelSpeaker size={20} />
             </button>
           )}
-          <p className="font-study text-base sm:text-lg font-bold tm-ink leading-relaxed">
+          <p className="font-study text-base sm:text-lg font-bold rpg-text leading-relaxed">
             {renderSentence(exercise.sentence)}
           </p>
         </div>
@@ -97,19 +89,19 @@ export default function MultipleChoice({
           const isSelected = selectedOption === option;
           const isCorrectOption = option === exercise.answer;
 
-          let slotStyle = 'tm-slot';
+          let slotStyle = 'rpg-slot rpg-text';
           if (isChecked) {
             if (isCorrectOption) {
               slotStyle =
-                'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC]';
+                'rpg-slot border-[#4dbf42] bg-[#196b2b] text-[#e7ffe4]';
             } else if (isSelected && !isCorrectOption) {
               slotStyle =
-                'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake';
+                'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake';
             } else {
-              slotStyle = 'tm-subpanel tm-soft opacity-45';
+              slotStyle = 'rpg-inset rpg-soft opacity-60';
             }
           } else if (isSelected) {
-            slotStyle = 'tm-slot tm-slot-active';
+            slotStyle = 'rpg-slot rpg-slot-active rpg-title';
           }
 
           return (
@@ -117,21 +109,21 @@ export default function MultipleChoice({
               key={option}
               type="button"
               disabled={isChecked}
-              onClick={() => chooseOption(option)}
+              onClick={() => onSelect(option)}
               className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
-                className={`w-7 h-7 tm-keycap ${
+                className={`w-8 h-8 pixel-keycap flex items-center justify-center font-pixelUi text-xs font-bold shrink-0 ${
                   isSelected && !isChecked
-                    ? 'border-current'
+                    ? 'bg-[#ffc421] text-[#1a0c05]'
                     : isChecked && isCorrectOption
-                    ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
+                    ? 'bg-[#2a9636] text-white'
                     : isChecked && isSelected && !isCorrectOption
-                    ? 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
-                    : 'bg-[var(--tm-raised)] tm-ink'
+                    ? 'bg-[#c72838] text-white'
+                    : 'bg-[#3b1c0c] dark:bg-[#0b143b] text-[#fff4d4]'
                 }`}
               >
-                {isSelected && !isChecked ? '▶' : idx + 1}
+                {idx + 1}
               </span>
               <span className="font-study text-sm sm:text-base font-bold leading-snug">
                 {option}

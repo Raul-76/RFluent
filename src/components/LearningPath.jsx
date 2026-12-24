@@ -1,79 +1,35 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { CEFR_BIOMES, CEFR_BIOMES_MAP } from '../data/tracks';
-import { speakEnglish } from '../utils/speech';
-import { evaluateUserSentence } from '../utils/aiTutor';
 import {
-  BADGE_CATALOG,
-  calculateRank,
-  isBossUnit,
-} from '../utils/gameProgress';
-import { playClick } from '../utils/soundEffects';
-import TextmodeCanvas from './TextmodeCanvas';
-import {
-  TmSpeaker,
-  TmLock,
-  TmUnlock,
-  TmGrid,
-  TmList,
-  TmClose,
-  TmCheck,
-  TmBossEmblem,
-  TmHeart,
-} from './TextmodeIcons';
+  PixelChest,
+  PixelStar,
+  PixelBiomeIcon,
+  PixelXpStar,
+  PixelHeart,
+  PixelGuideNPC,
+  PixelSpellbook,
+  PixelScroll,
+  PixelPotion,
+  PixelSword,
+  PixelHelp,
+  PixelLock,
+  PixelUnlock,
+  PixelPlay,
+  PixelArrowRight,
+  PixelClose,
+} from './PixelIcons';
 
-const EQ_FRAMES = [
-  '▁ ▂ ▄ ▆ █ ▆ ▄ ▂ ▁',
-  '▂ ▅ ▇ ▄ ▂ ▆ █ ▅ ▂',
-  '▄ ▇ ▃ ▆ ▅ ▂ ▇ ▄ ▃',
-  '▆ ▃ ▅ █ ▄ ▇ ▂ ▆ ▅',
-];
-
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function HighlightedPreview({ sentence, highlight }) {
-  if (!highlight) return <span>{sentence}</span>;
-  const tokens = highlight
-    .split('...')
-    .map((t) => t.trim())
-    .filter(Boolean);
-  if (!tokens.length) return <span>{sentence}</span>;
-
-  const pattern = new RegExp(`(${tokens.map(escapeRegex).join('|')})`, 'gi');
-  const parts = sentence.split(pattern);
-
-  return (
-    <>
-      {parts.map((part, idx) => {
-        const isMatch = tokens.some(
-          (tok) => tok.toLowerCase() === part.toLowerCase()
-        );
-        if (isMatch) {
-          return (
-            <mark
-              key={idx}
-              className="bg-[#EF4960] text-[#0A0A0A] px-1.5 py-0.5 font-bold"
-            >
-              {part}
-            </mark>
-          );
-        }
-        return <React.Fragment key={idx}>{part}</React.Fragment>;
-      })}
-    </>
-  );
+function TrackHeroSprite({ icon }) {
+  if (icon === 'scroll') return <PixelScroll size={40} />;
+  if (icon === 'potion') return <PixelPotion size={40} />;
+  return <PixelSpellbook size={40} />;
 }
 
 export default function LearningPath({
   track,
   selectedBiome,
-  theme = 'dark',
   onSelectBiome,
   progress,
-  levelInfo,
-  badges = [],
-  bestCombo = 0,
   unlockAll,
   onToggleUnlockAll,
   onStartUnit,
@@ -81,45 +37,16 @@ export default function LearningPath({
   heartsEnabled,
   onToggleHearts,
   hasApiKey,
-  settings,
 }) {
   const [lockedNoticeId, setLockedNoticeId] = useState(null);
-  const [showSources, setShowSources] = useState(false);
-  const [viewMode, setViewMode] = useState('grid');
-
-  // Interactive Hero Live Sentence Engine
-  const [previewIdx, setPreviewIdx] = useState(0);
-  const [previewSlow, setPreviewSlow] = useState(false);
-  const [isSpeakingPreview, setIsSpeakingPreview] = useState(false);
-  const [eqTick, setEqTick] = useState(0);
-
-  // Interactive Inline AI Sentence Lab
-  const [labSentence, setLabSentence] = useState('');
-  const [labLoading, setLabLoading] = useState(false);
-  const [labFeedback, setLabFeedback] = useState(null);
-
-  const soundEnabled = settings?.soundEnabled ?? true;
-
-  useEffect(() => {
-    setPreviewIdx(0);
-    setIsSpeakingPreview(false);
-    setLabFeedback(null);
-  }, [track.id]);
-
-  useEffect(() => {
-    if (!isSpeakingPreview) return undefined;
-    const id = window.setInterval(() => {
-      setEqTick((v) => (v + 1) % EQ_FRAMES.length);
-    }, 150);
-    return () => window.clearInterval(id);
-  }, [isSpeakingPreview]);
+  const [showSourcesTooltip, setShowSourcesTooltip] = useState(false);
 
   const trackProgress = progress[track.id] || {};
-  const activeLevelFilter = track.hasCefrBiomes ? selectedBiome || 'A1' : 'ALL';
+  const activeBiomeFilter = track.hasCefrBiomes ? selectedBiome || 'A1' : 'ALL';
 
   const visibleUnits =
-    track.hasCefrBiomes && activeLevelFilter !== 'ALL'
-      ? track.units.filter((u) => u.cefr === activeLevelFilter)
+    track.hasCefrBiomes && activeBiomeFilter !== 'ALL'
+      ? track.units.filter((u) => u.cefr === activeBiomeFilter)
       : track.units;
 
   const isUnitUnlocked = (unit) => {
@@ -151,1190 +78,517 @@ export default function LearningPath({
   const trackPct = Math.round(
     (completedCount / Math.max(1, track.units.length)) * 100
   );
-  const totalMastery = track.units.reduce(
+  const totalStars = track.units.reduce(
     (acc, u) => acc + (trackProgress[u.id]?.stars || 0),
     0
   );
-  const maxMastery = track.units.length * 3;
-  const activeLevelMeta = CEFR_BIOMES_MAP[activeLevelFilter] || null;
-  const ownedBadgeSet = useMemo(() => new Set(badges), [badges]);
+  const maxStars = track.units.length * 3;
 
-  const liveSamples = useMemo(() => {
-    const picked = [];
-    for (let i = 0; i < track.units.length && picked.length < 3; i += 1) {
-      const unit = track.units[i];
-      const ex = unit?.guide?.examples?.[0];
-      if (ex) {
-        picked.push({
-          unit,
-          en: ex.en,
-          pt: ex.pt,
-          highlight: ex.highlight,
-          note: ex.note || unit.title,
-        });
-      }
-    }
-    return picked;
-  }, [track.units]);
-
-  const activeSample = liveSamples[previewIdx] || liveSamples[0] || null;
-
-  const handlePlayPreview = () => {
-    if (!activeSample) return;
-    playClick(soundEnabled);
-    speakEnglish(activeSample.en, {
-      slow: previewSlow,
-      rate: settings?.speechRate || 0.95,
-      onStart: () => setIsSpeakingPreview(true),
-      onEnd: () => setIsSpeakingPreview(false),
-    });
-  };
-
-  const labSuggestions = useMemo(() => {
-    if (track.id === 'words') {
-      return [
-        'I have a important decision to make tomorrow.',
-        'She is very grateful for the flexible schedule.',
-      ];
-    }
-    if (track.id === 'phrasalVerbs') {
-      return [
-        'Please turn off it before you leave the room.',
-        'We need to figure out this problem today.',
-      ];
-    }
-    return [
-      'She do not work here on Mondays.',
-      'I have 25 years and I live in Brazil.',
-    ];
-  }, [track.id]);
-
-  const handleLabSubmit = async (e) => {
-    e.preventDefault();
-    if (!labSentence.trim() || labLoading) return;
-    playClick(soundEnabled);
-    setLabLoading(true);
-    try {
-      const result = await evaluateUserSentence({
-        apiKey: settings?.geminiApiKey,
-        model: settings?.geminiModel,
-        context: {
-          trackId: track.id,
-          trackName: track.name,
-          trackShortName: track.shortName,
-          unit: recommendedUnit || null,
-          stage: 'path',
-        },
-        sentence: labSentence.trim(),
-      });
-      setLabFeedback(result);
-    } finally {
-      setLabLoading(false);
-    }
-  };
-
-  const recommendedIsBoss = recommendedUnit
-    ? isBossUnit(track, recommendedUnit)
-    : false;
+  const activeBiomeMeta = CEFR_BIOMES_MAP[activeBiomeFilter] || null;
 
   return (
-    <div className="flex flex-col">
-      {/* ====================================================================
-       * 01. MONUMENTAL TEXTMODE HERO + LIVE SENTENCE ENGINE (#0A0A0A)
-       * ================================================================== */}
-      <section className="relative overflow-hidden border-b border-rule bg-[var(--tm-bg)]">
-        <TextmodeCanvas theme={theme} />
-
-        <div
-          className={`tm-lava-orb ${
-            theme === 'dark' ? 'tm-lava-dark' : 'tm-lava-light'
-          } -top-24 right-[-4rem] w-[420px] h-[420px]`}
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20">
-          {/* Top Game HUD Telemetry Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 sm:mb-10 border-b border-rule-subtle font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] tm-muted">
-            <div className="flex items-center gap-2.5">
-              <span className="tm-live-dot" aria-hidden="true" />
-              <span>01 / {track.kicker}</span>
+    <div className="max-w-5xl mx-auto px-3 sm:px-6 pt-6 pb-28 lg:pb-14 space-y-6">
+      {/* 1. ORNATE CARVED-OAK & PARCHMENT GUILD QUEST BOARD (HERO) */}
+      <section className="rpg-board p-5 sm:p-7 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          {/* Left: Track Emblem Pedestal + Title & Description */}
+          <div className="flex items-start gap-4 flex-1 min-w-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rpg-pedestal flex items-center justify-center shrink-0">
+              <TrackHeroSprite icon={track.icon} />
             </div>
-            <span className="tabular-nums">
-              LV {levelInfo.levelFormatted} {levelInfo.title} //{' '}
-              {completedCount}/{track.units.length} CLEAR
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
-            {/* Left: Monumental Display Headline & Game Menu CTAs */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex items-baseline gap-4">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className="font-mono text-5xl sm:text-6xl font-bold leading-none tm-crimson tabular-nums select-none"
-                  aria-hidden="true"
+                  className={`pixel-badge px-2.5 py-1 text-[11px] ${track.accent.badgeClass}`}
                 >
-                  0{track.slotNumber}
-                </span>
-                <span className="font-mono text-xs uppercase tracking-[0.14em] tm-muted border border-rule px-2.5 py-1">
                   {track.badge}
                 </span>
+                <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#3b1c0c] text-[#ffe04d]">
+                  {track.units.length} Missões
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSourcesTooltip((v) => !v)}
+                  className="pixel-badge px-2.5 py-1 text-[11px] bg-[#24397c] text-[#fff4d4] hover:bg-[#ffc421] hover:text-[#1a0c05] transition-colors cursor-pointer"
+                  title="Ver fontes linguísticas oficiais (CEFR)"
+                  aria-expanded={showSourcesTooltip}
+                >
+                  <PixelHelp size={13} />
+                  <span>Fontes CEFR</span>
+                </button>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-[68px] font-extrabold tm-ink leading-[0.94] tracking-[-0.04em] uppercase">
+              <h1 className="font-pixel text-sm sm:text-base lg:text-lg rpg-title leading-relaxed">
                 {track.name}
               </h1>
-
-              <p className="font-study text-base sm:text-lg tm-body leading-relaxed max-w-2xl">
+              <p className="font-study text-sm rpg-muted leading-relaxed max-w-2xl">
                 {track.description}
               </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                {recommendedUnit && (
-                  <button
-                    type="button"
-                    onClick={() => onStartUnit(recommendedUnit, 'guide')}
-                    className={`px-6 py-3.5 text-xs sm:text-[13px] ${
-                      recommendedIsBoss ? 'tm-btn-crimson' : 'tm-btn-solid'
-                    }`}
-                  >
-                    <span className="tm-cursor" aria-hidden="true">
-                      ▶
-                    </span>
-                    <span>
-                      {recommendedIsBoss
-                        ? `Desafio Boss ${String(
-                            recommendedUnit.unitNumber
-                          ).padStart(2, '0')}`
-                        : completedCount > 0
-                        ? `Continuar Fase ${String(
-                            recommendedUnit.unitNumber
-                          ).padStart(2, '0')}`
-                        : `Iniciar Fase ${String(
-                            recommendedUnit.unitNumber
-                          ).padStart(2, '0')}`}
-                    </span>
-                    <span aria-hidden="true">→</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => onOpenAiTutor('practice')}
-                  className="tm-btn px-5 py-3.5 text-xs sm:text-[13px]"
-                >
-                  <span>Revisar Frase (IA)</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-
-                <a
-                  href="#modulos"
-                  onClick={() => playClick(soundEnabled)}
-                  className="font-mono text-xs uppercase tracking-[0.1em] tm-muted hover:tm-ink px-2 py-2 transition-colors duration-120"
-                >
-                  [↓] Selecionar Fase
-                </a>
-              </div>
             </div>
-
-            {/* Right: Interactive Live Sentence Engine Console */}
-            {activeSample && (
-              <div className="lg:col-span-5">
-                <div className="border border-rule-strong bg-[var(--tm-surface)]/95 backdrop-blur-sm">
-                  <div className="px-4 py-2.5 border-b border-rule-subtle flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                    <span className="inline-flex items-center gap-2 tm-muted">
-                      <span className="tm-live-dot" aria-hidden="true" />
-                      <span>LIVE_SENTENCE // EN-US</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playClick(soundEnabled);
-                        setPreviewSlow((v) => !v);
-                      }}
-                      className={`px-2 py-0.5 border cursor-pointer transition-colors duration-120 ${
-                        previewSlow
-                          ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] border-rule-strong'
-                          : 'border-rule tm-muted hover:tm-ink'
-                      }`}
-                      title="Alternar velocidade de pronúncia"
-                    >
-                      {previewSlow ? '0.7× LENTA' : '1.0× NORMAL'}
-                    </button>
-                  </div>
-
-                  {/* Indexed Sample Tabs with ▶ Active Cursor */}
-                  <div className="grid grid-cols-3 border-b border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
-                    {liveSamples.map((sample, idx) => {
-                      const active = idx === previewIdx;
-                      return (
-                        <button
-                          key={sample.unit.id}
-                          type="button"
-                          onClick={() => {
-                            playClick(soundEnabled);
-                            setPreviewIdx(idx);
-                            setIsSpeakingPreview(false);
-                          }}
-                          className={`py-2 px-3 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors duration-120 cursor-pointer ${
-                            active
-                              ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                              : 'tm-muted hover:bg-[var(--tm-hover)] hover:tm-ink'
-                          }`}
-                        >
-                          {active ? '▶ ' : ''}0{idx + 1} · {sample.unit.cefr}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="p-5 sm:p-6 space-y-4">
-                    <div className="space-y-2">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] tm-soft">
-                        FASE {String(activeSample.unit.unitNumber).padStart(2, '0')} //{' '}
-                        {activeSample.unit.title}
-                      </p>
-                      <p className="font-display text-xl sm:text-2xl font-bold tm-ink leading-snug">
-                        <HighlightedPreview
-                          sentence={activeSample.en}
-                          highlight={activeSample.highlight}
-                        />
-                      </p>
-                      <p className="font-study text-sm tm-muted">
-                        {activeSample.pt}
-                      </p>
-                    </div>
-
-                    {/* ASCII Live Speech Equalizer Strip */}
-                    <div className="px-3 py-2 border border-rule-subtle bg-[var(--tm-raised)] flex items-center justify-between gap-2 font-mono text-xs">
-                      <span className="text-[10px] uppercase tracking-[0.12em] tm-soft">
-                        {isSpeakingPreview ? 'TRANSMITINDO' : 'AGUARDANDO'}
-                      </span>
-                      <span
-                        className={`tracking-[0.2em] select-none ${
-                          isSpeakingPreview ? 'tm-crimson font-bold' : 'tm-soft'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {isSpeakingPreview
-                          ? EQ_FRAMES[eqTick]
-                          : '▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 border-t border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
-                    <button
-                      type="button"
-                      onClick={handlePlayPreview}
-                      className="py-3 px-4 flex items-center justify-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] hover:bg-[#B11226] hover:text-[#F2F2EC] transition-colors duration-120 cursor-pointer"
-                    >
-                      <TmSpeaker size={14} />
-                      <span>Ouvir En-US</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onStartUnit(activeSample.unit, 'guide')}
-                      className="py-3 px-4 flex items-center justify-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
-                    >
-                      <span>Abrir Fase</span>
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
-      </section>
 
-      {/* ====================================================================
-       * 02. FULL-BLEED INVERTED BAND (#F2F2EC Bone Paper):
-       *     PLAYER PROFILE HUD (LV / XP / BADGES) + CEFR SELECTOR + SOURCES
-       * ================================================================== */}
-      <section className="tm-band-inverted">
-        <div
-          className={`tm-lava-orb ${
-            theme === 'dark' ? 'tm-lava-light' : 'tm-lava-dark'
-          } -bottom-24 left-[-6rem] w-[420px] h-[420px]`}
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[var(--tm-inv-rule-subtle)]">
-            <div className="space-y-1">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-70">
-                02 / PERFIL_DO_JOGADOR &amp; TELEMETRIA
-              </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                Status, Nível &amp; Conquistas
-              </h2>
-            </div>
-
-            {track.sourcesInfo && (
+          {/* Right: Primary Quest CTA */}
+          <div className="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch gap-2.5 shrink-0">
+            {recommendedUnit && (
               <button
                 type="button"
-                onClick={() => {
-                  playClick(soundEnabled);
-                  setShowSources((v) => !v);
-                }}
-                className="tm-btn-inv-outline px-4 py-2 text-[11px]"
-                aria-expanded={showSources}
+                onClick={() => onStartUnit(recommendedUnit, 'guide')}
+                className="pixel-btn pixel-btn-gold px-5 py-3 text-xs flex-1 lg:flex-none"
               >
+                <PixelPlay size={15} />
                 <span>
-                  {showSources ? 'Ocultar Fontes [×]' : 'Fontes CEFR [?]'}
+                  {completedCount > 0
+                    ? `Continuar #${recommendedUnit.unitNumber}`
+                    : `Iniciar Missão #${recommendedUnit.unitNumber}`}
                 </span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => onOpenAiTutor('practice')}
+              className="pixel-btn pixel-btn-wood px-4 py-2.5 text-[11px] flex-1 lg:flex-none"
+            >
+              <PixelGuideNPC size={18} />
+              <span>Praticar Frase (IA)</span>
+            </button>
           </div>
-
-          {/* 3-Column Player HUD & Campaign Telemetry Matrix */}
-          <div className="tm-matrix-inv grid-cols-1 md:grid-cols-12">
-            {/* Cell 1: Player Level, Rank Title & Animated XP Progress */}
-            <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-4">
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em]">
-                <span className="opacity-65">PATENTE ATIVA</span>
-                <span className="px-2 py-0.5 bg-[#B11226] text-[#F2F2EC]">
-                  {levelInfo.title}
-                </span>
-              </div>
-
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-xl font-bold text-[#B11226]">
-                    LV
-                  </span>
-                  <span className="font-mono text-6xl font-bold leading-none tabular-nums tracking-tighter">
-                    {levelInfo.levelFormatted}
-                  </span>
-                </div>
-                <div className="text-right font-mono text-[11px] tabular-nums">
-                  <p className="font-bold">{levelInfo.totalXp} XP</p>
-                  <p className="opacity-60">
-                    -{levelInfo.xpToNext} p/ LV {levelInfo.level + 1}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="h-2 w-full bg-[var(--tm-inv-rule-subtle)] overflow-hidden">
-                  <div
-                    className="h-full bg-[#B11226] transition-all duration-300"
-                    style={{
-                      width: `${Math.max(
-                        levelInfo.pct,
-                        levelInfo.totalXp > 0 ? 5 : 0
-                      )}%`,
-                    }}
-                  />
-                </div>
-                <div className="flex items-center justify-between font-mono text-[10px] opacity-65 tabular-nums">
-                  <span>
-                    XP NÍVEL: {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp}
-                  </span>
-                  <span>MAX COMBO: ×{bestCombo}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Cell 2: Campaign Progress & Achievement Badges */}
-            <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-4">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-0.5">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
-                    CAMPANHA
-                  </p>
-                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
-                    {trackPct}%
-                  </p>
-                </div>
-                <div className="space-y-0.5">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
-                    FASES
-                  </p>
-                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
-                    {completedCount}/{track.units.length}
-                  </p>
-                </div>
-                <div className="space-y-0.5">
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-[0.12em] opacity-60">
-                    DOMÍNIO ◆
-                  </p>
-                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
-                    {totalMastery}/{maxMastery}
-                  </p>
-                </div>
-              </div>
-
-              {/* Compact Achievement Badges Strip */}
-              <div className="pt-3 border-t border-[var(--tm-inv-rule-subtle)] space-y-2">
-                <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                  <span className="opacity-65">SELOS / CONQUISTAS</span>
-                  <span className="tabular-nums">
-                    {badges.length}/{BADGE_CATALOG.length}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {BADGE_CATALOG.map((badge) => {
-                    const unlocked = ownedBadgeSet.has(badge.id);
-                    return (
-                      <span
-                        key={badge.id}
-                        title={`${badge.name}: ${badge.description}`}
-                        className={`px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider border ${
-                          unlocked
-                            ? 'bg-[var(--tm-inv-ink)] text-[var(--tm-inv-bg)] border-[var(--tm-inv-ink)]'
-                            : 'border-[var(--tm-inv-rule-subtle)] opacity-40'
-                        }`}
-                      >
-                        {unlocked ? '✓ ' : ''}
-                        {badge.name}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Cell 3: Quick Game Mode Switches */}
-            <div className="md:col-span-4 tm-cell-inv p-6 flex flex-col justify-between gap-3">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-65">
-                MODOS DE JOGO (1 CLIQUE)
-              </p>
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={onToggleHearts}
-                  className={`w-full px-4 py-2.5 text-[11px] justify-between ${
-                    heartsEnabled ? 'tm-btn-inv-outline' : 'tm-btn-inv-solid'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <TmHeart
-                      size={12}
-                      state={heartsEnabled ? 'full' : 'infinite'}
-                    />
-                    <span>
-                      {heartsEnabled ? 'Aventura: 5 Corações' : 'Estudo Livre (∞)'}
-                    </span>
-                  </span>
-                  <span>{heartsEnabled ? '[ALTERNAR]' : '[ATIVO]'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onToggleUnlockAll}
-                  className={`w-full px-4 py-2.5 text-[11px] justify-between ${
-                    unlockAll ? 'tm-btn-inv-solid' : 'tm-btn-inv-outline'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    {unlockAll ? <TmUnlock size={12} /> : <TmLock size={12} />}
-                    <span>
-                      {unlockAll ? 'Todas Fases Abertas' : 'Progressão de Fases'}
-                    </span>
-                  </span>
-                  <span>{unlockAll ? '[ON]' : '[LIBERAR]'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Expandable CEFR Sources Ledger */}
-          {showSources && track.sourcesInfo && (
-            <div className="border border-[var(--tm-inv-ink)] p-5 sm:p-6 space-y-4 animate-pop-in">
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--tm-inv-rule-subtle)]">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.12em]">
-                  ● {track.sourcesInfo.title}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowSources(false)}
-                  className="p-1 opacity-70 hover:opacity-100 cursor-pointer"
-                  aria-label="Fechar fontes"
-                >
-                  <TmClose size={14} />
-                </button>
-              </div>
-              <p className="font-study text-sm opacity-80 leading-relaxed">
-                {track.sourcesInfo.summary}
-              </p>
-              <div className="tm-matrix-inv grid-cols-1 sm:grid-cols-3">
-                {track.sourcesInfo.sources.map((src, idx) => (
-                  <div
-                    key={src}
-                    className="tm-cell-inv px-4 py-3 font-mono text-xs"
-                  >
-                    <span className="opacity-55 mr-2">[0{idx + 1}]</span>
-                    <span>{src}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* CEFR Stage Block Filter (Vocabulário & Phrasal Verbs) */}
-          {track.hasCefrBiomes && (
-            <div className="space-y-3 pt-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] opacity-75">
-                  SELECIONAR SETOR CEFR
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onSelectBiome(track.id, 'ALL')}
-                  className={`px-3.5 py-1.5 text-[11px] ${
-                    activeLevelFilter === 'ALL'
-                      ? 'tm-btn-inv-solid'
-                      : 'tm-btn-inv-outline'
-                  }`}
-                >
-                  {activeLevelFilter === 'ALL' ? '▶ ' : ''}[TODOS] A1–B2
-                </button>
-              </div>
-
-              <div className="tm-matrix-inv grid-cols-2 lg:grid-cols-4">
-                {CEFR_BIOMES.map((level) => {
-                  const levelUnits = track.units.filter(
-                    (u) => u.cefr === level.id
-                  );
-                  const levelDone = levelUnits.filter(
-                    (u) => trackProgress[u.id]?.completed
-                  ).length;
-                  const levelPct = Math.round(
-                    (levelDone / Math.max(1, levelUnits.length)) * 100
-                  );
-                  const isSelected = activeLevelFilter === level.id;
-
-                  return (
-                    <button
-                      key={level.id}
-                      type="button"
-                      onClick={() => onSelectBiome(track.id, level.id)}
-                      className={`text-left p-5 flex flex-col justify-between gap-4 cursor-pointer transition-colors duration-120 ${
-                        isSelected
-                          ? 'bg-[var(--tm-inv-ink)] text-[var(--tm-inv-bg)]'
-                          : 'tm-cell-inv hover:bg-[var(--tm-inv-surface)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-2xl font-bold leading-none flex items-center gap-1.5">
-                          {isSelected && (
-                            <span
-                              className="tm-cursor text-[#EF4960]"
-                              aria-hidden="true"
-                            >
-                              ▶
-                            </span>
-                          )}
-                          <span>{level.id}</span>
-                        </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] opacity-75 tabular-nums">
-                          {levelDone}/{levelUnits.length}
-                        </span>
-                      </div>
-                      <div className="space-y-2">
-                        <p className="font-display text-lg font-extrabold uppercase tracking-tight leading-none">
-                          {level.name}
-                        </p>
-                        <div className="h-[3px] w-full bg-[var(--tm-inv-rule)] opacity-45">
-                          <div
-                            className="h-full bg-[#B11226] transition-all duration-300"
-                            style={{ width: `${levelPct}%` }}
-                          />
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeLevelMeta && (
-                <div className="px-4 py-3 border border-[var(--tm-inv-ink)] flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span className="font-bold uppercase tracking-[0.1em]">
-                    ▶ {activeLevelMeta.cefrTitle} // {activeLevelMeta.name}
-                  </span>
-                  <span className="font-study text-sm opacity-80">
-                    {activeLevelMeta.description}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
         </div>
-      </section>
 
-      {/* ====================================================================
-       * 03. MISSION / STAGE SELECTOR (#0A0A0A — PHASES, CLEAR, RANK & BOSS)
-       * ================================================================== */}
-      <section
-        id="modulos"
-        className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-6"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-rule">
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] tm-muted">
-              03 / MAPA_DE_FASES &amp; DESAFIOS_BOSS
+        {/* Expandable Source Transparency Callout */}
+        {showSourcesTooltip && track.sourcesInfo && (
+          <div className="rpg-callout p-4 animate-pop-in">
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <p className="font-pixelUi text-xs rpg-title">
+                {track.sourcesInfo.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowSourcesTooltip(false)}
+                className="rpg-muted hover:opacity-100 p-0.5"
+                aria-label="Fechar fontes"
+              >
+                <PixelClose size={14} />
+              </button>
+            </div>
+            <p className="font-study text-xs sm:text-sm rpg-muted leading-relaxed mb-2.5">
+              {track.sourcesInfo.summary}
             </p>
-            <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight uppercase tm-ink">
-              Missões da Trilha
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.1em] tm-muted tabular-nums">
-              {String(visibleUnits.length).padStart(2, '0')} /{' '}
-              {String(track.units.length).padStart(2, '0')} FASES
-            </span>
-
-            <div className="inline-flex border border-rule-strong divide-x divide-[var(--tm-rule)]">
-              <button
-                type="button"
-                onClick={() => {
-                  playClick(soundEnabled);
-                  setViewMode('grid');
-                }}
-                className={`px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors duration-120 cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                    : 'tm-muted hover:tm-ink'
-                }`}
-                aria-label="Visualização em grade"
-              >
-                <TmGrid size={12} />
-                <span>Grade</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playClick(soundEnabled);
-                  setViewMode('ledger');
-                }}
-                className={`px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors duration-120 cursor-pointer ${
-                  viewMode === 'ledger'
-                    ? 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                    : 'tm-muted hover:tm-ink'
-                }`}
-                aria-label="Visualização em lista"
-              >
-                <TmList size={12} />
-                <span>Lista</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {viewMode === 'grid' ? (
-          <div className="tm-matrix grid-cols-1 md:grid-cols-2">
-            {visibleUnits.map((unit) => {
-              const record = trackProgress[unit.id];
-              const completed = Boolean(record?.completed);
-              const unlocked = isUnitUnlocked(unit);
-              const isNext =
-                unlocked && recommendedUnit?.id === unit.id && !completed;
-              const boss = isBossUnit(track, unit);
-              const indexLabel = String(unit.unitNumber).padStart(2, '0');
-              const stars = record?.stars || 0;
-              const bestRank =
-                record?.bestRank ||
-                (record?.bestAccuracy != null
-                  ? calculateRank(record.bestAccuracy)
-                  : null);
-
-              return (
-                <article
-                  key={unit.id}
-                  className={`tm-cell flex flex-col justify-between ${
-                    !unlocked ? 'opacity-50' : ''
-                  } ${isNext ? 'animate-mission-pulse' : ''}`}
-                >
-                  {/* Top Stage Metadata Header (Special Crimson Band for BOSS!) */}
-                  <div
-                    className={`px-5 py-3 border-b flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] ${
-                      boss
-                        ? 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
-                        : 'bg-[var(--tm-raised)] border-rule-subtle'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`text-xs tabular-nums ${
-                          boss ? 'text-[#F2F2EC]' : 'tm-ink'
-                        }`}
-                      >
-                        [{indexLabel}]
-                      </span>
-
-                      {boss ? (
-                        <span className="inline-flex items-center gap-1.5 text-[#F2F2EC]">
-                          <TmBossEmblem size={12} />
-                          <span>BOSS // DESAFIO FINAL</span>
-                        </span>
-                      ) : (
-                        <span className="tm-muted">
-                          {unit.cefr || unit.level} · {unit.biome}
-                        </span>
-                      )}
-
-                      <span
-                        className={`tabular-nums ${
-                          boss ? 'text-[#F2F2EC]/80' : 'tm-soft'
-                        }`}
-                      >
-                        +{unit.xpReward + (boss && !completed ? 15 : 0)} XP
-                      </span>
-                    </div>
-
-                    <div className="shrink-0 flex items-center gap-1.5">
-                      {completed ? (
-                        <>
-                          {bestRank && (
-                            <span
-                              className={`px-1.5 py-0.5 font-bold ${
-                                boss
-                                  ? 'bg-[#0A0A0A] text-[#F2F2EC]'
-                                  : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)]'
-                              }`}
-                            >
-                              RANK {bestRank}
-                            </span>
-                          )}
-                          <span className="px-2 py-0.5 bg-[#16A34A] text-[#0A0A0A]">
-                            ✓ CLEAR
-                          </span>
-                        </>
-                      ) : isNext ? (
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 ${
-                            boss
-                              ? 'bg-[#0A0A0A] text-[#F2F2EC]'
-                              : 'bg-[#B11226] text-[#F2F2EC]'
-                          }`}
-                        >
-                          <span className="tm-cursor" aria-hidden="true">
-                            ▶
-                          </span>
-                          <span>MISSÃO ATUAL</span>
-                        </span>
-                      ) : !unlocked ? (
-                        <span
-                          className={`inline-flex items-center gap-1 ${
-                            boss ? 'text-[#F2F2EC]/80' : 'tm-soft'
-                          }`}
-                        >
-                          <TmLock size={11} />
-                          <span>LOCKED</span>
-                        </span>
-                      ) : (
-                        <span
-                          className={boss ? 'text-[#F2F2EC]/80' : 'tm-soft'}
-                        >
-                          ABERTA
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Stage Body */}
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                    <div className="space-y-2">
-                      <h3 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight tm-ink leading-snug">
-                        {unit.title}
-                      </h3>
-                      <p className="font-study text-sm tm-muted leading-relaxed">
-                        {unit.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rule-subtle font-mono text-[10px] uppercase tracking-[0.1em]">
-                      <div className="flex items-center gap-2">
-                        <span className="tm-soft">DOMÍNIO</span>
-                        <span
-                          className="tracking-widest"
-                          aria-label={`Domínio ${stars} de 3`}
-                        >
-                          {[1, 2, 3].map((n) => (
-                            <span
-                              key={n}
-                              className={
-                                n <= stars ? 'tm-crimson' : 'tm-soft opacity-35'
-                              }
-                            >
-                              ◆
-                            </span>
-                          ))}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        {unit.source && (
-                          <span className="tm-soft hidden sm:inline">
-                            {unit.source}
-                          </span>
-                        )}
-                        {record?.bestAccuracy != null && (
-                          <span className="text-[#15803D] dark:text-[#22C55E] font-bold">
-                            {record.bestAccuracy}%
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Flush Bottom Action Rail with ▶ Active Cursor */}
-                  {unlocked ? (
-                    <div className="grid grid-cols-12 border-t border-rule-subtle divide-x divide-[var(--tm-rule-subtle)]">
-                      <button
-                        type="button"
-                        onClick={() => onStartUnit(unit, 'guide')}
-                        className={`col-span-7 py-3.5 px-5 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.08em] transition-colors duration-120 cursor-pointer ${
-                          isNext
-                            ? boss
-                              ? 'bg-[#B11226] text-[#F2F2EC] hover:bg-[#EF4960] hover:text-[#0A0A0A]'
-                              : 'bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] hover:bg-[#B11226] hover:text-[#F2F2EC]'
-                            : 'bg-transparent tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)]'
-                        }`}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          {isNext && (
-                            <span className="tm-cursor" aria-hidden="true">
-                              ▶
-                            </span>
-                          )}
-                          <span>
-                            {completed
-                              ? 'Revisar Guia'
-                              : boss
-                              ? 'Preparar Boss'
-                              : 'Estudar Guia'}
-                          </span>
-                        </span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onStartUnit(unit, 'practice')}
-                        className="col-span-5 py-3.5 px-5 flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-[0.08em] tm-muted hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
-                      >
-                        <span>{boss ? 'Desafiar' : 'Praticar'}</span>
-                        <span aria-hidden="true">↗</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="px-5 py-3.5 border-t border-rule-subtle flex items-center justify-between gap-2 font-mono text-[11px] tm-soft">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playClick(soundEnabled);
-                          setLockedNoticeId(unit.id);
-                        }}
-                        className="text-left truncate cursor-pointer hover:tm-ink"
-                      >
-                        {lockedNoticeId === unit.id
-                          ? 'Conclua a fase anterior ou libere todas.'
-                          : 'Conclua a fase anterior para desbloquear'}
-                      </button>
-                      {lockedNoticeId === unit.id && (
-                        <button
-                          type="button"
-                          onClick={onToggleUnlockAll}
-                          className="shrink-0 font-bold uppercase tm-crimson hover:underline cursor-pointer"
-                        >
-                          Liberar ↗
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          /* TECHNICAL HORIZONTAL LEDGER VIEW */
-          <div className="border border-rule-strong divide-y divide-[var(--tm-rule-subtle)] bg-[var(--tm-surface)]">
-            {visibleUnits.map((unit) => {
-              const record = trackProgress[unit.id];
-              const completed = Boolean(record?.completed);
-              const unlocked = isUnitUnlocked(unit);
-              const isNext =
-                unlocked && recommendedUnit?.id === unit.id && !completed;
-              const boss = isBossUnit(track, unit);
-              const indexLabel = String(unit.unitNumber).padStart(2, '0');
-              const stars = record?.stars || 0;
-              const bestRank =
-                record?.bestRank ||
-                (record?.bestAccuracy != null
-                  ? calculateRank(record.bestAccuracy)
-                  : null);
-
-              return (
-                <div
-                  key={unit.id}
-                  className={`p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-120 ${
-                    unlocked ? 'hover:bg-[var(--tm-hover)]' : 'opacity-50'
-                  } ${boss ? 'border-l-4 border-l-[#B11226]' : ''}`}
-                >
-                  <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-                    <span className="font-mono text-lg font-bold tm-ink tabular-nums shrink-0 flex items-center gap-1">
-                      {isNext && (
-                        <span
-                          className="tm-cursor text-[#EF4960]"
-                          aria-hidden="true"
-                        >
-                          ▶
-                        </span>
-                      )}
-                      <span>{indexLabel}</span>
-                    </span>
-
-                    {boss ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC] font-mono text-[10px] font-bold uppercase shrink-0">
-                        <TmBossEmblem size={11} />
-                        <span>BOSS</span>
-                      </span>
-                    ) : (
-                      <span className="tm-chip px-2 py-0.5 tm-muted shrink-0">
-                        {unit.cefr}
-                      </span>
-                    )}
-
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-base sm:text-lg font-bold tm-ink truncate">
-                          {unit.title}
-                        </h3>
-                        {completed && (
-                          <span className="font-mono text-[10px] font-bold text-[#15803D] dark:text-[#22C55E]">
-                            [CLEAR{bestRank ? ` · ${bestRank}` : ''}]
-                          </span>
-                        )}
-                        {isNext && (
-                          <span className="font-mono text-[10px] font-bold tm-crimson">
-                            [ATUAL]
-                          </span>
-                        )}
-                      </div>
-                      <p className="font-study text-xs sm:text-sm tm-muted truncate">
-                        {unit.subtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0">
-                    <span className="font-mono text-xs tracking-widest">
-                      {[1, 2, 3].map((n) => (
-                        <span
-                          key={n}
-                          className={
-                            n <= stars ? 'tm-crimson' : 'tm-soft opacity-35'
-                          }
-                        >
-                          ◆
-                        </span>
-                      ))}
-                    </span>
-
-                    {unlocked ? (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onStartUnit(unit, 'guide')}
-                          className={`px-3.5 py-2 text-[11px] ${
-                            boss ? 'tm-btn-crimson' : 'tm-btn-solid'
-                          }`}
-                        >
-                          Guia →
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onStartUnit(unit, 'practice')}
-                          className="tm-btn px-3.5 py-2 text-[11px]"
-                        >
-                          {boss ? 'Desafiar ↗' : 'Praticar ↗'}
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tm-soft">
-                        <TmLock size={11} />
-                        <span>Locked</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            <ul className="space-y-1.5 font-study text-xs sm:text-sm rpg-text">
+              {track.sourcesInfo.sources.map((src) => (
+                <li key={src} className="flex items-start gap-2">
+                  <span className="text-[#c97e0e] dark:text-[#ffc421] font-bold">
+                    ▪
+                  </span>
+                  <span>{src}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
-      </section>
 
-      {/* ====================================================================
-       * 04. INLINE INTERACTIVE AI SENTENCE LAB (FULL-BLEED INVERTED BAND)
-       * ================================================================== */}
-      <section className="tm-band-inverted">
-        <div
-          className={`tm-lava-orb ${
-            theme === 'dark' ? 'tm-lava-light' : 'tm-lava-dark'
-          } -top-24 right-[-5rem] w-[420px] h-[420px]`}
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 space-y-5">
-              <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-75">
-                <span className="w-2 h-2 bg-[#B11226]" aria-hidden="true" />
+        {/* Mastery Progress Bar + Adventure Controls */}
+        <div className="pt-4 border-t-2 rpg-divider space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rpg-inset px-3 py-1.5 inline-flex items-center gap-2 font-pixelUi text-[11px] rpg-text">
+                <PixelChest size={18} state="opened" />
                 <span>
-                  04 / LABORATÓRIO_IA //{' '}
-                  {hasApiKey ? 'GEMINI API' : 'MOTOR LOCAL'}
+                  {completedCount}/{track.units.length} baús ({trackPct}%)
                 </span>
-              </p>
-
-              <h2 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.03em] leading-[0.98]">
-                Teste seu inglês ao vivo.
-              </h2>
-
-              <p className="font-study text-sm sm:text-base opacity-80 leading-relaxed">
-                Escreva qualquer frase em inglês para receber correção gramatical, a forma como um nativo diria e explicação objetiva em português — com áudio en-US imediato.
-              </p>
-
-              <div className="flex flex-wrap gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenAiTutor('chat')}
-                  className="tm-btn-inv-outline px-4 py-2.5 text-xs"
-                >
-                  <span>▶ Abrir Diálogo Tutor IA</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              </div>
+              </span>
+              <span className="rpg-inset px-3 py-1.5 inline-flex items-center gap-2 font-pixelUi text-[11px] rpg-title">
+                <PixelStar size={16} filled />
+                <span>
+                  {totalStars}/{maxStars} estrelas
+                </span>
+              </span>
             </div>
 
-            <div className="lg:col-span-7 border border-[var(--tm-inv-ink)] p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--tm-inv-rule-subtle)] font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                <span>ENTRADA // FRASE EM INGLÊS</span>
-                <span className="opacity-65">CONTEXTO: {track.shortName}</span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {labSuggestions.map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => {
-                      playClick(soundEnabled);
-                      setLabSentence(sample);
-                      setLabFeedback(null);
-                    }}
-                    className="px-2.5 py-1 border border-[var(--tm-inv-rule)] font-mono text-[11px] opacity-80 hover:opacity-100 hover:bg-[var(--tm-inv-ink)] hover:text-[var(--tm-inv-bg)] transition-colors duration-120 cursor-pointer text-left"
-                  >
-                    + &quot;{sample}&quot;
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={handleLabSubmit} className="space-y-3">
-                <textarea
-                  rows={2}
-                  value={labSentence}
-                  onChange={(e) => setLabSentence(e.target.value)}
-                  placeholder="Digite uma frase em inglês (ex.: I need of help to turn off it)..."
-                  className="w-full p-3.5 tm-input-inv font-mono text-sm resize-none"
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onToggleHearts}
+                className="pixel-btn pixel-btn-slate px-3 py-1.5 text-[11px]"
+              >
+                <PixelHeart
+                  size={15}
+                  variant={heartsEnabled ? 'full' : 'infinite'}
                 />
+                <span>
+                  {heartsEnabled ? 'Vidas: 5 ♥' : 'Estudo Livre: ∞'}
+                </span>
+              </button>
 
-                <div className="flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playClick(soundEnabled);
-                      setLabSentence('');
-                      setLabFeedback(null);
-                    }}
-                    className="font-mono text-[11px] font-bold uppercase tracking-wider opacity-65 hover:opacity-100 cursor-pointer"
-                  >
-                    [LIMPAR]
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={!labSentence.trim() || labLoading}
-                    className="tm-btn-inv-solid px-5 py-2.5 text-xs"
-                  >
-                    <span>
-                      {labLoading ? 'ANALISANDO...' : '▶ ANALISAR FRASE →'}
-                    </span>
-                  </button>
-                </div>
-              </form>
-
-              {labFeedback && (
-                <div className="pt-4 border-t border-[var(--tm-inv-ink)] space-y-3 animate-pop-in">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em]">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC]">
-                      <TmCheck size={11} />
-                      <span>{labFeedback.scoreLabel}</span>
-                    </span>
-                    <span className="opacity-65">
-                      {labFeedback.source === 'gemini'
-                        ? 'GEMINI API'
-                        : 'MOTOR LOCAL'}
-                    </span>
-                  </div>
-
-                  <div className="tm-matrix-inv grid-cols-1 sm:grid-cols-2">
-                    <div className="tm-cell-inv p-3.5 space-y-1.5">
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-65">
-                        VERSÃO CORRIGIDA
-                      </p>
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="font-study text-sm font-bold leading-snug">
-                          {labFeedback.corrected}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            speakEnglish(labFeedback.corrected, {
-                              rate: settings?.speechRate || 0.95,
-                            })
-                          }
-                          className="tm-btn-inv-outline w-8 h-8 shrink-0"
-                          title="Ouvir versão corrigida"
-                        >
-                          <TmSpeaker size={13} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="tm-cell-inv p-3.5 space-y-1.5">
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-65">
-                        VERSÃO NATIVA
-                      </p>
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="font-study text-sm font-bold leading-snug">
-                          {labFeedback.naturalVersion}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            speakEnglish(labFeedback.naturalVersion, {
-                              rate: settings?.speechRate || 0.95,
-                            })
-                          }
-                          className="tm-btn-inv-solid w-8 h-8 shrink-0"
-                          title="Ouvir versão nativa"
-                        >
-                          <TmSpeaker size={13} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="font-study text-sm opacity-85 leading-relaxed">
-                    {labFeedback.explanation}
-                  </p>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={onToggleUnlockAll}
+                className={`pixel-btn px-3 py-1.5 text-[11px] ${
+                  unlockAll ? 'pixel-btn-green' : 'pixel-btn-wood'
+                }`}
+              >
+                {unlockAll ? (
+                  <>
+                    <PixelUnlock size={14} />
+                    <span>Modo Livre: ON</span>
+                  </>
+                ) : (
+                  <>
+                    <PixelLock size={14} />
+                    <span>Destrancar Todos</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
+
+          <div className="h-4 w-full pixel-progress-track overflow-hidden p-[2px]">
+            <div
+              className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
+              style={{ width: `${Math.max(trackPct, completedCount > 0 ? 4 : 0)}%` }}
+            />
+          </div>
+
+          {track.hasCefrBiomes && (
+            <p className="font-study text-xs rpg-soft">
+              Nivelamento oficial{' '}
+              <strong className="rpg-title">CEFR (A1–B2)</strong>:{' '}
+              {track.id === 'words'
+                ? 'Oxford 3000™ / Oxford 5000™ & Cambridge EVP.'
+                : 'Cambridge EVP, Oxford Phrasal Verbs & PHaVE List.'}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* 2. CEFR REALM SELECTOR BOARD (Words & Phrasal Verbs) */}
+      {track.hasCefrBiomes && (
+        <section className="rpg-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-pixelUi text-xs sm:text-sm rpg-title">
+              Escolha o Reino / Bioma (Nível CEFR)
+            </h2>
+            <button
+              type="button"
+              onClick={() => onSelectBiome(track.id, 'ALL')}
+              className={`pixel-badge px-3 py-1 text-[11px] cursor-pointer transition-colors ${
+                activeBiomeFilter === 'ALL'
+                  ? 'bg-[#ffc421] text-[#1a0c05]'
+                  : 'bg-[#3b1c0c] dark:bg-[#162354] text-[#fff4d4] hover:bg-[#ffc421] hover:text-[#1a0c05]'
+              }`}
+            >
+              Ver todos (A1–B2)
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {CEFR_BIOMES.map((biome) => {
+              const biomeUnits = track.units.filter((u) => u.cefr === biome.id);
+              const biomeDone = biomeUnits.filter(
+                (u) => trackProgress[u.id]?.completed
+              ).length;
+              const biomePct = Math.round(
+                (biomeDone / Math.max(1, biomeUnits.length)) * 100
+              );
+              const isSelected = activeBiomeFilter === biome.id;
+
+              return (
+                <button
+                  key={biome.id}
+                  type="button"
+                  onClick={() => onSelectBiome(track.id, biome.id)}
+                  className={`p-3.5 text-left space-y-2 ${
+                    isSelected ? 'rpg-slot rpg-slot-active' : 'rpg-slot'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="w-10 h-10 rpg-pedestal flex items-center justify-center">
+                      <PixelBiomeIcon biome={biome.id} size={24} />
+                    </div>
+                    <span
+                      className={`pixel-badge px-2 py-0.5 text-[10px] ${biome.badgeClass}`}
+                    >
+                      {biome.id}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p
+                      className={`font-pixelUi text-xs font-bold ${
+                        isSelected ? 'rpg-title' : 'rpg-text'
+                      }`}
+                    >
+                      {biome.name}
+                    </p>
+                    <p className="font-study text-xs rpg-muted mt-0.5">
+                      {biomeDone}/{biomeUnits.length} baús
+                    </p>
+                  </div>
+
+                  <div className="h-2.5 w-full pixel-progress-track overflow-hidden p-[1px]">
+                    <div
+                      className={`h-full transition-all duration-300 pixel-progress-fill ${biome.barClass}`}
+                      style={{ width: `${biomePct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeBiomeMeta && (
+            <div className="rpg-callout px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <PixelBiomeIcon biome={activeBiomeMeta.id} size={22} />
+                <span className="font-pixelUi text-xs rpg-title">
+                  {activeBiomeMeta.cefrTitle} • Bioma {activeBiomeMeta.name}
+                </span>
+              </div>
+              <span className="font-study text-xs sm:text-sm rpg-muted">
+                {activeBiomeMeta.description}
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 3. OVERWORLD 2D COBBLESTONE ADVENTURE TRAIL */}
+      <section className="relative py-2">
+        {/* Stepped Pixel Cobblestone Trail Spine */}
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute top-8 bottom-8 left-1/2 -translate-x-1/2 w-5 rpg-cobble-path pointer-events-none"
+        />
+
+        <div className="space-y-6 relative z-10">
+          {visibleUnits.map((unit, idx) => {
+            const record = trackProgress[unit.id];
+            const completed = Boolean(record?.completed);
+            const unlocked = isUnitUnlocked(unit);
+            const isNext =
+              unlocked && recommendedUnit?.id === unit.id && !completed;
+            const biomeInfo = CEFR_BIOMES_MAP[unit.cefr] || CEFR_BIOMES[0];
+            const alignRight = idx % 2 === 1;
+
+            return (
+              <div
+                key={unit.id}
+                className="relative flex flex-col md:flex-row items-center"
+              >
+                {/* Central Cobblestone Waypoint Marker (Desktop) */}
+                <div
+                  aria-hidden="true"
+                  className={`hidden md:flex absolute left-1/2 -translate-x-1/2 w-9 h-9 items-center justify-center font-pixelUi text-[11px] font-bold border-[3px] border-[#140905] z-20 ${
+                    completed
+                      ? 'bg-[#ffc421] text-[#1a0c05] shadow-[inset_2px_2px_0_0_#fff79e]'
+                      : unlocked
+                      ? 'bg-[#2a9636] text-white shadow-[inset_2px_2px_0_0_#9bf06b]'
+                      : 'bg-[#3b1c0c] dark:bg-[#162354] text-[#d4bfa0]'
+                  }`}
+                >
+                  {unit.unitNumber}
+                </div>
+
+                {/* Alternating Left/Right Carved-Oak Mission Plaque */}
+                <div
+                  className={`w-full md:w-[calc(50%-2.25rem)] ${
+                    alignRight ? 'md:ml-auto' : 'md:mr-auto'
+                  }`}
+                >
+                  {isNext && (
+                    <div className="mb-2 inline-flex animate-pixel-bob">
+                      <span className="pixel-badge px-3 py-1 bg-[#ffc421] text-[#1a0c05] text-[10px]">
+                        ★ PRÓXIMA MISSÃO • ABRIR BAÚ!
+                      </span>
+                    </div>
+                  )}
+
+                  <article
+                    className={`p-4 sm:p-5 transition-transform ${
+                      unlocked
+                        ? isNext
+                          ? 'rpg-board'
+                          : 'rpg-card'
+                        : 'rpg-card opacity-80'
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-4">
+                      {/* Integrated Chest Pedestal + Stars */}
+                      <div className="flex sm:flex-col items-center justify-between sm:justify-start gap-2.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (unlocked) {
+                              setLockedNoticeId(null);
+                              onStartUnit(unit, 'guide');
+                            } else {
+                              setLockedNoticeId(unit.id);
+                            }
+                          }}
+                          aria-label={`Unidade ${unit.unitNumber}: ${unit.title}`}
+                          className={`relative w-20 h-20 flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:translate-y-1 ${
+                            completed || isNext
+                              ? 'rpg-pedestal rpg-pedestal-active'
+                              : unlocked
+                              ? 'rpg-pedestal hover:border-[#ffc421]'
+                              : 'rpg-pedestal opacity-65 cursor-not-allowed'
+                          }`}
+                        >
+                          <span className="absolute top-1 left-1.5 font-pixelUi text-[10px] font-bold text-[#ffe04d]">
+                            #{unit.unitNumber}
+                          </span>
+                          <PixelChest
+                            size={46}
+                            state={
+                              completed
+                                ? 'opened'
+                                : unlocked
+                                ? 'unlocked'
+                                : 'locked'
+                            }
+                            accent={biomeInfo.accentHex}
+                          />
+                        </button>
+
+                        <div className="flex items-center gap-1 bg-[#1e1008] dark:bg-[#070d29] px-2 py-1 border-2 border-[#0a0504]">
+                          {[1, 2, 3].map((starNum) => (
+                            <PixelStar
+                              key={starNum}
+                              size={15}
+                              filled={(record?.stars || 0) >= starNum}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Quest Details */}
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`pixel-badge px-2 py-0.5 text-[10px] ${biomeInfo.badgeClass}`}
+                            >
+                              {unit.cefr || unit.level} •{' '}
+                              {unit.biome || 'Floresta'}
+                            </span>
+                            {completed && (
+                              <span className="pixel-badge px-2 py-0.5 text-[10px] bg-[#ffc421] text-[#1a0c05]">
+                                CONCLUÍDA
+                              </span>
+                            )}
+                          </div>
+                          <span className="inline-flex items-center gap-1 font-pixelUi text-[11px] font-bold text-[#a35b00] dark:text-[#ffc421]">
+                            <PixelXpStar size={15} />+{unit.xpReward}
+                          </span>
+                        </div>
+
+                        <h3 className="font-retro text-xl font-bold rpg-text leading-snug">
+                          {unit.title}
+                        </h3>
+                        <p className="font-study text-xs sm:text-sm rpg-muted leading-relaxed">
+                          {unit.subtitle}
+                        </p>
+
+                        {unit.source && (
+                          <p className="font-study text-[11px] rpg-soft">
+                            Fonte: {unit.source}
+                          </p>
+                        )}
+
+                        {record?.bestAccuracy != null && (
+                          <p className="font-pixelUi text-[11px] text-[#196b2b] dark:text-[#9bf06b]">
+                            MELHOR PRECISÃO: {record.bestAccuracy}%
+                          </p>
+                        )}
+
+                        {unlocked ? (
+                          <div className="pt-2 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onStartUnit(unit, 'guide')}
+                              className={`flex-1 pixel-btn py-2 px-3 text-[11px] ${track.accent.btnClass}`}
+                            >
+                              <span>
+                                {completed ? 'Revisar Guia' : 'Guia + Prática'}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onStartUnit(unit, 'practice')}
+                              className="pixel-btn pixel-btn-wood py-2 px-3 text-[11px]"
+                              title="Ir direto para os exercícios"
+                            >
+                              <PixelSword size={15} />
+                              <span>Lutar</span>
+                              <PixelArrowRight size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="pt-2.5 mt-1 border-t-2 rpg-divider font-study text-xs rpg-muted flex items-center justify-between gap-2">
+                            <span>
+                              {lockedNoticeId === unit.id
+                                ? 'Conclua o baú anterior ou ative o Modo Livre!'
+                                : 'Conclua o baú anterior para destrancar'}
+                            </span>
+                            {lockedNoticeId === unit.id && (
+                              <button
+                                type="button"
+                                onClick={onToggleUnlockAll}
+                                className="shrink-0 font-pixelUi text-[11px] rpg-title underline"
+                              >
+                                Liberar
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. NPC GUIA TAVERN BANNER (Clean Bottom Companion Invitation — Zero Overlap!) */}
+      <section className="rpg-wood-plate p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-14 h-14 border-[3px] border-[#ffc421] bg-[#18275c] flex items-center justify-center shrink-0">
+            <PixelGuideNPC size={46} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-pixelUi text-xs sm:text-sm text-[#ffe04d] pixel-shadow-sm">
+                NPC GUIA • TUTOR DE IA CONTEXTUAL
+              </h3>
+              <span
+                className={`w-2.5 h-2.5 border border-[#140905] ${
+                  hasApiKey ? 'bg-[#4dbf42]' : 'bg-[#ffc421]'
+                }`}
+              />
+            </div>
+            <p className="font-study text-xs sm:text-sm text-[#fff4d4] mt-1 leading-relaxed">
+              Dúvidas na lição? Peça +3 exemplos com áudio ou escreva uma frase em inglês para correção instantânea.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => onOpenAiTutor('practice')}
+            className="flex-1 sm:flex-none pixel-btn pixel-btn-gold px-4 py-2.5 text-[11px]"
+          >
+            Praticar Frase
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenAiTutor('chat')}
+            className="flex-1 sm:flex-none pixel-btn pixel-btn-blue px-4 py-2.5 text-[11px]"
+          >
+            Abrir Diálogo
+          </button>
         </div>
       </section>
     </div>

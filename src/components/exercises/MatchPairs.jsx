@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { speakEnglish } from '../../utils/speech';
 import { playClick, playCorrect, playWrong } from '../../utils/soundEffects';
-import { TmSpeaker, TmCheck } from '../TextmodeIcons';
+import { PixelSpeaker, PixelCheck } from '../PixelIcons';
 
 function seededShuffleStrings(items, seedStr) {
   let seed = 0;
@@ -127,25 +127,25 @@ export default function MatchPairs({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="space-y-2">
-          <span className="tm-chip px-2.5 py-1 tm-muted">
-            [04] Associar Pares
+        <div>
+          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#196b2b] text-[#e7ffe4] mb-2.5">
+            Associar Pares
           </span>
-          <h3 className="font-display text-2xl sm:text-3xl font-extrabold tm-ink tracking-tight leading-snug">
+          <h3 className="font-retro text-xl sm:text-2xl font-bold rpg-text leading-snug">
             {exercise.prompt}
           </h3>
         </div>
-        <span className="tm-chip px-3 py-1.5 tm-crimson shrink-0 tabular-nums">
+        <span className="rpg-inset px-3 py-1.5 font-pixelUi text-xs font-bold rpg-title shrink-0">
           {matchedLefts.length}/{exercise.pairs.length}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {/* Left Column */}
-        <div className="space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft">
+        <div className="space-y-2.5">
+          <p className="font-pixelUi text-[11px] uppercase tracking-wider rpg-soft px-1">
             Inglês / Termo
           </p>
           {leftItems.map((left) => {
@@ -159,19 +159,19 @@ export default function MatchPairs({
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleSelectLeft(left)}
-                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
                   isMatched
-                    ? 'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC] opacity-80'
+                    ? 'rpg-inset border-[#2a9636] text-[#196b2b] dark:text-[#9bf06b] opacity-80 cursor-default'
                     : isWrong
-                    ? 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake'
+                    ? 'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake'
                     : isSelected
-                    ? 'tm-slot tm-slot-active'
-                    : 'tm-slot'
+                    ? 'rpg-slot rpg-slot-active rpg-title'
+                    : 'rpg-slot rpg-text'
                 }`}
               >
                 <span className="leading-snug">{left}</span>
                 {isMatched ? (
-                  <TmCheck size={14} className="text-[#16A34A]" />
+                  <PixelCheck size={16} className="text-[#2a9636] dark:text-[#4dbf42]" />
                 ) : !left.includes('___') ? (
                   <span
                     role="button"
@@ -180,10 +180,10 @@ export default function MatchPairs({
                       e.stopPropagation();
                       speakEnglish(left, { rate: speechRate });
                     }}
-                    className="p-1 opacity-75 hover:opacity-100 shrink-0"
+                    className="p-1 text-[#125894] dark:text-[#b5c9ff] hover:text-[#c97e0e] dark:hover:text-[#ffe04d] shrink-0"
                     title="Ouvir pronúncia"
                   >
-                    <TmSpeaker size={13} />
+                    <PixelSpeaker size={16} />
                   </span>
                 ) : null}
               </button>
@@ -192,8 +192,8 @@ export default function MatchPairs({
         </div>
 
         {/* Right Column */}
-        <div className="space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-soft">
+        <div className="space-y-2.5">
+          <p className="font-pixelUi text-[11px] uppercase tracking-wider rpg-soft px-1">
             Português / Sentido
           </p>
           {rightItems.map((right) => {
@@ -207,18 +207,20 @@ export default function MatchPairs({
                 type="button"
                 disabled={isMatched}
                 onClick={() => handleSelectRight(right)}
-                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
+                className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold ${
                   isMatched
-                    ? 'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC] opacity-80'
+                    ? 'rpg-inset border-[#2a9636] text-[#196b2b] dark:text-[#9bf06b] opacity-80 cursor-default'
                     : isWrong
-                    ? 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake'
+                    ? 'rpg-slot border-[#f25252] bg-[#851828] text-[#ffe2e2] animate-shake'
                     : isSelected
-                    ? 'tm-slot tm-slot-active'
-                    : 'tm-slot'
+                    ? 'rpg-slot rpg-slot-active rpg-title'
+                    : 'rpg-slot rpg-text'
                 }`}
               >
                 <span className="leading-snug">{right}</span>
-                {isMatched && <TmCheck size={14} className="text-[#16A34A]" />}
+                {isMatched && (
+                  <PixelCheck size={16} className="text-[#2a9636] dark:text-[#4dbf42]" />
+                )}
               </button>
             );
           })}
@@ -226,7 +228,7 @@ export default function MatchPairs({
       </div>
 
       {mistakes > 0 && matchedLefts.length < exercise.pairs.length && (
-        <p className="font-study text-xs sm:text-sm tm-ink text-center tm-callout py-2 px-3">
+        <p className="font-study text-xs sm:text-sm rpg-text text-center rpg-callout py-2 px-3">
           Dica: selecione um item da esquerda e depois o par correspondente na direita.
         </p>
       )}

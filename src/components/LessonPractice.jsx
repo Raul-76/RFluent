@@ -4,29 +4,23 @@ import FillBlank from './exercises/FillBlank';
 import WordBank from './exercises/WordBank';
 import MatchPairs from './exercises/MatchPairs';
 import { speakEnglish } from '../utils/speech';
-import { isBossUnit } from '../utils/gameProgress';
+import { playCorrect, playWrong } from '../utils/soundEffects';
 import {
-  playClick,
-  playCombo,
-  playCorrect,
-  playHeartLoss,
-  playWrong,
-} from '../utils/soundEffects';
-import {
-  TmSpeaker,
-  TmClose,
-  TmCheck,
-  TmReplay,
-  TmHeart,
-  TmBossEmblem,
-} from './TextmodeIcons';
+  PixelHeart,
+  PixelSpeaker,
+  PixelGuideNPC,
+  PixelClose,
+  PixelCheck,
+  PixelBookOpen,
+  PixelReplay,
+} from './PixelIcons';
 
 const PRAISE_MESSAGES = [
-  'CORRETO // ESTRUTURA CONFIRMADA',
-  'EXATO // PRECISÃO ALTA',
-  'PERFEITO // PROSSIGA',
-  'PRECISO // USO NATURAL',
-  'VALIDADO // EXCELENTE',
+  'GOLPE CRÍTICO! ACERTOU!',
+  'EXCELLENT! MANDOU BEM!',
+  'PERFEITO! +XP GARANTIDO!',
+  'ISSO AÍ, AVENTUREIRO!',
+  'ACERTOU EM CHEIO!',
 ];
 
 function normalizeAnswer(str) {
@@ -87,15 +81,8 @@ export default function LessonPractice({
   const [firstAttemptResults, setFirstAttemptResults] = useState({});
   const [pairMistakeCharged, setPairMistakeCharged] = useState(false);
 
-  // Game Feel ("Juice"): Combo counter, floating +XP popup, animated heart loss
-  const [combo, setCombo] = useState(0);
-  const [maxCombo, setMaxCombo] = useState(0);
-  const [xpPop, setXpPop] = useState(null);
-  const [heartLossPop, setHeartLossPop] = useState(null);
-
   const currentItem = queue[currentIdx];
   const exercise = currentItem?.exercise;
-  const boss = isBossUnit(track, unit);
 
   useEffect(() => {
     setQueue(unit.exercises.map((ex) => ({ exercise: ex, isReview: false })));
@@ -107,23 +94,7 @@ export default function LessonPractice({
     setLastUserAnswer('');
     setFirstAttemptResults({});
     setPairMistakeCharged(false);
-    setCombo(0);
-    setMaxCombo(0);
-    setXpPop(null);
-    setHeartLossPop(null);
   }, [unit.id, unit.exercises]);
-
-  useEffect(() => {
-    if (!xpPop) return undefined;
-    const t = window.setTimeout(() => setXpPop(null), 760);
-    return () => window.clearTimeout(t);
-  }, [xpPop]);
-
-  useEffect(() => {
-    if (!heartLossPop) return undefined;
-    const t = window.setTimeout(() => setHeartLossPop(null), 760);
-    return () => window.clearTimeout(t);
-  }, [heartLossPop]);
 
   useEffect(() => {
     if (onExerciseChange) {
@@ -161,23 +132,6 @@ export default function LessonPractice({
     });
   };
 
-  const triggerHitJuice = (nextCombo) => {
-    const xpDisplay = nextCombo >= 3 ? '+20 XP' : nextCombo === 2 ? '+15 XP' : '+10 XP';
-    setXpPop({ id: Date.now(), label: xpDisplay, combo: nextCombo });
-    if (nextCombo >= 2) {
-      playCombo(nextCombo, soundEnabled);
-    } else {
-      playCorrect(soundEnabled);
-    }
-  };
-
-  const triggerHeartLossJuice = () => {
-    if (!heartsEnabled) return;
-    onLoseHeart();
-    setHeartLossPop({ id: Date.now() });
-    window.setTimeout(() => playHeartLoss(soundEnabled), 95);
-  };
-
   const handleCheck = () => {
     if (!exercise || status !== 'idle') return;
 
@@ -207,21 +161,15 @@ export default function LessonPractice({
     recordFirstAttempt(exercise.id, isRight);
 
     if (isRight) {
-      const nextCombo = combo + 1;
-      setCombo(nextCombo);
-      setMaxCombo((prev) => Math.max(prev, nextCombo));
-      setPraiseText(
-        nextCombo >= 3
-          ? `COMBO ×${nextCombo} // STREAK ATIVO!`
-          : PRAISE_MESSAGES[currentIdx % PRAISE_MESSAGES.length]
-      );
+      setPraiseText(PRAISE_MESSAGES[currentIdx % PRAISE_MESSAGES.length]);
       setStatus('correct');
-      triggerHitJuice(nextCombo);
+      playCorrect(soundEnabled);
     } else {
-      setCombo(0);
       setStatus('incorrect');
       playWrong(soundEnabled);
-      triggerHeartLossJuice();
+      if (heartsEnabled) {
+        onLoseHeart();
+      }
       if (!currentItem.isReview) {
         setQueue((prev) => [...prev, { exercise, isReview: true }]);
       }
@@ -231,32 +179,25 @@ export default function LessonPractice({
   const handleMatchComplete = ({ mistakes }) => {
     const cleanWin = mistakes === 0;
     recordFirstAttempt(exercise.id, cleanWin);
-    const nextCombo = cleanWin ? combo + 1 : 0;
-    setCombo(nextCombo);
-    if (nextCombo > maxCombo) setMaxCombo(nextCombo);
     setPraiseText(
-      cleanWin
-        ? nextCombo >= 2
-          ? `COMBO ×${nextCombo} // ASSOCIAÇÃO PERFEITA!`
-          : 'CORRETO // ASSOCIAÇÃO PERFEITA'
-        : 'CONCLUÍDO // TODOS OS PARES VALIDADOS'
+      cleanWin ? 'COMBINAÇÃO PERFEITA!' : 'TODOS OS PARES ASSOCIADOS!'
     );
     setStatus('correct');
-    triggerHitJuice(Math.max(1, nextCombo));
+    playCorrect(soundEnabled);
   };
 
   const handlePairMistake = () => {
-    setCombo(0);
     if (!pairMistakeCharged) {
       setPairMistakeCharged(true);
       recordFirstAttempt(exercise.id, false);
-      triggerHeartLossJuice();
+      if (heartsEnabled) {
+        onLoseHeart();
+      }
     }
   };
 
   const handleSkip = () => {
     if (!exercise || status !== 'idle') return;
-    setCombo(0);
     setLastUserAnswer('(pulado)');
     recordFirstAttempt(exercise.id, false);
     setStatus('incorrect');
@@ -267,7 +208,6 @@ export default function LessonPractice({
   };
 
   const handleContinue = () => {
-    playClick(soundEnabled);
     if (currentIdx + 1 >= queue.length) {
       const totalUnique = unit.exercises.length;
       const rightCount = unit.exercises.filter(
@@ -276,7 +216,7 @@ export default function LessonPractice({
       const accuracy = Math.round(
         (rightCount / Math.max(1, totalUnique)) * 100
       );
-      onCompleteLesson({ accuracy, rightCount, totalUnique, maxCombo });
+      onCompleteLesson({ accuracy, rightCount, totalUnique });
       return;
     }
 
@@ -315,257 +255,182 @@ export default function LessonPractice({
   const outOfHearts = heartsEnabled && hearts <= 0 && status === 'idle';
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col justify-between pb-24 lg:pb-0">
-      {/* Arena Tactical Game HUD Rail */}
-      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-6 pb-2">
-        <div className="tm-frame flex items-stretch divide-x divide-[var(--tm-rule-subtle)] relative">
+    <div className="min-h-[calc(100vh-5rem)] flex flex-col justify-between pb-24 lg:pb-0">
+      {/* Arena Top Battle HUD */}
+      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 pt-5 pb-2">
+        <div className="rpg-wood-plate p-3 flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onExitToPath}
-            className="w-11 flex items-center justify-center shrink-0 tm-ink hover:bg-[#B11226] hover:text-[#F2F2EC] transition-colors duration-120 cursor-pointer"
-            title="Sair para o mapa de fases"
+            className="w-9 h-9 rpg-nav-tab flex items-center justify-center text-[#fff6e0] shrink-0"
+            title="Voltar para o mapa"
             aria-label="Sair da prática"
           >
-            <TmClose size={14} />
+            <PixelClose size={16} />
           </button>
 
-          <div className="flex-1 px-4 py-3 flex items-center gap-3">
-            <div className="flex-1 h-2 bg-[var(--tm-rule-subtle)] overflow-hidden">
-              <div
-                className="h-full bg-[#EF4960] transition-all duration-300"
-                style={{ width: `${Math.max(progressPct, 6)}%` }}
-              />
-            </div>
-            <span className="font-mono text-xs font-bold tm-ink shrink-0 tabular-nums">
-              {String(currentIdx + 1).padStart(2, '0')}/
-              {String(queue.length).padStart(2, '0')}
-            </span>
+          {/* Segmented RPG Battle Progress Bar */}
+          <div className="flex-1 h-4 pixel-progress-track overflow-hidden p-[2px]">
+            <div
+              className={`h-full transition-all duration-300 pixel-progress-fill ${track.accent.barClass}`}
+              style={{ width: `${Math.max(progressPct, 8)}%` }}
+            />
           </div>
+
+          <span className="font-pixelUi text-xs font-bold text-[#ffe04d] shrink-0">
+            {currentIdx + 1}/{queue.length}
+          </span>
 
           <button
             type="button"
-            onClick={() => {
-              playClick(soundEnabled);
-              onBackToGuide();
-            }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] tm-ink hover:bg-[var(--tm-inv-bg)] hover:text-[var(--tm-inv-ink)] transition-colors duration-120 cursor-pointer"
-            title="Consultar o Briefing desta fase"
+            onClick={onBackToGuide}
+            className="hidden sm:inline-flex pixel-btn pixel-btn-slate px-2.5 py-1.5 text-[11px]"
+            title="Consultar o Guia desta missão"
           >
+            <PixelBookOpen size={15} />
             <span>Guia</span>
           </button>
 
-          {/* Animated Hearts HUD Cell */}
+          {/* Hearts Toggle */}
           <button
             type="button"
             onClick={onToggleHearts}
             title={
               heartsEnabled
-                ? 'Modo Aventura ativo. Clique para Modo Livre ∞.'
-                : 'Modo Livre ∞ ativo.'
+                ? 'Clique para desativar vidas (estudo livre ∞)'
+                : 'Modo estudo livre ∞'
             }
-            className="relative px-3 sm:px-3.5 flex items-center gap-1 font-mono text-xs font-bold hover:bg-[var(--tm-hover)] transition-colors duration-120 shrink-0 cursor-pointer tabular-nums"
+            className="rpg-hud-well px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
-            {heartsEnabled ? (
-              <div
-                key={heartLossPop ? heartLossPop.id : 'stable'}
-                className={`flex items-center gap-0.5 tm-crimson ${
-                  heartLossPop ? 'animate-heart-break' : ''
-                }`}
-              >
-                <div className="hidden sm:flex items-center gap-0.5">
-                  {Array.from({ length: maxHearts }).map((_, idx) => (
-                    <TmHeart
-                      key={idx}
-                      size={12}
-                      state={idx < hearts ? 'full' : 'empty'}
-                    />
-                  ))}
-                </div>
-                <div className="flex sm:hidden items-center gap-1">
-                  <TmHeart size={13} state="full" />
-                  <span className="tm-ink">{hearts}</span>
-                </div>
-              </div>
-            ) : (
-              <span className="tm-crimson">
-                <TmHeart size={14} state="infinite" />
-              </span>
-            )}
-
-            {/* Floating -1 ♥ Heart Loss Popup */}
-            {heartLossPop && (
-              <span
-                key={heartLossPop.id}
-                className="pointer-events-none absolute -top-6 right-2 font-mono text-xs font-bold tm-crimson animate-float-xp whitespace-nowrap"
-                aria-hidden="true"
-              >
-                -1 ♥
-              </span>
-            )}
+            <PixelHeart
+              size={16}
+              variant={heartsEnabled ? 'full' : 'infinite'}
+            />
+            <span className="font-pixelUi text-xs font-bold text-[#fff6e0]">
+              {heartsEnabled ? hearts : '∞'}
+            </span>
           </button>
         </div>
 
-        {/* Sub-HUD Status Row: Stage Name + Boss Tag + Live COMBO Badge */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 min-h-[24px]">
-          <div className="flex flex-wrap items-center gap-2">
-            {boss && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#B11226] text-[#F2F2EC] font-mono text-[10px] font-bold uppercase tracking-wider">
-                <TmBossEmblem size={10} />
-                <span>BOSS</span>
-              </span>
-            )}
-            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] tm-muted">
-              {track.shortName} // {unit.cefr || unit.level} // FASE{' '}
-              {String(unit.unitNumber).padStart(2, '0')}: {unit.title}
+        {/* Unit & Review Ribbon */}
+        <div className="mt-3 px-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#3b1c0c] dark:bg-[#162354] text-[#fff4d4]">
+            {track.shortName} • {unit.cefr || unit.level} • Un.{' '}
+            {unit.unitNumber}: {unit.title}
+          </span>
+          {currentItem.isReview && (
+            <span className="pixel-badge px-2.5 py-1 text-[11px] bg-[#ffc421] text-[#1a0c05]">
+              <PixelReplay size={13} />
+              <span>Revisão de erro anterior</span>
             </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {combo >= 2 && (
-              <span
-                key={`combo-${combo}`}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#B11226] text-[#F2F2EC] font-mono text-[10px] font-bold uppercase tracking-[0.12em] animate-combo-pop"
-              >
-                <span>COMBO ×{combo}</span>
-                {combo >= 3 && <span>// STREAK!</span>}
-              </span>
-            )}
-
-            {currentItem.isReview && (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-rule-strong font-mono text-[10px] font-bold uppercase tracking-wider tm-ink">
-                <TmReplay size={11} />
-                <span>Revisão</span>
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Main Exercise Frame with Floating +XP Juice & Hit/Miss Border Feedback */}
-      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 flex flex-col justify-center">
+      {/* Main Exercise Arena Card */}
+      <div className="max-w-3xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col justify-center">
         {outOfHearts ? (
-          <div className="tm-frame p-6 sm:p-10 text-center space-y-5 animate-pop-in">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] tm-crimson">
-              ● CORAÇÕES ESGOTADOS
-            </p>
-            <h3 className="font-display text-3xl font-extrabold tm-ink uppercase tracking-tight">
-              Continue sem perder o ritmo
+          <div className="rpg-board p-6 sm:p-8 text-center space-y-4 animate-pop-in">
+            <div className="w-16 h-16 rpg-pedestal mx-auto flex items-center justify-center">
+              <PixelHeart size={36} variant="empty" />
+            </div>
+            <h3 className="font-pixel text-sm sm:text-base text-[#b81d2c] dark:text-[#ffb5b5]">
+              SEUS CORAÇÕES ACABARAM!
             </h3>
-            <p className="font-study text-sm tm-muted max-w-md mx-auto leading-relaxed">
-              Sem game over punitivo: ative o Modo Livre (∞) ou recarregue seus {maxHearts} corações agora mesmo para concluir a fase.
+            <p className="font-study text-sm rpg-muted max-w-md mx-auto leading-relaxed">
+              Sem game over punitivo! Ative o modo estudo livre (∞ corações) ou recarregue seus {maxHearts} corações agora mesmo para concluir a missão.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onToggleHearts}
-                className="tm-btn-solid px-5 py-3 text-xs"
+                className="pixel-btn pixel-btn-gold px-5 py-3 text-xs"
               >
-                ▶ Ativar Modo Livre (∞) →
+                Ativar Estudo Livre (∞)
               </button>
               <button
                 type="button"
                 onClick={onRefillHearts}
-                className="tm-btn px-5 py-3 text-xs"
+                className="pixel-btn pixel-btn-green px-5 py-3 text-xs"
               >
                 Recarregar {maxHearts} Corações
               </button>
             </div>
           </div>
         ) : (
-          <div className="relative">
-            {/* Floating +XP Popup on Hit */}
-            {xpPop && (
-              <div
-                key={xpPop.id}
-                className="pointer-events-none absolute -top-5 right-4 z-30 flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wider px-3 py-1 bg-[#16A34A] text-[#0A0A0A] animate-float-xp"
-                aria-live="polite"
-              >
-                <span>{xpPop.label}</span>
-                {xpPop.combo >= 2 && <span>×{xpPop.combo}</span>}
-              </div>
+          <div
+            key={`${exercise.id}-${currentIdx}`}
+            className="rpg-board p-5 sm:p-7 animate-pop-in"
+          >
+            {exercise.type === 'multiple_choice' && (
+              <MultipleChoice
+                exercise={exercise}
+                selectedOption={selectedOption}
+                onSelect={setSelectedOption}
+                isChecked={status !== 'idle'}
+                speechRate={speechRate}
+              />
             )}
 
-            <div
-              key={`${exercise.id}-${currentIdx}`}
-              className={`tm-frame p-5 sm:p-8 transition-colors duration-150 animate-pop-in ${
-                status === 'correct'
-                  ? '!border-[#16A34A]'
-                  : status === 'incorrect'
-                  ? '!border-[#EF4960] animate-shake'
-                  : ''
-              }`}
-            >
-              {exercise.type === 'multiple_choice' && (
-                <MultipleChoice
-                  exercise={exercise}
-                  selectedOption={selectedOption}
-                  onSelect={setSelectedOption}
-                  isChecked={status !== 'idle'}
-                  speechRate={speechRate}
-                  soundEnabled={soundEnabled}
-                />
-              )}
+            {exercise.type === 'fill_blank' && (
+              <FillBlank
+                exercise={exercise}
+                value={blankValue}
+                onChange={setBlankValue}
+                isChecked={status !== 'idle'}
+                isCorrect={status === 'correct'}
+                onSubmitEnter={handleCheck}
+              />
+            )}
 
-              {exercise.type === 'fill_blank' && (
-                <FillBlank
-                  exercise={exercise}
-                  value={blankValue}
-                  onChange={setBlankValue}
-                  isChecked={status !== 'idle'}
-                  isCorrect={status === 'correct'}
-                  onSubmitEnter={handleCheck}
-                />
-              )}
+            {exercise.type === 'word_bank' && (
+              <WordBank
+                exercise={exercise}
+                selectedTokens={wordTokens}
+                onChangeTokens={setWordTokens}
+                isChecked={status !== 'idle'}
+                isCorrect={status === 'correct'}
+                soundEnabled={soundEnabled}
+              />
+            )}
 
-              {exercise.type === 'word_bank' && (
-                <WordBank
-                  exercise={exercise}
-                  selectedTokens={wordTokens}
-                  onChangeTokens={setWordTokens}
-                  isChecked={status !== 'idle'}
-                  isCorrect={status === 'correct'}
-                  soundEnabled={soundEnabled}
-                />
-              )}
-
-              {exercise.type === 'match_pairs' && (
-                <MatchPairs
-                  exercise={exercise}
-                  onComplete={handleMatchComplete}
-                  onPairMistake={handlePairMistake}
-                  soundEnabled={soundEnabled}
-                  speechRate={speechRate}
-                />
-              )}
-            </div>
+            {exercise.type === 'match_pairs' && (
+              <MatchPairs
+                exercise={exercise}
+                onComplete={handleMatchComplete}
+                onPairMistake={handlePairMistake}
+                soundEnabled={soundEnabled}
+                speechRate={speechRate}
+              />
+            )}
           </div>
         )}
       </div>
 
-      {/* Bottom Action & Immediate Feedback Dock */}
+      {/* Bottom 16-Bit Action & Feedback Banner */}
       {!outOfHearts && (
         <div
-          className={`sticky bottom-[56px] lg:bottom-0 z-20 border-t transition-colors ${
+          className={`sticky bottom-16 lg:bottom-0 z-20 border-t-[4px] border-[#120804] transition-colors ${
             status === 'correct'
-              ? 'border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D1E13] animate-slide-up'
+              ? 'bg-[#0e401d] shadow-[inset_0_3px_0_0_#4dbf42] animate-slide-up'
               : status === 'incorrect'
-              ? 'border-[#EF4960] bg-[#FEE2E2] dark:bg-[#220A0F] animate-slide-up'
-              : 'border-rule bg-[var(--tm-bg)]'
+              ? 'bg-[#4a0e1a] shadow-[inset_0_3px_0_0_#f25252] animate-slide-up'
+              : 'rpg-guild-bar border-b-0'
           }`}
         >
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+          <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">
             {status === 'idle' ? (
               <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="tm-btn-ghost px-4 py-2.5 text-xs"
+                  className="pixel-btn pixel-btn-slate px-4 py-2.5 text-xs"
                 >
                   Pular
                 </button>
 
                 {exercise.type === 'match_pairs' ? (
-                  <p className="font-mono text-[11px] uppercase tracking-wider tm-muted">
+                  <p className="font-study text-xs sm:text-sm text-[#fff4d4]">
                     Associe todos os pares acima para avançar
                   </p>
                 ) : (
@@ -573,25 +438,21 @@ export default function LessonPractice({
                     type="button"
                     disabled={!canCheck}
                     onClick={handleCheck}
-                    className="tm-btn-solid px-7 py-3 text-xs sm:text-sm"
+                    className={`pixel-btn px-7 py-3 text-xs sm:text-sm ${track.accent.btnClass}`}
                   >
-                    <span className="tm-cursor" aria-hidden="true">
-                      ▶
-                    </span>
-                    <span>Verificar</span>
-                    <span aria-hidden="true">→</span>
+                    VERIFICAR
                   </button>
                 )}
               </div>
             ) : status === 'correct' ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-[#16A34A] text-[#0A0A0A] flex items-center justify-center shrink-0">
-                    <TmCheck size={18} />
+                  <div className="w-10 h-10 bg-[#196b2b] border-2 border-[#050918] shadow-[inset_2px_2px_0_0_#79de64] text-[#e7ffe4] flex items-center justify-center shrink-0">
+                    <PixelCheck size={22} />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#14532D] dark:text-[#86EFAC]">
+                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#9bf06b] pixel-shadow-sm">
                         {praiseText}
                       </h4>
                       {exercise.audioText && (
@@ -602,14 +463,14 @@ export default function LessonPractice({
                               rate: speechRate,
                             })
                           }
-                          className="tm-btn px-2.5 py-1 text-[10px]"
+                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
                         >
-                          <TmSpeaker size={12} />
+                          <PixelSpeaker size={14} />
                           <span>Ouvir</span>
                         </button>
                       )}
                     </div>
-                    <p className="font-study text-sm text-[#14532D] dark:text-[#DCFCE7] leading-relaxed">
+                    <p className="font-study text-xs sm:text-sm text-[#e7ffe4] leading-relaxed">
                       {exercise.explanation}
                     </p>
                   </div>
@@ -618,25 +479,22 @@ export default function LessonPractice({
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="tm-btn-emerald px-7 py-3 text-xs sm:text-sm shrink-0"
+                  className="pixel-btn pixel-btn-green px-7 py-3 text-xs sm:text-sm shrink-0"
                 >
-                  <span>▶ Continuar</span>
-                  <span aria-hidden="true">→</span>
+                  CONTINUAR
                 </button>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-[#B11226] text-[#F2F2EC] flex items-center justify-center shrink-0">
-                    <TmClose size={16} />
+                  <div className="w-10 h-10 bg-[#851828] border-2 border-[#050918] shadow-[inset_2px_2px_0_0_#ff8585] text-[#ffe2e2] flex items-center justify-center shrink-0">
+                    <PixelClose size={20} />
                   </div>
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-mono text-xs sm:text-sm font-bold text-[#7F1D1D] dark:text-[#FCA5A5]">
-                        Resposta esperada:{' '}
-                        <span className="px-2 py-0.5 bg-[#0A0A0A] text-[#F2F2EC] border border-[#5A5A56]">
-                          {correctDisplay}
-                        </span>
+                      <h4 className="font-pixelUi text-xs sm:text-sm text-[#ffb5b5] pixel-shadow-sm">
+                        Resposta correta:{' '}
+                        <span className="text-[#ffe04d]">{correctDisplay}</span>
                       </h4>
                       {exercise.audioText && (
                         <button
@@ -646,14 +504,14 @@ export default function LessonPractice({
                               rate: speechRate,
                             })
                           }
-                          className="tm-btn px-2.5 py-1 text-[10px]"
+                          className="pixel-btn pixel-btn-blue px-2.5 py-1 text-[10px]"
                         >
-                          <TmSpeaker size={12} />
+                          <PixelSpeaker size={14} />
                           <span>Ouvir</span>
                         </button>
                       )}
                     </div>
-                    <p className="font-study text-sm text-[#7F1D1D] dark:text-[#FEE2E2] leading-relaxed">
+                    <p className="font-study text-xs sm:text-sm text-[#ffe6e6] leading-relaxed">
                       {exercise.explanation}
                     </p>
                   </div>
@@ -669,18 +527,18 @@ export default function LessonPractice({
                         correctAnswer: correctDisplay,
                       })
                     }
-                    className="tm-btn-solid px-4 py-2.5 text-xs"
+                    className="pixel-btn pixel-btn-gold px-4 py-2.5 text-[11px]"
                   >
-                    <span>▶ Explicar erro com Tutor IA ↗</span>
+                    <PixelGuideNPC size={18} />
+                    <span>Explique meu erro com IA</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleContinue}
-                    className="tm-btn-crimson px-7 py-2.5 text-xs sm:text-sm ml-auto"
+                    className="pixel-btn pixel-btn-red px-7 py-2.5 text-xs sm:text-sm ml-auto"
                   >
-                    <span>Continuar</span>
-                    <span aria-hidden="true">→</span>
+                    CONTINUAR
                   </button>
                 </div>
               </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import LessonGuide from './LessonGuide';
 import LessonPractice from './LessonPractice';
 import LessonComplete from './LessonComplete';
-import { playComplete, playLevelUp } from '../utils/soundEffects';
+import { playComplete } from '../utils/soundEffects';
 
 export default function LessonView({
   track,
@@ -28,6 +28,7 @@ export default function LessonView({
   const [stage, setStage] = useState(initialStage); // 'guide' | 'practice' | 'complete'
   const [completionResult, setCompletionResult] = useState(null);
 
+  // Sync stage when unit or initialStage changes
   useEffect(() => {
     setStage(initialStage);
     setCompletionResult(null);
@@ -45,25 +46,15 @@ export default function LessonView({
       ? track.units[currentIndex + 1]
       : null;
 
-  const handleCompletePractice = ({
-    accuracy,
-    rightCount,
-    totalUnique,
-    maxCombo = 0,
-  }) => {
+  const handleCompletePractice = ({ accuracy, rightCount, totalUnique }) => {
+    playComplete(soundEnabled);
     const savedResult = onRecordUnitComplete({
       trackId: track.id,
       unit,
       accuracy,
       rightCount,
       totalUnique,
-      maxCombo,
     });
-    if (savedResult?.leveledUp) {
-      playLevelUp(soundEnabled);
-    } else {
-      playComplete(soundEnabled);
-    }
     setCompletionResult(savedResult);
     setStage('complete');
   };
@@ -74,7 +65,6 @@ export default function LessonView({
         track={track}
         unit={unit}
         speechRate={speechRate}
-        soundEnabled={soundEnabled}
         onBack={onExitToPath}
         onStartPractice={() => setStage('practice')}
         onRequestMoreExamples={onRequestMoreExamples}
@@ -91,7 +81,6 @@ export default function LessonView({
         result={completionResult}
         streakCount={streakCount}
         nextUnit={nextUnit}
-        soundEnabled={soundEnabled}
         onGoToPath={onExitToPath}
         onGoToNextUnit={(next) => onSelectNextUnit(next)}
         onRetryLesson={() => {

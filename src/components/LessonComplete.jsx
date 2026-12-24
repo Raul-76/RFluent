@@ -1,7 +1,13 @@
 import React from 'react';
-import { BADGE_MAP } from '../utils/gameProgress';
-import { playClick } from '../utils/soundEffects';
-import { TmReplay, TmBossEmblem } from './TextmodeIcons';
+import {
+  PixelChest,
+  PixelStar,
+  PixelXpStar,
+  PixelTorch,
+  PixelGuideNPC,
+  PixelArrowRight,
+  PixelReplay,
+} from './PixelIcons';
 
 export default function LessonComplete({
   track,
@@ -9,270 +15,131 @@ export default function LessonComplete({
   result,
   streakCount,
   nextUnit,
-  soundEnabled = true,
   onGoToPath,
   onGoToNextUnit,
   onRetryLesson,
   onOpenPracticeSentence,
 }) {
-  const {
-    accuracy,
-    stars,
-    rank = 'B',
-    baseXp = 0,
-    accuracyBonus = 0,
-    comboBonus = 0,
-    xpEarned = 0,
-    maxCombo = 0,
-    isBoss = false,
-    previousLevel,
-    nextLevel,
-    leveledUp = false,
-    newlyUnlockedBadges = [],
-  } = result;
+  const { accuracy, stars, xpEarned } = result;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-8 pb-28 lg:pb-16 animate-pop-in space-y-6">
-      {/* Special LEVEL UP! Celebration Banner */}
-      {leveledUp && nextLevel && (
-        <div className="border border-[#EF4960] bg-[#B11226] text-[#F2F2EC] p-5 sm:p-6 animate-level-flash">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
-                ▲ LEVEL UP // NOVA PATENTE ATINGIDA
-              </p>
-              <h2 className="font-mono text-3xl sm:text-4xl font-bold tracking-tight">
-                LV {previousLevel?.levelFormatted} → LV {nextLevel.levelFormatted}
-              </h2>
-            </div>
-            <div className="sm:text-right font-mono">
-              <span className="inline-block px-3 py-1 bg-[#0A0A0A] text-[#F2F2EC] text-xs font-bold uppercase tracking-[0.14em]">
-                {nextLevel.title}
-              </span>
-              <p className="text-[10px] uppercase tracking-wider opacity-85 mt-1">
-                {nextLevel.currentLevelXp}/{nextLevel.nextLevelXp} XP
-              </p>
-            </div>
+    <div className="max-w-xl mx-auto px-3 sm:px-6 pt-8 pb-28 lg:pb-12 animate-pop-in">
+      <div className="rpg-board p-6 sm:p-8 text-center space-y-6">
+        {/* Opened Treasure Chest Pedestal + 3 Pixel Stars */}
+        <div className="flex flex-col items-center">
+          <div className="w-24 h-24 rpg-pedestal rpg-pedestal-active flex items-center justify-center animate-pixel-bob">
+            <PixelChest size={64} state="opened" />
+          </div>
+
+          <div className="mt-4 flex items-center justify-center gap-2 bg-[#1e1008] dark:bg-[#070d29] border-2 border-[#0a0504] px-4 py-2">
+            {[1, 2, 3].map((n) => (
+              <PixelStar key={n} size={28} filled={n <= stars} />
+            ))}
           </div>
         </div>
-      )}
 
-      {/* Monumental Post-Stage Victory Header */}
-      <div className="tm-band-inverted p-8 sm:p-10 text-center space-y-5">
-        <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] opacity-80">
-          {isBoss && <TmBossEmblem size={13} className="text-[#B11226]" />}
-          <span>
-            {isBoss ? 'BOSS DEFEATED' : 'STAGE CLEAR'} // {track.shortName} ·{' '}
-            {unit.cefr || unit.level}
+        <div className="space-y-2">
+          <span className="pixel-badge px-3 py-1 text-[11px] bg-[#196b2b] text-[#e7ffe4]">
+            {track.shortName} • {unit.cefr || unit.level} • Baú Aberto!
           </span>
-        </div>
-
-        {/* Monumental RANK S / A / B / C Showcase */}
-        <div className="flex flex-col items-center space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">
-            CLASSIFICAÇÃO DA MISSÃO
-          </p>
-          <div className="inline-flex items-baseline gap-3">
-            <span className="font-mono text-2xl font-bold uppercase tracking-[0.14em] opacity-75">
-              RANK
-            </span>
-            <span
-              className={`font-mono text-7xl sm:text-8xl font-bold leading-none tracking-tighter ${
-                rank === 'S' ? 'text-[#B11226]' : ''
-              }`}
-            >
-              {rank}
-            </span>
-          </div>
-        </div>
-
-        {/* Mastery Diamonds */}
-        <div
-          className="font-mono text-2xl tracking-[0.35em]"
-          aria-label={`Domínio ${stars} de 3`}
-        >
-          {[1, 2, 3].map((n) => (
-            <span
-              key={n}
-              className={n <= stars ? 'text-[#B11226]' : 'opacity-25'}
-            >
-              ◆
-            </span>
-          ))}
-        </div>
-
-        <div className="space-y-1">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
-            {rank === 'S'
-              ? 'Execução Perfeita!'
-              : rank === 'A'
-              ? 'Missão Dominada!'
-              : rank === 'B'
-              ? 'Fase Concluída!'
-              : 'Treino Registrado!'}
+          <h2 className="font-pixel text-sm sm:text-base rpg-title leading-relaxed">
+            {accuracy >= 90
+              ? 'DESEMPENHO LENDÁRIO!'
+              : accuracy >= 70
+              ? 'MISSÃO CONCLUÍDA!'
+              : 'TESOURO CONQUISTADO!'}
           </h2>
-          <p className="font-study text-sm opacity-80">
-            <strong>{unit.title}</strong> salvo no seu histórico.
+          <p className="font-study text-sm rpg-muted">
+            Você completou <strong className="rpg-text">{unit.title}</strong> e
+            salvou seu progresso no inventário!
           </p>
         </div>
-      </div>
 
-      {/* Rewards Ledger & Level XP Progress */}
-      <div className="tm-frame p-6 space-y-6">
-        {/* 4-Cell Post-Mission Stats Matrix */}
-        <div className="tm-matrix-subtle grid-cols-2 sm:grid-cols-4 text-center">
-          <div className="tm-cell p-4 space-y-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
-              XP TOTAL
-            </p>
-            <p className="font-mono text-2xl font-bold tm-crimson tabular-nums">
+        {/* RPG Reward Attribute Plates */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] rpg-soft">
+              <PixelXpStar size={16} />
+              <span>XP</span>
+            </div>
+            <p className="font-pixel text-sm text-[#a35b00] dark:text-[#ffc421]">
               +{xpEarned}
             </p>
           </div>
 
-          <div className="tm-cell p-4 space-y-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
-              PRECISÃO
-            </p>
-            <p className="font-mono text-2xl font-bold text-[#15803D] dark:text-[#22C55E] tabular-nums">
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <p className="font-pixelUi text-[10px] rpg-soft">PRECISÃO</p>
+            <p className="font-pixel text-sm text-[#196b2b] dark:text-[#4dbf42]">
               {accuracy}%
             </p>
           </div>
 
-          <div className="tm-cell p-4 space-y-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
-              MAX COMBO
-            </p>
-            <p className="font-mono text-2xl font-bold tm-ink tabular-nums">
-              ×{maxCombo}
-            </p>
-          </div>
-
-          <div className="tm-cell p-4 space-y-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] tm-muted">
-              SEQUÊNCIA
-            </p>
-            <p className="font-mono text-2xl font-bold tm-ink tabular-nums">
-              {streakCount}D
+          <div className="rpg-inset p-3.5 space-y-1.5">
+            <div className="flex items-center justify-center gap-1 font-pixelUi text-[10px] rpg-soft">
+              <PixelTorch size={15} lit />
+              <span>OFENSIVA</span>
+            </div>
+            <p className="font-pixel text-sm text-[#b54708] dark:text-[#ff9f43]">
+              {streakCount}d
             </p>
           </div>
         </div>
 
-        {/* XP Breakdown Line + Player Level Progress Bar */}
-        {nextLevel && (
-          <div className="tm-subpanel p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
-              <span className="font-bold tm-ink">
-                LV {nextLevel.levelFormatted} // {nextLevel.title}
-              </span>
-              <span className="tm-muted tabular-nums">
-                BASE +{baseXp}
-                {accuracyBonus > 0 ? ` · PRECISÃO +${accuracyBonus}` : ''}
-                {comboBonus > 0 ? ` · COMBO +${comboBonus}` : ''}
-              </span>
+        {/* NPC Guia Sentence Challenge */}
+        <div className="rpg-wood-plate p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 border-2 border-[#ffc421] bg-[#18275c] flex items-center justify-center shrink-0">
+              <PixelGuideNPC size={40} />
             </div>
-            <div className="h-2 w-full bg-[var(--tm-rule-subtle)] overflow-hidden">
-              <div
-                className="h-full bg-[#EF4960] transition-all duration-500"
-                style={{ width: `${Math.max(nextLevel.pct, 6)}%` }}
-              />
+            <div>
+              <p className="font-pixelUi text-xs text-[#ffe04d]">
+                Desafio Bônus do NPC Guia
+              </p>
+              <p className="font-study text-xs sm:text-sm text-[#fff4d4]">
+                Escreva uma frase própria usando "{unit.title}"!
+              </p>
             </div>
-            <div className="flex items-center justify-between font-mono text-[10px] tm-soft tabular-nums">
-              <span>
-                {nextLevel.currentLevelXp}/{nextLevel.nextLevelXp} XP
-              </span>
-              <span>
-                FALTAM {nextLevel.xpToNext} XP PARA LV {nextLevel.level + 1}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Newly Unlocked Badges */}
-        {newlyUnlockedBadges.length > 0 && (
-          <div className="border border-rule-strong p-4 space-y-2.5 animate-pop-in">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] tm-crimson">
-              ★ NOVO SELO DESBLOQUEADO
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {newlyUnlockedBadges.map((id) => {
-                const badge = BADGE_MAP[id];
-                if (!badge) return null;
-                return (
-                  <span
-                    key={id}
-                    className="px-3 py-1 bg-[var(--tm-inv-bg)] text-[var(--tm-inv-ink)] font-mono text-xs font-bold uppercase tracking-wider"
-                  >
-                    ✓ {badge.name}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* AI Writing Transfer Prompt */}
-        <div className="tm-callout p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] tm-ink">
-              DESAFIO BÔNUS // TUTOR IA
-            </p>
-            <p className="font-study text-xs sm:text-sm tm-muted mt-0.5">
-              Escreva uma frase própria usando &quot;{unit.title}&quot; para fixar o conteúdo.
-            </p>
           </div>
           <button
             type="button"
-            onClick={() => {
-              playClick(soundEnabled);
-              onOpenPracticeSentence();
-            }}
-            className="tm-btn px-3.5 py-2 text-xs shrink-0"
+            onClick={onOpenPracticeSentence}
+            className="pixel-btn pixel-btn-gold px-3.5 py-2 text-[11px] shrink-0"
           >
-            Testar frase ↗
+            Praticar frase
           </button>
         </div>
 
-        {/* Next Mission / Replay / Directory */}
-        <div className="space-y-2.5">
-          {nextUnit && (
+        {/* Primary Actions */}
+        <div className="space-y-2.5 pt-1">
+          {nextUnit ? (
             <button
               type="button"
               onClick={() => onGoToNextUnit(nextUnit)}
-              className="w-full tm-btn-solid py-3.5 px-5 text-xs justify-between"
+              className={`w-full pixel-btn py-3.5 px-5 text-xs ${track.accent.btnClass}`}
             >
-              <span className="truncate inline-flex items-center gap-2">
-                <span className="tm-cursor" aria-hidden="true">
-                  ▶
-                </span>
-                <span>
-                  Próxima Fase: [{String(nextUnit.unitNumber).padStart(2, '0')}]{' '}
-                  {nextUnit.title}
-                </span>
+              <span>
+                Próxima: #{nextUnit.unitNumber} ({nextUnit.title})
               </span>
-              <span aria-hidden="true">→</span>
+              <PixelArrowRight size={15} />
             </button>
-          )}
+          ) : null}
 
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => {
-                playClick(soundEnabled);
-                onRetryLesson();
-              }}
-              className="tm-btn-ghost py-2.5 px-4 text-xs"
+              onClick={onRetryLesson}
+              className="pixel-btn pixel-btn-wood py-2.5 px-4 text-xs"
             >
-              <TmReplay size={13} />
+              <PixelReplay size={15} />
               <span>Refazer</span>
             </button>
 
             <button
               type="button"
               onClick={onGoToPath}
-              className="tm-btn py-2.5 px-4 text-xs"
+              className="pixel-btn pixel-btn-gold py-2.5 px-4 text-xs"
             >
-              Mapa de Fases
+              Voltar ao Mapa
             </button>
           </div>
         </div>
