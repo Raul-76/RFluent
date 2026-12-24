@@ -17,7 +17,7 @@ import {
   RFluentLogo,
 } from './PixelIcons';
 
-function TrackTabIcon({ icon, size = 20 }) {
+function TrackTabIcon({ icon, size = 18 }) {
   if (icon === 'scroll') return <PixelScroll size={size} />;
   if (icon === 'potion') return <PixelPotion size={size} />;
   return <PixelSpellbook size={size} />;
@@ -39,34 +39,41 @@ export default function TopBar({
   soundEnabled,
   onToggleSound,
   onOpenSettings,
+  onOpenAiTutor,
 }) {
   const studiedToday = streak?.lastStudyDate === getTodayISO();
 
   return (
-    <header className="sticky top-2.5 sm:top-3.5 z-40 px-3 sm:px-6 pointer-events-none">
-      <div className="max-w-6xl mx-auto studio-nav px-3 sm:px-4 py-2 flex items-center justify-between gap-2.5 pointer-events-auto">
-        {/* Left: Official RFluent Pixel Logo (playful micro-hop on hover) */}
-        <button
-          type="button"
-          onClick={onLogoClick}
-          className="shrink-0 flex items-center cursor-pointer transition-transform duration-100 hover:-translate-y-0.5 active:translate-y-0"
-          title="RFluent — Voltar ao Mapa"
-        >
-          <span className="sm:hidden flex items-center">
-            <PixelRFEmblem size={38} />
-          </span>
-          <span className="hidden sm:flex lg:hidden items-center">
-            <RFluentLogo size="xs" />
-          </span>
-          <span className="hidden lg:flex items-center">
-            <RFluentLogo size="sm" />
-          </span>
-        </button>
+    <header className="sticky top-0 z-40 h-[60px] w-full tm-topbar">
+      <div className="max-w-7xl mx-auto h-full flex items-stretch justify-between">
+        {/* Left: Official RFluent Pixel Logo + Technical Version Tag */}
+        <div className="flex items-stretch border-r border-rule-subtle shrink-0">
+          <button
+            type="button"
+            onClick={onLogoClick}
+            className="px-3 sm:px-4 flex items-center gap-2.5 cursor-pointer hover:bg-[var(--rf-card-hover)] transition-colors duration-120"
+            title="RFluent — Voltar ao Mapa"
+          >
+            <span className="sm:hidden flex items-center">
+              <PixelRFEmblem size={36} />
+            </span>
+            <span className="hidden sm:flex lg:hidden items-center">
+              <RFluentLogo size="xs" />
+            </span>
+            <span className="hidden lg:flex items-center">
+              <RFluentLogo size="sm" />
+            </span>
+            <span className="hidden xl:inline-flex items-center gap-1.5 pl-2 border-l border-rule-subtle font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ink-muted">
+              <span className="tm-live-dot" aria-hidden="true" />
+              <span>V2.0</span>
+            </span>
+          </button>
+        </div>
 
-        {/* Center (Desktop lg+): 3 Clean Track Pill Tabs */}
+        {/* Center (Desktop lg+): Full-Height 1px Track Cells with Binary Polarity Flip */}
         <nav
           aria-label="Trilhas de aprendizado"
-          className="hidden lg:flex items-center gap-1.5"
+          className="hidden lg:flex items-stretch flex-1 min-w-0"
         >
           {TRACKS.map((t) => {
             const isActive = t.id === track.id;
@@ -78,17 +85,20 @@ export default function TopBar({
                 key={t.id}
                 type="button"
                 onClick={() => onSelectTrack(t.id)}
-                className={`px-3 py-2 studio-nav-pill ${
-                  isActive ? 'studio-nav-pill-active' : ''
+                className={`px-3.5 xl:px-4 tm-nav-cell ${
+                  isActive ? 'tm-nav-cell-active' : ''
                 }`}
               >
-                <TrackTabIcon icon={t.icon} size={19} />
+                <span className="opacity-65 text-[10px] tabular-nums">
+                  0{t.slotNumber}
+                </span>
+                <TrackTabIcon icon={t.icon} size={17} />
                 <span className="whitespace-nowrap">{t.shortName}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded text-[10px] tabular-nums ${
+                  className={`px-1.5 py-0.5 text-[10px] tabular-nums border ${
                     isActive
-                      ? 'bg-[#FFC421] text-[#0F172E] dark:bg-[#0A0F29] dark:text-[#FFC421]'
-                      : 'bg-[#F2EBE0] dark:bg-[#0A0F29] ink-muted'
+                      ? 'border-current opacity-90'
+                      : 'border-rule-subtle ink-soft'
                   }`}
                 >
                   {done}/{t.units.length}
@@ -98,18 +108,18 @@ export default function TopBar({
           })}
         </nav>
 
-        {/* Mobile/Tablet Active Track Indicator */}
-        <div className="lg:hidden min-w-0 flex-1">
-          <p className="font-display text-sm font-extrabold ink-main truncate leading-tight">
-            {track.shortName}
+        {/* Mobile/Tablet Active Track Readout */}
+        <div className="lg:hidden min-w-0 flex-1 px-3 flex flex-col justify-center">
+          <p className="font-mono text-xs font-bold uppercase tracking-wider ink-main truncate leading-tight">
+            0{track.slotNumber} / {track.shortName}
           </p>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft truncate">
+          <p className="font-mono text-[10px] uppercase tracking-wider ink-muted truncate">
             {track.badge}
           </p>
         </div>
 
-        {/* Right: Crisp HUD Attribute Chips & Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Right: Technical Telemetry Strip + Flush Inverted CTA */}
+        <div className="flex items-stretch shrink-0">
           {/* Streak Torch */}
           <div
             title={
@@ -117,10 +127,10 @@ export default function TopBar({
                 ? `Ofensiva acesa! ${streak.count} dia(s) seguido(s).`
                 : 'Complete 1 missão hoje para acender sua tocha de ofensiva!'
             }
-            className="pixel-chip px-2 sm:px-2.5 py-1.5 bg-[#FFF7E6] dark:bg-[#0B1026] text-[#B45309] dark:text-[#FFAE42] tabular-nums"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 xl:px-3 border-l border-rule-subtle font-mono text-xs font-bold ink-main tabular-nums"
           >
             <PixelTorch
-              size={16}
+              size={15}
               lit={studiedToday || (streak?.count || 0) > 0}
             />
             <span>{streak?.count || 0}</span>
@@ -129,14 +139,14 @@ export default function TopBar({
           {/* XP Star */}
           <div
             title="Estrelas de XP acumuladas no RFluent"
-            className="pixel-chip px-2 sm:px-2.5 py-1.5 bg-[#FFF9DB] dark:bg-[#0B1026] text-[#9A5B00] dark:text-[#FFC421] tabular-nums"
+            className="flex items-center gap-1.5 px-2.5 xl:px-3 border-l border-rule-subtle font-mono text-xs font-bold text-[#B46900] dark:text-[#FFC421] tabular-nums"
           >
-            <PixelXpStar size={16} />
+            <PixelXpStar size={15} />
             <span>{xp}</span>
-            <span className="hidden xl:inline text-[10px] opacity-80">XP</span>
+            <span className="hidden xl:inline text-[10px] opacity-75">XP</span>
           </div>
 
-          {/* Ruby Hearts / Free Study Mode */}
+          {/* Hearts / Free Study Toggle */}
           <button
             type="button"
             onClick={onToggleHearts}
@@ -145,31 +155,27 @@ export default function TopBar({
                 ? 'Vidas ativadas (clique para ativar estudo livre ∞)'
                 : 'Modo estudo livre ∞ (clique para reativar vidas)'
             }
-            className={`pixel-chip px-2 sm:px-2.5 py-1.5 cursor-pointer transition-transform duration-75 hover:-translate-y-0.5 tabular-nums ${
-              heartsEnabled
-                ? 'bg-[#FFF0F1] dark:bg-[#0B1026] text-[#B91C1C] dark:text-[#FFB5B5]'
-                : 'bg-[#FFF9DB] dark:bg-[#1E2B61] text-[#9A5B00] dark:text-[#FFC421]'
-            }`}
+            className="flex items-center gap-1.5 px-2.5 xl:px-3 border-l border-rule-subtle font-mono text-xs font-bold ink-crimson hover:bg-[var(--rf-card-hover)] transition-colors duration-120 cursor-pointer tabular-nums"
           >
             {heartsEnabled ? (
               <>
-                <div className="hidden xl:flex items-center gap-0.5">
+                <div className="hidden 2xl:flex items-center gap-0.5">
                   {Array.from({ length: maxHearts }).map((_, i) => (
                     <PixelHeart
                       key={i}
-                      size={14}
+                      size={13}
                       variant={i < hearts ? 'full' : 'empty'}
                     />
                   ))}
                 </div>
-                <div className="flex xl:hidden items-center gap-1">
-                  <PixelHeart size={15} variant="full" />
+                <div className="flex 2xl:hidden items-center gap-1">
+                  <PixelHeart size={14} variant="full" />
                   <span>{hearts}</span>
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-1">
-                <PixelHeart size={15} variant="infinite" />
+              <div className="flex items-center gap-1 text-[#B46900] dark:text-[#FFC421]">
+                <PixelHeart size={14} variant="infinite" />
                 <span>∞</span>
               </div>
             )}
@@ -183,38 +189,35 @@ export default function TopBar({
             title={
               soundEnabled ? 'Efeitos 16-bit ligados' : 'Efeitos silenciados'
             }
-            className="hidden sm:flex items-center justify-center w-9 h-9 rounded-[10px] border-2 border-[#0F172E] dark:border-[#2D3F80] bg-[#F6F1E7] dark:bg-[#0B1026] hover:bg-[#FFF4CC] dark:hover:bg-[#1E2B61] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex w-11 tm-icon-cell"
           >
             {soundEnabled ? (
-              <PixelSpeaker
-                size={16}
-                className="text-[#167A34] dark:text-[#7EE39B]"
-              />
+              <PixelSpeaker size={15} />
             ) : (
-              <PixelSoundOff size={16} className="ink-soft" />
+              <PixelSoundOff size={15} className="opacity-55" />
             )}
           </button>
 
-          {/* Day / Night Theme Toggle */}
+          {/* Day (Bone Paper) / Night (Obsidian) Theme Toggle */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={
               theme === 'dark'
-                ? 'Mudar para Modo Dia (Studio Paper)'
-                : 'Mudar para Modo Noite (Nocturnal Cartridge)'
+                ? 'Mudar para Modo Claro (Bone Paper)'
+                : 'Mudar para Modo Escuro (Obsidian)'
             }
             title={
               theme === 'dark'
-                ? 'Modo Noite ativo — clique para Modo Dia'
-                : 'Modo Dia ativo — clique para Modo Noite'
+                ? 'Modo Escuro ativo — alternar para Claro (#F2F2EC)'
+                : 'Modo Claro ativo — alternar para Escuro (#0A0A0A)'
             }
-            className="flex items-center justify-center w-9 h-9 rounded-[10px] border-2 border-[#0F172E] dark:border-[#2D3F80] bg-[#0F172E] dark:bg-[#1E2B61] text-[#FFC421] hover:brightness-110 transition-all cursor-pointer"
+            className="w-11 tm-icon-cell"
           >
             {theme === 'dark' ? (
-              <PixelSun size={17} />
+              <PixelSun size={16} />
             ) : (
-              <PixelMoon size={17} />
+              <PixelMoon size={16} />
             )}
           </button>
 
@@ -224,10 +227,23 @@ export default function TopBar({
             onClick={onOpenSettings}
             aria-label="Configurações"
             title="Configurações & API Gemini"
-            className="hidden lg:flex items-center justify-center w-9 h-9 rounded-[10px] border-2 border-[#0F172E] dark:border-[#2D3F80] bg-[#F6F1E7] dark:bg-[#0B1026] ink-main hover:bg-[#FFC421] hover:text-[#0F172E] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex w-11 tm-icon-cell"
           >
-            <PixelGear size={16} />
+            <PixelGear size={15} />
           </button>
+
+          {/* Flush Far-Right Inverted Action Cell (Textmode signature rhythm) */}
+          {onOpenAiTutor && (
+            <button
+              type="button"
+              onClick={onOpenAiTutor}
+              className="hidden md:inline-flex items-center gap-2 px-4 bg-[var(--rf-invert-bg)] text-[var(--rf-invert-ink)] border-l border-rule-strong font-mono text-xs font-bold uppercase tracking-[0.1em] hover:bg-[#FFC421] hover:text-[#0A0A0A] transition-colors duration-120 cursor-pointer"
+              title="Abrir NPC Guia (Tutor IA)"
+            >
+              <span>Guia IA</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

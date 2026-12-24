@@ -19,16 +19,6 @@ export function getYesterdayISO() {
 }
 
 export function getInitialState() {
-  let prefersDark = false;
-  try {
-    prefersDark =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-  } catch {
-    prefersDark = false;
-  }
-
   return {
     activeTrack: 'grammar',
     xp: 0,
@@ -50,7 +40,7 @@ export function getInitialState() {
       phrasalVerbs: {},
     },
     settings: {
-      theme: prefersDark ? 'dark' : 'light',
+      theme: 'dark',
       soundEnabled: true,
       speechRate: 0.95,
       geminiApiKey: '',

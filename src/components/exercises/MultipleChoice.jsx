@@ -33,14 +33,14 @@ export default function MultipleChoice({
             {part}
             {i < parts.length - 1 && (
               <span
-                className={`inline-block mx-1.5 px-3 py-0.5 rounded-[8px] border-2 font-display font-extrabold ${
+                className={`inline-block mx-1.5 px-3 py-0.5 border font-mono font-bold ${
                   isChecked
                     ? selectedOption === exercise.answer
-                      ? 'bg-[#22A046] text-white border-[#0F172E]'
-                      : 'bg-[#E12D39] text-white border-[#0F172E]'
+                      ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
+                      : 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
                     : selectedOption
-                    ? 'bg-[#FFC421] text-[#0F172E] border-[#0F172E]'
-                    : 'bg-white dark:bg-[#0B1026] ink-soft border-dashed border-[#0F172E] dark:border-[#384F9E]'
+                    ? 'bg-[#FFC421] text-[#0A0A0A] border-[#FFC421]'
+                    : 'bg-transparent ink-soft border-dashed border-rule'
                 }`}
               >
                 {selectedOption || '______'}
@@ -55,8 +55,8 @@ export default function MultipleChoice({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#1C84D6] text-white">
-          Múltipla Escolha
+        <span className="tm-chip px-2.5 py-1 ink-muted">
+          [01] Múltipla Escolha
         </span>
         <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
           {exercise.prompt}
@@ -64,18 +64,18 @@ export default function MultipleChoice({
       </div>
 
       {exercise.sentence && (
-        <div className="studio-subcard p-4 sm:p-5 flex items-center gap-3.5">
+        <div className="tm-subpanel p-4 sm:p-5 flex items-center gap-3.5">
           {exercise.promptAudio && (
             <button
               type="button"
               onClick={() =>
                 speakEnglish(exercise.promptAudio, { rate: speechRate })
               }
-              className="btn-tactile btn-blue w-11 h-11 shrink-0"
+              className="tm-btn-solid w-11 h-11 shrink-0"
               title="Ouvir frase em inglês"
               aria-label="Ouvir frase em inglês"
             >
-              <PixelSpeaker size={19} />
+              <PixelSpeaker size={18} />
             </button>
           )}
           <p className="font-study text-base sm:text-lg font-bold ink-main leading-relaxed">
@@ -84,24 +84,24 @@ export default function MultipleChoice({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {exercise.options.map((option, idx) => {
           const isSelected = selectedOption === option;
           const isCorrectOption = option === exercise.answer;
 
-          let slotStyle = 'studio-slot ink-main';
+          let slotStyle = 'tm-slot';
           if (isChecked) {
             if (isCorrectOption) {
               slotStyle =
-                'studio-slot !border-[#12632A] !bg-[#E2F9E8] dark:!bg-[#10381F] !text-[#0E5924] dark:!text-[#8EF0AA]';
+                'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC]';
             } else if (isSelected && !isCorrectOption) {
               slotStyle =
-                'studio-slot !border-[#9B141E] !bg-[#FFE4E6] dark:!bg-[#3B0E18] !text-[#9B141E] dark:!text-[#FFB5B5] animate-shake';
+                'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake';
             } else {
-              slotStyle = 'studio-subcard ink-soft opacity-60';
+              slotStyle = 'tm-subpanel ink-soft opacity-50';
             }
           } else if (isSelected) {
-            slotStyle = 'studio-slot studio-slot-active ink-main';
+            slotStyle = 'tm-slot tm-slot-active';
           }
 
           return (
@@ -113,14 +113,14 @@ export default function MultipleChoice({
               className={`w-full text-left px-4 py-3.5 flex items-center gap-3 cursor-pointer disabled:cursor-default ${slotStyle}`}
             >
               <span
-                className={`w-8 h-8 studio-keycap ${
+                className={`w-7 h-7 tm-keycap ${
                   isSelected && !isChecked
-                    ? 'bg-[#FFC421] text-[#0F172E]'
+                    ? 'border-current'
                     : isChecked && isCorrectOption
-                    ? 'bg-[#22A046] text-white'
+                    ? 'bg-[#16A34A] text-[#0A0A0A] border-[#16A34A]'
                     : isChecked && isSelected && !isCorrectOption
-                    ? 'bg-[#E12D39] text-white'
-                    : 'bg-[#F6F1E7] dark:bg-[#0B1026] ink-main'
+                    ? 'bg-[#B11226] text-[#F2F2EC] border-[#EF4960]'
+                    : 'bg-[var(--rf-card-sub)] ink-main'
                 }`}
               >
                 {idx + 1}

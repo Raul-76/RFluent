@@ -39,6 +39,10 @@ export default function App() {
   useEffect(() => {
     const isDark = appState.settings.theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#0A0A0A' : '#F2F2EC');
+    }
   }, [appState.settings.theme]);
 
   const activeTrack = TRACKS_MAP[appState.activeTrack] || TRACKS[0];
@@ -257,8 +261,17 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-studio-canvas flex flex-col">
-      {/* Mobile Bottom Floating Dock */}
+    <div className="min-h-screen bg-textmode-canvas tm-ambient-stage flex flex-col">
+      {/* Subtle Ambient Lava-Field Glow Layer (disabled under prefers-reduced-motion) */}
+      <div className="tm-ambient-glow" aria-hidden="true">
+        <div className="tm-glow-orb tm-glow-orb-crimson -top-32 right-[-6rem] w-[420px] h-[420px]" />
+        <div
+          className="tm-glow-orb tm-glow-orb-indigo bottom-10 left-[-8rem] w-[460px] h-[460px]"
+          style={{ animationDelay: '-10s' }}
+        />
+      </div>
+
+      {/* Mobile Flat 1px Bottom Rail */}
       <Sidebar
         activeTrack={activeTrack.id}
         onSelectTrack={handleSelectTrack}
@@ -267,7 +280,7 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {/* Floating Editorial Studio Navbar */}
+      {/* Fixed 60px Architectural Header Rail */}
       <TopBar
         track={activeTrack}
         progress={appState.progress}
@@ -292,9 +305,10 @@ export default function App() {
           })
         }
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenAiTutor={() => openAiTutor('chat')}
       />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {activeLesson ? (
           <LessonView
             track={activeTrack}
@@ -336,53 +350,99 @@ export default function App() {
         )}
       </main>
 
-      {/* Clean Editorial Studio Footer */}
+      {/* Architectural Ledger Footer (1px Grid + Dashed Column Headings) */}
       {!activeLesson && (
-        <footer className="max-w-6xl w-full mx-auto px-3 sm:px-6 pb-24 lg:pb-12 pt-4">
-          <div className="studio-card px-5 sm:px-7 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <RFluentLogo size="sm" />
-              <div className="text-center sm:text-left">
-                <p className="eyebrow-tag ink-main">
-                  <span className="inline-block w-2 h-2 bg-[#FFC421] border border-[#0F172E]" />
-                  <span>RFluent • Inglês Gamificado CEFR A1–B2</span>
-                </p>
-                <p className="font-study text-xs ink-muted mt-1">
-                  Baseado em Oxford 3000™ / 5000™, Cambridge EVP & PHaVE List.
-                </p>
+        <footer className="relative z-10 mt-6 border-t border-rule bg-[var(--rf-canvas)] pb-20 lg:pb-0">
+          <div className="max-w-6xl mx-auto px-3 sm:px-6 py-10">
+            <div className="tm-matrix grid-cols-1 md:grid-cols-12">
+              {/* Brand Ledger Cell */}
+              <div className="md:col-span-5 tm-matrix-cell p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <RFluentLogo size="sm" />
+                  <p className="font-study text-xs sm:text-sm ink-muted leading-relaxed max-w-sm">
+                    Plataforma interativa de inglês CEFR A1–B2 com console 16-bit, pronúncia nativa en-US e Tutor IA contextual.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
+                  <span className="tm-live-dot" aria-hidden="true" />
+                  <span>
+                    {hasApiKey
+                      ? 'GEMINI API CONECTADA • SAVE LOCAL'
+                      : 'MODO LOCAL ATIVO • ZERO CADASTRO'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Tracks Ledger Cell */}
+              <div className="md:col-span-3 tm-matrix-cell p-5 sm:p-6">
+                <h4 className="tm-dashed-heading">Trilhas CEFR</h4>
+                <ul className="space-y-1">
+                  {TRACKS.map((t) => (
+                    <li key={t.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTrack(t.id)}
+                        className="w-full py-1.5 px-2 -mx-2 flex items-center justify-between font-mono text-xs uppercase tracking-wider ink-body hover:bg-[var(--rf-invert-bg)] hover:text-[var(--rf-invert-ink)] transition-colors duration-120 cursor-pointer"
+                      >
+                        <span>
+                          0{t.slotNumber} / {t.shortName}
+                        </span>
+                        <span aria-hidden="true">↗</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Sources & System Cell */}
+              <div className="md:col-span-4 tm-matrix-cell p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div>
+                  <h4 className="tm-dashed-heading">Fontes & Sistema</h4>
+                  <p className="font-study text-xs ink-muted leading-relaxed">
+                    Baseado em Oxford 3000™ / 5000™, Cambridge English Vocabulary Profile (EVP) e PHaVE List.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSettingsOpen(true)}
+                    className="tm-btn px-3.5 py-2 text-[11px]"
+                  >
+                    <span>Configurar API / Save</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="btn-tactile btn-paper px-4 py-2.5 text-xs shrink-0"
-            >
-              Configurar API / Save
-            </button>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] ink-soft">
+              <span>RFLUENT // 16-BIT ENGLISH LEARNING SYSTEM</span>
+              <span>CEFR A1 — A2 — B1 — B2</span>
+            </div>
           </div>
         </footer>
       )}
 
-      {/* Floating Tactile NPC Guia Companion Button (Never Overlaps Content) */}
+      {/* Floating Sharp Textmode NPC Guia Button (visible in practice or quick access) */}
       {!aiOpen && (
         <button
           type="button"
           onClick={() => openAiTutor('chat')}
           aria-label="Falar com o NPC Guia (Tutor de IA)"
           title="Falar com o NPC Guia (Tutor de IA)"
-          className={`fixed right-4 sm:right-6 z-30 btn-tactile btn-gold px-3.5 py-2.5 text-xs ${
+          className={`fixed right-4 sm:right-6 z-30 tm-btn-solid px-3 py-2 text-xs ${
             liveLessonMeta.stage === 'practice'
-              ? 'bottom-40 lg:bottom-24'
+              ? 'bottom-36 lg:bottom-24'
               : 'bottom-20 lg:bottom-6'
           }`}
         >
-          <span className="w-7 h-7 rounded-[6px] border-2 border-[#0F172E] bg-[#18275c] flex items-center justify-center overflow-hidden">
-            <PixelGuideNPC size={26} />
+          <span className="w-6 h-6 border border-current bg-[#141D47] flex items-center justify-center overflow-hidden">
+            <PixelGuideNPC size={24} />
           </span>
           <span className="hidden sm:inline">NPC Guia</span>
           <span
-            className={`w-2 h-2 border border-[#0F172E] ${
-              hasApiKey ? 'bg-[#22A046]' : 'bg-white'
+            className={`w-1.5 h-1.5 ${
+              hasApiKey ? 'bg-[#22C55E]' : 'bg-[#EF4960]'
             }`}
           />
         </button>

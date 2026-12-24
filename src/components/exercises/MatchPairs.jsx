@@ -130,22 +130,22 @@ export default function MatchPairs({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2">
-          <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#22A046] text-white">
-            Associar Pares
+          <span className="tm-chip px-2.5 py-1 ink-muted">
+            [04] Associar Pares
           </span>
           <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
             {exercise.prompt}
           </h3>
         </div>
-        <span className="pixel-chip px-3 py-1.5 bg-[#FFF9DB] dark:bg-[#0B1026] text-[#9A5B00] dark:text-[#FFC421] shrink-0 tabular-nums">
+        <span className="tm-chip px-3 py-1.5 text-[#B46900] dark:text-[#FFC421] shrink-0 tabular-nums">
           {matchedLefts.length}/{exercise.pairs.length}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
         {/* Left Column */}
-        <div className="space-y-2.5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft px-1">
+        <div className="space-y-2">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
             Inglês / Termo
           </p>
           {leftItems.map((left) => {
@@ -161,17 +161,17 @@ export default function MatchPairs({
                 onClick={() => handleSelectLeft(left)}
                 className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
                   isMatched
-                    ? 'studio-subcard !border-[#22A046] !bg-[#E2F9E8] dark:!bg-[#10381F] text-[#12632A] dark:text-[#8EF0AA] opacity-85'
+                    ? 'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC] opacity-80'
                     : isWrong
-                    ? 'studio-slot !border-[#E12D39] !bg-[#FFE4E6] dark:!bg-[#3B0E18] text-[#9B141E] dark:text-[#FFB5B5] animate-shake'
+                    ? 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake'
                     : isSelected
-                    ? 'studio-slot studio-slot-active ink-main'
-                    : 'studio-slot ink-main'
+                    ? 'tm-slot tm-slot-active'
+                    : 'tm-slot'
                 }`}
               >
                 <span className="leading-snug">{left}</span>
                 {isMatched ? (
-                  <PixelCheck size={15} className="text-[#22A046]" />
+                  <PixelCheck size={14} className="text-[#16A34A]" />
                 ) : !left.includes('___') ? (
                   <span
                     role="button"
@@ -180,10 +180,10 @@ export default function MatchPairs({
                       e.stopPropagation();
                       speakEnglish(left, { rate: speechRate });
                     }}
-                    className="p-1 text-[#1C84D6] dark:text-[#7CCBFF] hover:text-[#FFC421] shrink-0"
+                    className="p-1 opacity-75 hover:opacity-100 shrink-0"
                     title="Ouvir pronúncia"
                   >
-                    <PixelSpeaker size={15} />
+                    <PixelSpeaker size={14} />
                   </span>
                 ) : null}
               </button>
@@ -192,8 +192,8 @@ export default function MatchPairs({
         </div>
 
         {/* Right Column */}
-        <div className="space-y-2.5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft px-1">
+        <div className="space-y-2">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft">
             Português / Sentido
           </p>
           {rightItems.map((right) => {
@@ -209,17 +209,17 @@ export default function MatchPairs({
                 onClick={() => handleSelectRight(right)}
                 className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 font-study text-xs sm:text-sm font-bold cursor-pointer disabled:cursor-default ${
                   isMatched
-                    ? 'studio-subcard !border-[#22A046] !bg-[#E2F9E8] dark:!bg-[#10381F] text-[#12632A] dark:text-[#8EF0AA] opacity-85'
+                    ? 'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC] opacity-80'
                     : isWrong
-                    ? 'studio-slot !border-[#E12D39] !bg-[#FFE4E6] dark:!bg-[#3B0E18] text-[#9B141E] dark:text-[#FFB5B5] animate-shake'
+                    ? 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake'
                     : isSelected
-                    ? 'studio-slot studio-slot-active ink-main'
-                    : 'studio-slot ink-main'
+                    ? 'tm-slot tm-slot-active'
+                    : 'tm-slot'
                 }`}
               >
                 <span className="leading-snug">{right}</span>
                 {isMatched && (
-                  <PixelCheck size={15} className="text-[#22A046]" />
+                  <PixelCheck size={14} className="text-[#16A34A]" />
                 )}
               </button>
             );
@@ -228,7 +228,7 @@ export default function MatchPairs({
       </div>
 
       {mistakes > 0 && matchedLefts.length < exercise.pairs.length && (
-        <p className="font-study text-xs sm:text-sm ink-main text-center studio-callout py-2 px-3">
+        <p className="font-study text-xs sm:text-sm ink-main text-center tm-callout py-2 px-3">
           Dica: selecione um item da esquerda e depois o par correspondente na direita.
         </p>
       )}

@@ -3,66 +3,91 @@
 @tailwind utilities;
 
 /* ============================================================================
- * RFLUENT DESIGN SYSTEM — "TACTILE INDIE CONSOLE & EDITORIAL PAPER"
- * 100% Autoral • Dual-Surface Architecture • WCAG AAA Contrast (Light & Dark)
+ * RFLUENT DESIGN SYSTEM — "SWISS TEXTMODE × EMBEDDED 16-BIT CONSOLE"
+ * 100% Autoral • Dark-First Obsidian (#0A0A0A) & Bone Paper (#F2F2EC)
+ * Preserved 16-Bit Hero Console Stage + Sharp 1px Architectural Grids
  * ========================================================================== */
 
 :root {
-  /* Light Mode — Studio Paper */
-  --rf-canvas: #FAF6EE;
-  --rf-canvas-alt: #F2EBE0;
+  /* Light Mode — Bone Paper Inversion */
+  --rf-canvas: #F2F2EC;
+  --rf-canvas-alt: #E9E9E1;
   --rf-card: #FFFFFF;
-  --rf-card-sub: #F6F1E7;
-  --rf-card-hover: #FFFDF8;
+  --rf-card-sub: #ECECE4;
+  --rf-card-hover: #E5E5DC;
 
-  --rf-ink: #0F172E;
-  --rf-ink-muted: #475569;
-  --rf-ink-soft: #64748B;
-  --rf-border: #0F172E;
-  --rf-border-soft: #DED5C5;
-  --rf-shadow: #0F172E;
+  --rf-ink: #0A0A0A;
+  --rf-ink-body: #262624;
+  --rf-ink-muted: #5A5A56;
+  --rf-ink-soft: #6F6F69;
 
-  --rf-console-bg: #0A0F29;
+  --rf-rule-strong: #0A0A0A;
+  --rf-rule: #5A5A56;
+  --rf-rule-subtle: #D0D0C6;
+
+  --rf-invert-bg: #0A0A0A;
+  --rf-invert-ink: #F2F2EC;
+  --rf-invert-muted: #B8B8B0;
+
+  --rf-crimson: #B11226;
+  --rf-crimson-text: #B11226;
+  --rf-gold: #FFC421;
+  --rf-emerald: #15803D;
+
+  /* Preserved Embedded 16-Bit Console Screen Tokens */
+  --rf-console-bg: #050814;
+  --rf-console-ring: #2D3F80;
   --rf-console-lift: #141D47;
-  --rf-console-text: #EDF2FF;
-  --rf-console-muted: #A4B6E0;
+  --rf-console-text: #F5F7FF;
+  --rf-console-muted: #9EB1DE;
 
   --rf-input-bg: #FFFFFF;
-  --rf-input-border: #0F172E;
-  --rf-input-text: #0F172E;
-  --rf-input-placeholder: #94A3B8;
+  --rf-input-border: #0A0A0A;
+  --rf-input-text: #0A0A0A;
+  --rf-input-placeholder: #73736D;
 
-  --rf-grid-color: rgba(15, 23, 46, 0.045);
-  --rf-dot-color: rgba(15, 23, 46, 0.12);
+  --rf-dot-matrix: rgba(10, 10, 10, 0.08);
 }
 
 .dark {
-  /* Night Mode — Nocturnal Cartridge */
-  --rf-canvas: #080C1D;
-  --rf-canvas-alt: #0D132B;
-  --rf-card: #131B3B;
-  --rf-card-sub: #0B1026;
-  --rf-card-hover: #19244D;
+  /* Dark Mode — Obsidian Monochrome (Default) */
+  --rf-canvas: #0A0A0A;
+  --rf-canvas-alt: #101010;
+  --rf-card: #101010;
+  --rf-card-sub: #171717;
+  --rf-card-hover: #1C1C1B;
 
-  --rf-ink: #F5F7FF;
-  --rf-ink-muted: #B8C7EB;
-  --rf-ink-soft: #8599C9;
-  --rf-border: #2D3F80;
-  --rf-border-soft: #223063;
-  --rf-shadow: #03050D;
+  --rf-ink: #F2F2EC;
+  --rf-ink-body: #D8D8D2;
+  --rf-ink-muted: #9A9A95;
+  --rf-ink-soft: #787872;
 
+  --rf-rule-strong: #F2F2EC;
+  --rf-rule: #5A5A56;
+  --rf-rule-subtle: #292927;
+
+  --rf-invert-bg: #F2F2EC;
+  --rf-invert-ink: #0A0A0A;
+  --rf-invert-muted: #42423E;
+
+  --rf-crimson: #B11226;
+  --rf-crimson-text: #EF4960;
+  --rf-gold: #FFC421;
+  --rf-emerald: #22C55E;
+
+  /* Preserved Embedded 16-Bit Console Screen Tokens */
   --rf-console-bg: #050814;
+  --rf-console-ring: #2D3F80;
   --rf-console-lift: #0E1638;
   --rf-console-text: #F5F7FF;
   --rf-console-muted: #9EB1DE;
 
-  --rf-input-bg: #0A0F26;
-  --rf-input-border: #384F9E;
-  --rf-input-text: #F5F7FF;
-  --rf-input-placeholder: #687DB3;
+  --rf-input-bg: #0A0A0A;
+  --rf-input-border: #5A5A56;
+  --rf-input-text: #F2F2EC;
+  --rf-input-placeholder: #6E6E68;
 
-  --rf-grid-color: rgba(140, 175, 255, 0.045);
-  --rf-dot-color: rgba(255, 255, 255, 0.08);
+  --rf-dot-matrix: rgba(242, 242, 236, 0.06);
 }
 
 @layer base {
@@ -76,6 +101,8 @@
   body {
     overflow-x: hidden;
     text-rendering: optimizeLegibility;
+    background-color: var(--rf-canvas);
+    color: var(--rf-ink);
   }
 
   img,
@@ -85,70 +112,112 @@
   }
 
   :focus-visible {
-    outline: 3px solid #FFC421;
+    outline: 2px solid var(--rf-rule-strong);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   /* ==========================================================================
-   * 1. STUDIO PAPER CANVAS WITH SUBTLE ISOMETRIC DIAMOND GRID
+   * 1. ARCHITECTURAL TEXTMODE CANVAS & SUBTLE AMBIENT LAVA GLOW
    * ======================================================================== */
-  .bg-studio-canvas {
+  .bg-textmode-canvas {
+    position: relative;
     background-color: var(--rf-canvas);
     color: var(--rf-ink);
-    background-image:
-      linear-gradient(30deg, var(--rf-grid-color) 1px, transparent 1px),
-      linear-gradient(150deg, var(--rf-grid-color) 1px, transparent 1px);
-    background-size: 48px 28px;
+    background-image: radial-gradient(var(--rf-dot-matrix) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
-  /* Staggered subtle dot texture for color-blocked card headers */
-  .bg-dot-header {
-    background-image: radial-gradient(var(--rf-dot-color) 1.5px, transparent 1.5px);
-    background-size: 14px 14px;
+  .tm-ambient-stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .tm-ambient-glow {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .tm-glow-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(88px);
+    opacity: 0.22;
+    animation: tm-drift 24s ease-in-out infinite;
+  }
+
+  .dark .tm-glow-orb-crimson {
+    background: radial-gradient(circle, #B11226 0%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+
+  .tm-glow-orb-crimson {
+    background: radial-gradient(circle, rgba(177, 18, 38, 0.28) 0%, transparent 72%);
+    opacity: 0.14;
+  }
+
+  .dark .tm-glow-orb-indigo {
+    background: radial-gradient(circle, #1E3A8A 0%, transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+
+  .tm-glow-orb-indigo {
+    background: radial-gradient(circle, rgba(28, 132, 214, 0.16) 0%, transparent 72%);
+    opacity: 0.1;
   }
 
   /* ==========================================================================
-   * 2. FLOATING EDITORIAL PILL NAVBAR
+   * 2. FIXED 60PX ARCHITECTURAL HEADER RAIL (1px Rules + Polarity Flip)
    * ======================================================================== */
-  .studio-nav {
-    background-color: var(--rf-card);
-    border: 2.5px solid var(--rf-border);
-    border-radius: 16px;
-    box-shadow: 0 5px 0 var(--rf-shadow);
+  .tm-topbar {
+    background-color: rgba(242, 242, 236, 0.94);
+    border-bottom: 1px solid var(--rf-rule);
     color: var(--rf-ink);
+    backdrop-filter: blur(8px);
   }
 
-  .studio-nav-pill {
-    @apply inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider select-none cursor-pointer;
-    border-radius: 10px;
-    border: 2px solid transparent;
+  .dark .tm-topbar {
+    background-color: rgba(10, 10, 10, 0.92);
+  }
+
+  .tm-nav-cell {
+    @apply inline-flex items-center justify-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] select-none cursor-pointer;
     color: var(--rf-ink-muted);
-    transition: transform 80ms steps(2), background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
+    background-color: transparent;
+    border-right: 1px solid var(--rf-rule-subtle);
+    transition: background-color 120ms ease, color 120ms ease;
   }
 
-  .studio-nav-pill:hover {
-    background-color: var(--rf-card-sub);
+  .tm-nav-cell:hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+  }
+
+  .tm-nav-cell-active {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+  }
+
+  .tm-icon-cell {
+    @apply inline-flex items-center justify-center cursor-pointer select-none;
     color: var(--rf-ink);
-    transform: translateY(-1px);
+    background-color: transparent;
+    border-left: 1px solid var(--rf-rule-subtle);
+    transition: background-color 120ms ease, color 120ms ease;
   }
 
-  .studio-nav-pill-active {
-    background-color: #0F172E;
-    color: #FFFFFF;
-    border-color: #0F172E;
-    box-shadow: 0 2px 0 rgba(15, 23, 46, 0.25);
-  }
-
-  .dark .studio-nav-pill-active {
-    background-color: #FFC421;
-    color: #0A0F29;
-    border-color: #050918;
+  .tm-icon-cell:hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
   }
 
   /* ==========================================================================
-   * 3. EMBEDDED 16-BIT CONSOLE SCREEN (Hero Stage, Practice Arena, NPC Header)
+   * 3. PRESERVED EMBEDDED 16-BIT CONSOLE SCREEN (100% Intact Visual Identity!)
    * ======================================================================== */
   .console-screen {
     position: relative;
@@ -158,8 +227,7 @@
     border: 3px solid #050918;
     box-shadow:
       0 0 0 4px var(--rf-canvas),
-      0 0 0 7px var(--rf-border),
-      10px 10px 0 4px var(--rf-shadow),
+      0 0 0 6.5px var(--rf-console-ring),
       inset 0 0 0 1px rgba(145, 185, 255, 0.22);
     overflow: hidden;
   }
@@ -187,110 +255,7 @@
     color: #EDF2FF;
   }
 
-  /* ==========================================================================
-   * 4. NEO-BRUTALIST TACTILE STUDIO CARDS
-   * ======================================================================== */
-  .studio-card {
-    position: relative;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 2.5px solid var(--rf-border);
-    border-radius: 18px;
-    box-shadow: 6px 6px 0 var(--rf-shadow);
-  }
-
-  .studio-card-hover {
-    transition: transform 90ms steps(2), box-shadow 90ms steps(2), border-color 90ms steps(2);
-  }
-
-  .studio-card-hover:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0 var(--rf-shadow);
-  }
-
-  .studio-subcard {
-    background-color: var(--rf-card-sub);
-    color: var(--rf-ink);
-    border: 2px solid var(--rf-border-soft);
-    border-radius: 14px;
-  }
-
-  .studio-callout {
-    background-color: var(--rf-card-sub);
-    color: var(--rf-ink);
-    border: 2px solid var(--rf-border);
-    border-left: 5px solid #FFC421;
-    border-radius: 12px;
-  }
-
-  /* Interactive Option / Biome Slot */
-  .studio-slot {
-    position: relative;
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    border: 2.5px solid var(--rf-border);
-    border-radius: 14px;
-    box-shadow: 4px 4px 0 var(--rf-shadow);
-    transition: transform 75ms steps(2), box-shadow 75ms steps(2), background-color 75ms steps(2);
-  }
-
-  .studio-slot:hover:not(:disabled) {
-    background-color: var(--rf-card-hover);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--rf-shadow);
-  }
-
-  .studio-slot:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--rf-shadow);
-  }
-
-  .studio-slot-active {
-    background-color: #FFF9E0;
-    border-color: #0F172E;
-    box-shadow: 0 0 0 2px #FFC421, 5px 5px 0 #0F172E;
-  }
-
-  .dark .studio-slot-active {
-    background-color: #1D2A5C;
-    border-color: #FFC421;
-    box-shadow: 4px 4px 0 #03050D;
-  }
-
-  /* ==========================================================================
-   * 5. PHYSICAL TACTILE BUTTONS (2D Paper Collapse + 3D Arcade Push)
-   * ======================================================================== */
-
-  /* 2D Neo-Brutalist Button on Studio Paper */
-  .btn-tactile {
-    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-wider select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
-    border-radius: 12px;
-    border: 2.5px solid #0F172E;
-    box-shadow: 4px 4px 0 #0F172E;
-    transition: transform 70ms steps(2), box-shadow 70ms steps(2), filter 70ms steps(2);
-  }
-
-  .dark .btn-tactile {
-    border-color: #03050D;
-    box-shadow: 4px 4px 0 #03050D;
-  }
-
-  .btn-tactile:not(:disabled):hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 #0F172E;
-    filter: brightness(1.04);
-  }
-
-  .dark .btn-tactile:not(:disabled):hover {
-    box-shadow: 6px 6px 0 #03050D;
-  }
-
-  .btn-tactile:not(:disabled):active {
-    transform: translate(4px, 4px);
-    box-shadow: 0 0 0 #0F172E;
-  }
-
-  /* 3D Arcade Push-Button (for inside dark Console Screens) */
+  /* 3D Arcade Push-Button (Preserved for inside the 16-Bit Hero Console!) */
   .btn-arcade {
     @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-wider select-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
     border-radius: 12px;
@@ -310,7 +275,6 @@
     box-shadow: 0 0 0 var(--btn-edge, #C48208), 0 0 0 2.5px #050918;
   }
 
-  /* Semantic Button Color Skins */
   .btn-gold {
     background-color: #FFC421;
     color: #0F172E;
@@ -331,26 +295,6 @@
     color: #FFFFFF;
     --btn-edge: #591EB3;
   }
-  .btn-red {
-    background-color: #E12D39;
-    color: #FFFFFF;
-    --btn-edge: #9B141E;
-  }
-  .btn-ink {
-    background-color: #0F172E;
-    color: #FFFFFF;
-    --btn-edge: #040712;
-  }
-  .dark .btn-ink {
-    background-color: #1E2D63;
-    color: #F5F7FF;
-    --btn-edge: #0A1029;
-  }
-  .btn-paper {
-    background-color: var(--rf-card);
-    color: var(--rf-ink);
-    --btn-edge: #CBD5E1;
-  }
   .btn-console-ghost {
     background-color: #141D47;
     color: #EDF2FF;
@@ -359,141 +303,341 @@
   }
 
   /* ==========================================================================
-   * 6. BADGES, STAMPS, KEYCAPS, WORD TILES, SEGMENTED PROGRESS & INPUTS
+   * 4. SWISS TEXTMODE ARCHITECTURAL FRAMES, MATRICES & INVERSIONS (Zero Shadow)
    * ======================================================================== */
+  .tm-frame {
+    position: relative;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 1px solid var(--rf-rule-strong);
+    border-radius: 0px;
+  }
 
-  /* Monospace Eyebrow with Signature Square Pixel Bullet */
+  .tm-panel {
+    position: relative;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 1px solid var(--rf-rule);
+    border-radius: 0px;
+  }
+
+  .tm-subpanel {
+    background-color: var(--rf-card-sub);
+    color: var(--rf-ink);
+    border: 1px solid var(--rf-rule-subtle);
+    border-radius: 0px;
+  }
+
+  .tm-callout {
+    background-color: var(--rf-card-sub);
+    color: var(--rf-ink);
+    border: 1px solid var(--rf-rule);
+    border-left: 3px solid var(--rf-gold);
+    border-radius: 0px;
+  }
+
+  /* Dramatic Full-Section Polarity Inversion (inspired by extension.textmode.art) */
+  .tm-inverted {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    border: 1px solid var(--rf-rule-strong);
+    border-radius: 0px;
+  }
+
+  /* Shared-Border Architectural Matrix Container */
+  .tm-matrix {
+    display: grid;
+    gap: 1px;
+    background-color: var(--rf-rule);
+    border: 1px solid var(--rf-rule-strong);
+  }
+
+  .tm-matrix-subtle {
+    display: grid;
+    gap: 1px;
+    background-color: var(--rf-rule-subtle);
+    border: 1px solid var(--rf-rule);
+  }
+
+  .tm-matrix-cell {
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  /* Interactive Flat Slot (Exercises, Biome Tabs, Voice Speeds) */
+  .tm-slot {
+    position: relative;
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    border: 1px solid var(--rf-rule);
+    border-radius: 0px;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-slot:hover:not(:disabled) {
+    background-color: var(--rf-card-hover);
+    border-color: var(--rf-rule-strong);
+  }
+
+  .tm-slot-active {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    border-color: var(--rf-rule-strong);
+  }
+
+  .tm-slot-active:hover:not(:disabled) {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+  }
+
+  /* ==========================================================================
+   * 5. BINARY POLARITY-FLIP BUTTONS (120ms Snap, Sharp 0px, Zero Shadow)
+   * ======================================================================== */
+  .tm-btn {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid var(--rf-rule-strong);
+    background-color: transparent;
+    color: var(--rf-ink);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn:not(:disabled):hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+  }
+
+  .tm-btn-solid {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid var(--rf-rule-strong);
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-solid:not(:disabled):hover {
+    background-color: transparent;
+    color: var(--rf-ink);
+  }
+
+  .tm-btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid var(--rf-rule);
+    background-color: var(--rf-card);
+    color: var(--rf-ink);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-ghost:not(:disabled):hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    border-color: var(--rf-rule-strong);
+  }
+
+  .tm-btn-gold {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid #FFC421;
+    background-color: #FFC421;
+    color: #0A0A0A;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-gold:not(:disabled):hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    border-color: var(--rf-rule-strong);
+  }
+
+  .tm-btn-emerald {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid #16A34A;
+    background-color: #16A34A;
+    color: #0A0A0A;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-emerald:not(:disabled):hover {
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
+    border-color: var(--rf-rule-strong);
+  }
+
+  .tm-btn-crimson {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 0px;
+    border: 1px solid #EF4960;
+    background-color: #B11226;
+    color: #F2F2EC;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tm-btn-crimson:not(:disabled):hover {
+    background-color: #EF4960;
+    color: #0A0A0A;
+  }
+
+  /* Inverted-Section Buttons (for inside .tm-inverted blocks) */
+  .tm-btn-on-invert-solid {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-[0.08em] select-none cursor-pointer;
+    border-radius: 0px;
+    border: 1px solid var(--rf-invert-ink);
+    background-color: var(--rf-invert-ink);
+    color: var(--rf-invert-bg);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .tm-btn-on-invert-solid:hover {
+    background-color: transparent;
+    color: var(--rf-invert-ink);
+  }
+
+  .tm-btn-on-invert-outline {
+    @apply relative inline-flex items-center justify-center gap-2 font-mono font-semibold uppercase tracking-[0.08em] select-none cursor-pointer;
+    border-radius: 0px;
+    border: 1px solid var(--rf-invert-ink);
+    background-color: transparent;
+    color: var(--rf-invert-ink);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .tm-btn-on-invert-outline:hover {
+    background-color: var(--rf-invert-ink);
+    color: var(--rf-invert-bg);
+  }
+
+  /* ==========================================================================
+   * 6. BADGES, CHIPS, KEYCAPS, WORD TILES, SEGMENTED TRACK & INPUTS
+   * ======================================================================== */
   .eyebrow-tag {
     @apply inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em];
   }
 
-  .pixel-chip {
-    @apply inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider;
-    border-radius: 8px;
-    border: 2px solid var(--rf-border);
+  .tm-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background-color: #EF4960;
+    animation: tm-pulse 1.8s ease-in-out infinite;
   }
 
-  /* Tilted Stage-Clear Stamp */
-  .stamp-clear {
-    @apply inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest;
-    background-color: #FFC421;
-    color: #0F172E;
-    border: 2px solid #0F172E;
-    border-radius: 6px;
-    box-shadow: 2px 2px 0 #0F172E;
-    transform: rotate(-3deg);
+  .tm-chip {
+    @apply inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em];
+    border-radius: 0px;
+    border: 1px solid var(--rf-rule);
   }
 
-  /* Segmented Pixel-Tick Progress Bar (Pre-Stealth × Indie Console bridge) */
+  .tm-dashed-heading {
+    @apply font-mono text-[11px] font-bold uppercase tracking-[0.12em] pb-2 mb-3;
+    border-bottom: 1px dashed var(--rf-rule);
+    color: var(--rf-ink-muted);
+  }
+
+  /* Segmented Progress Track (Preserved inside Hero Console + Sharp Flat outside) */
   .seg-track {
-    background-color: #E6DFD1;
-    border: 2px solid #0F172E;
-    border-radius: 8px;
+    background-color: var(--rf-card-sub);
+    border: 1px solid var(--rf-rule);
+    border-radius: 0px;
     overflow: hidden;
-  }
-
-  .dark .seg-track {
-    background-color: #090E24;
-    border-color: #2D3F80;
   }
 
   .console-screen .seg-track {
     background-color: #131B42;
-    border-color: rgba(155, 176, 224, 0.35);
+    border: 2px solid rgba(155, 176, 224, 0.35);
+    border-radius: 8px;
   }
 
   .seg-fill {
     height: 100%;
     background-image: repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.22) 0px,
-      rgba(255, 255, 255, 0.22) 2px,
+      rgba(255, 255, 255, 0.18) 0px,
+      rgba(255, 255, 255, 0.18) 2px,
       transparent 2px,
       transparent 8px,
-      rgba(15, 23, 46, 0.24) 8px,
-      rgba(15, 23, 46, 0.24) 11px
+      rgba(0, 0, 0, 0.22) 8px,
+      rgba(0, 0, 0, 0.22) 10px
     );
   }
 
-  /* Physical Word Bank Tile */
+  /* Sharp Textmode Word Bank Tile */
   .word-tile {
-    @apply relative font-display font-bold select-none cursor-pointer;
-    border-radius: 12px;
+    @apply relative font-mono font-bold select-none cursor-pointer;
+    border-radius: 0px;
     background-color: var(--rf-card);
     color: var(--rf-ink);
-    border: 2.5px solid var(--rf-border);
-    box-shadow: 3px 3px 0 var(--rf-shadow);
-    transition: transform 65ms steps(2), box-shadow 65ms steps(2), background-color 65ms steps(2);
+    border: 1px solid var(--rf-rule-strong);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
   }
 
   .word-tile:hover:not(:disabled) {
-    background-color: #FFF4CC;
-    transform: translate(-1px, -2px);
-    box-shadow: 4px 5px 0 var(--rf-shadow);
+    background-color: var(--rf-invert-bg);
+    color: var(--rf-invert-ink);
   }
 
-  .dark .word-tile:hover:not(:disabled) {
-    background-color: #21306E;
-    border-color: #FFC421;
-  }
-
-  .word-tile:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 var(--rf-shadow);
-  }
-
-  /* Tactile Numeric Keycap */
-  .studio-keycap {
+  /* Sharp Numeric Keycap */
+  .tm-keycap {
     @apply inline-flex items-center justify-center font-mono text-xs font-bold shrink-0;
-    border-radius: 8px;
-    border: 2px solid var(--rf-border);
-    box-shadow: 2px 2px 0 var(--rf-shadow);
+    border-radius: 0px;
+    border: 1px solid var(--rf-rule);
   }
 
-  /* Clean Sculpted Input */
-  .studio-input {
-    border-radius: 12px;
+  /* Architectural Input */
+  .tm-input {
+    border-radius: 0px;
     background-color: var(--rf-input-bg);
-    border: 2.5px solid var(--rf-input-border);
+    border: 1px solid var(--rf-input-border);
     color: var(--rf-input-text);
-    box-shadow: inset 2px 2px 0 rgba(15, 23, 46, 0.06);
+    transition: border-color 120ms ease, background-color 120ms ease;
   }
 
-  .studio-input::placeholder {
+  .tm-input::placeholder {
     color: var(--rf-input-placeholder);
   }
 
-  .studio-input:focus {
+  .tm-input:focus {
     outline: none;
-    border-color: #1C84D6;
-    box-shadow: 0 0 0 3px rgba(28, 132, 214, 0.25);
+    border-color: var(--rf-rule-strong);
+    box-shadow: inset 0 0 0 1px var(--rf-rule-strong);
   }
 
-  .dark .studio-input:focus {
-    border-color: #FFC421;
-    box-shadow: 0 0 0 3px rgba(255, 196, 33, 0.22);
-  }
-
-  /* Semantic text helpers */
+  /* Semantic Text & Rule Helpers */
   .ink-main { color: var(--rf-ink); }
+  .ink-body { color: var(--rf-ink-body); }
   .ink-muted { color: var(--rf-ink-muted); }
   .ink-soft { color: var(--rf-ink-soft); }
-  .border-soft { border-color: var(--rf-border-soft); }
+  .ink-crimson { color: var(--rf-crimson-text); }
+  .border-rule { border-color: var(--rf-rule); }
+  .border-rule-strong { border-color: var(--rf-rule-strong); }
+  .border-rule-subtle { border-color: var(--rf-rule-subtle); }
 }
 
-/* Crisp Minimal Scrollbar */
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .tm-glow-orb,
+  .tm-live-dot,
+  .animate-pixel-bob,
+  .animate-twinkle,
+  .animate-torch-flicker {
+    animation: none !important;
+  }
+}
+
+/* Crisp Sharp Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--rf-canvas-alt);
+  background: var(--rf-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--rf-ink-soft);
-  border: 2px solid var(--rf-canvas-alt);
-  border-radius: 999px;
+  background: var(--rf-rule);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFC421;
+  background: var(--rf-rule-strong);
 }

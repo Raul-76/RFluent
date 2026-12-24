@@ -52,8 +52,8 @@ export default function WordBank({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#8B3DFF] text-white">
-          Forjar Frase • Blocos
+        <span className="tm-chip px-2.5 py-1 ink-muted">
+          [03] Forjar Frase // Blocos
         </span>
         <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
           {exercise.prompt}
@@ -61,36 +61,36 @@ export default function WordBank({
       </div>
 
       {/* Portuguese Prompt */}
-      <div className="studio-callout p-4 sm:p-5">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-widest ink-soft mb-1">
+      <div className="tm-callout p-4 sm:p-5">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] ink-soft mb-1">
           Traduza para o inglês
         </p>
         <p className="font-display text-lg sm:text-xl font-extrabold ink-main">
-          "{exercise.translationPrompt}"
+          &quot;{exercise.translationPrompt}&quot;
         </p>
       </div>
 
       {/* Answer Crafting Bench */}
       <div
-        className={`min-h-[104px] p-4 rounded-[14px] border-[2.5px] ${
+        className={`min-h-[104px] p-4 border ${
           isChecked
             ? isCorrect
-              ? 'border-[#22A046] bg-[#E2F9E8] dark:bg-[#10381F]'
-              : 'border-[#E12D39] bg-[#FFE4E6] dark:bg-[#3B0E18] animate-shake'
-            : 'border-dashed border-[#0F172E] dark:border-[#384F9E] bg-[#FAF6EE] dark:bg-[#0B1026]'
+              ? 'border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617]'
+              : 'border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] animate-shake'
+            : 'border-dashed border-rule bg-[var(--rf-card-sub)]'
         }`}
       >
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] ink-soft">
             Mesa de Montagem (clique no bloco para remover)
           </span>
           {selectedTokens.length > 0 && !isChecked && (
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-[#1C84D6] dark:text-[#FFC421] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase ink-main hover:underline cursor-pointer"
             >
-              <PixelReplay size={13} />
+              <PixelReplay size={12} />
               <span>Limpar</span>
             </button>
           )}
@@ -108,12 +108,12 @@ export default function WordBank({
                 type="button"
                 disabled={isChecked}
                 onClick={() => handleRemoveToken(item)}
-                className={`px-3.5 py-2 text-base ${
+                className={`px-3.5 py-2 text-sm ${
                   isChecked
                     ? isCorrect
-                      ? 'word-tile !border-[#12632A] !bg-[#22A046] !text-white'
-                      : 'word-tile !border-[#9B141E] !bg-[#E12D39] !text-white'
-                    : 'word-tile !bg-[#FFC421] !text-[#0F172E] !border-[#0F172E]'
+                      ? 'word-tile !border-[#16A34A] !bg-[#16A34A] !text-[#0A0A0A]'
+                      : 'word-tile !border-[#EF4960] !bg-[#B11226] !text-[#F2F2EC]'
+                    : 'word-tile !bg-[#FFC421] !text-[#0A0A0A] !border-[#FFC421]'
                 }`}
               >
                 {item.word}
@@ -124,11 +124,11 @@ export default function WordBank({
       </div>
 
       {/* Inventory Word Bank */}
-      <div className="studio-subcard p-4 sm:p-5">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-wider ink-soft mb-3">
+      <div className="tm-subpanel p-4 sm:p-5">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] ink-soft mb-3">
           Inventário de Palavras
         </p>
-        <div className="flex flex-wrap justify-center gap-2.5">
+        <div className="flex flex-wrap justify-center gap-2">
           {bankItems.map((item) => {
             const used = selectedIds.has(item.id);
             return (
@@ -137,9 +137,9 @@ export default function WordBank({
                 type="button"
                 disabled={used || isChecked}
                 onClick={() => handleAddToken(item)}
-                className={`px-4 py-2 text-base ${
+                className={`px-4 py-2 text-sm ${
                   used
-                    ? 'rounded-[12px] border-2 border-dashed border-[#DED5C5] dark:border-[#223063] bg-transparent text-transparent select-none cursor-default'
+                    ? 'border border-dashed border-rule-subtle bg-transparent text-transparent select-none cursor-default font-mono font-bold'
                     : 'word-tile'
                 }`}
               >

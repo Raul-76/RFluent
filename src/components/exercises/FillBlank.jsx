@@ -20,19 +20,21 @@ export default function FillBlank({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <span className="pixel-chip px-2.5 py-1 text-[10px] bg-[#FFC421] text-[#0F172E]">
-          Completar Lacuna
+        <span className="tm-chip px-2.5 py-1 ink-muted">
+          [02] Completar Lacuna
         </span>
         <h3 className="font-display text-2xl sm:text-3xl font-extrabold ink-main tracking-tight leading-snug">
           {exercise.prompt}
         </h3>
       </div>
 
-      <div className="studio-subcard p-5 sm:p-6 space-y-4">
+      <div className="tm-subpanel p-5 sm:p-6 space-y-4">
         {exercise.ptHint && (
           <p className="font-study text-sm ink-muted">
             Tradução:{' '}
-            <span className="ink-main font-bold">"{exercise.ptHint}"</span>
+            <span className="ink-main font-bold">
+              &quot;{exercise.ptHint}&quot;
+            </span>
           </p>
         )}
 
@@ -58,9 +60,9 @@ export default function FillBlank({
             className={`min-w-[160px] max-w-[280px] flex-1 sm:flex-none px-4 py-1.5 text-center font-mono font-bold text-base sm:text-lg ${
               isChecked
                 ? isCorrect
-                  ? 'rounded-[12px] border-[2.5px] border-[#22A046] bg-[#E2F9E8] dark:bg-[#10381F] text-[#0E5924] dark:text-[#8EF0AA]'
-                  : 'rounded-[12px] border-[2.5px] border-[#E12D39] bg-[#FFE4E6] dark:bg-[#3B0E18] text-[#9B141E] dark:text-[#FFB5B5] animate-shake'
-                : 'studio-input'
+                  ? 'border border-[#16A34A] bg-[#DCFCE7] dark:bg-[#0D2617] text-[#14532D] dark:text-[#86EFAC]'
+                  : 'border border-[#EF4960] bg-[#FEE2E2] dark:bg-[#2B0C12] text-[#7F1D1D] dark:text-[#FCA5A5] animate-shake'
+                : 'tm-input'
             }`}
           />
 
@@ -68,8 +70,11 @@ export default function FillBlank({
         </div>
 
         {exercise.hint && (
-          <div className="inline-flex items-center gap-2 font-study text-sm ink-main studio-callout px-3.5 py-2">
-            <PixelHelp size={15} className="text-[#B46900] dark:text-[#FFC421]" />
+          <div className="inline-flex items-center gap-2 font-study text-sm ink-main tm-callout px-3.5 py-2">
+            <PixelHelp
+              size={14}
+              className="text-[#B46900] dark:text-[#FFC421]"
+            />
             <span>Dica: {exercise.hint}</span>
           </div>
         )}
