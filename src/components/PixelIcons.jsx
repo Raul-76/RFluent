@@ -392,18 +392,18 @@ export function PixelXpStar({ size = 20, className = '' }) {
   );
 }
 
-/** Insígnia Pixel Art 'RF' (Monograma oficial do RFluent) */
+/** Insígnia Pixel Art compacta do R-Fluent (balão dourado + livro aberto) */
 export function PixelRFEmblem({ size = 40, className = '' }) {
   return <PixelRFEmblemSvg size={size} className={className} />;
 }
 
-/** Logotipo Oficial RFluent em Pixel Art 16-bit com moldura de madeira, gemas, livro e folha */
+/** Logotipo Oficial R-Fluent em Pixel Art 16-bit (placa cozy fantasy) */
 export function RFluentLogo({ size = 'md', showTagline = false, className = '' }) {
   const widthBySize = {
-    xs: 68,
-    sm: 96,
-    md: 204,
-    lg: 256,
+    xs: 138,
+    sm: 176,
+    md: 248,
+    lg: 300,
   };
   const logoWidth = widthBySize[size] ?? widthBySize.md;
 
@@ -413,10 +413,10 @@ export function RFluentLogo({ size = 'md', showTagline = false, className = '' }
     >
       <RFluentFramedSvg
         width={logoWidth}
-        className="drop-shadow-[0_3px_0_rgba(5,9,24,0.75)]"
+        className="drop-shadow-[0_4px_6px_rgba(5,9,24,0.65)]"
       />
       {showTagline && (
-        <p className="font-pixelUi text-[9px] text-[#93c5fd] mt-1.5 tracking-widest uppercase text-center">
+        <p className="font-pixelUi text-[9px] text-[#93c5fd] mt-1 tracking-widest uppercase text-center">
           16-BIT ENGLISH RPG
         </p>
       )}

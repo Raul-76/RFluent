@@ -40,7 +40,7 @@ export default function TopBar({
         <div className="flex items-center gap-2.5 min-w-0 flex-1 max-w-md">
           <div
             className="lg:hidden shrink-0 flex items-center"
-            title="RFluent"
+            title="R-Fluent"
           >
             <span className="sm:hidden flex items-center">
               <PixelRFEmblem size={38} />
@@ -91,7 +91,7 @@ export default function TopBar({
 
           {/* Total XP Star */}
           <div
-            title="Estrelas de XP acumuladas no RFluent"
+            title="Estrelas de XP acumuladas no R-Fluent"
             className="pixel-panel-deep px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5"
           >
             <PixelXpStar size={18} />

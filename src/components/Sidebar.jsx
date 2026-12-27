@@ -27,8 +27,8 @@ export default function Sidebar({
     <>
       {/* Desktop Fixed Terraria Inventory / Hotbar Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 pixel-panel border-t-0 border-b-0 border-l-0 z-40">
-        {/* Brand Plate — RFluent Official 16-Bit Emblem */}
-        <div className="px-4 pt-3.5 pb-3 border-b-[3px] border-[#0a0f24] bg-[#141d42]/95 flex flex-col items-center">
+        {/* Brand Plate — R-Fluent Official 16-Bit Emblem */}
+        <div className="px-3 pt-3 pb-2.5 border-b-[3px] border-[#0a0f24] bg-[#141d42]/95 flex flex-col items-center">
           <RFluentLogo size="md" showTagline />
         </div>
 
